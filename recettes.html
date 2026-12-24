@@ -1,0 +1,219 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#101427">
+<title>Mes recettes · Dreamlight-moi</title>
+<style>
+:root{color-scheme:dark;--bg:#101427;--panel:#252039;--line:#514369;--gold:#e9c46a;--cream:#fff5e1;--lav:#bba0f2}
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;background:radial-gradient(ellipse at 50% 0%,#302346 0,transparent 380px),var(--bg);color:var(--cream);font-family:-apple-system,BlinkMacSystemFont,Arial,sans-serif;line-height:1.45}
+main{width:min(100%,760px);margin:auto;padding:20px 18px calc(38px + env(safe-area-inset-bottom))}
+a{color:var(--gold);text-decoration:none}a:hover{text-decoration:underline}
+.back{display:inline-flex;min-height:44px;align-items:center;font-size:15px}
+header{text-align:center;margin:10px 0 25px}header h1{color:var(--gold);font-size:clamp(24px,6.4vw,36px);margin:7px 0 10px;line-height:1.2}
+header p,.hint,.muted{color:var(--lav);font-size:14px}header p{margin:0}
+.emblem{margin:0 auto 12px;width:62px;height:62px;border-radius:50%;border:1px solid #8b6a95;background:radial-gradient(circle,#49365d,#262039);display:grid;place-items:center;color:var(--gold);font-size:29px;box-shadow:0 0 28px #d8aa4940}
+.panel{padding:18px;border:1px solid var(--line);border-radius:20px;background:linear-gradient(145deg,#29213e,#1e1c32);margin:0 0 18px}
+.stats{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.stat{text-align:center;padding:12px 4px;background:#322849;border-radius:14px;font-size:13px}
+.stat b{display:block;color:var(--gold);font-size:25px;line-height:1.25}
+progress{display:block;width:100%;height:8px;appearance:none;border:0;border-radius:20px;background:#4b405e;margin:13px 0 10px;overflow:hidden}
+progress::-webkit-progress-bar{background:#4b405e;border-radius:20px}progress::-webkit-progress-value{background:linear-gradient(90deg,#af90ec,#e9c46a);border-radius:20px}progress::-moz-progress-bar{background:var(--gold);border-radius:20px}
+.hint{margin:8px 0 0;text-align:center;font-size:12px}
+.controls{display:grid;gap:9px;margin:0 0 15px}
+select,input,textarea,button{font:inherit;color:var(--cream);font-size:16px}
+input,select,textarea{min-width:0;width:100%;padding:12px 13px;border:1px solid #6b5b83;border-radius:12px;background:#242037;color:var(--cream);min-height:48px}
+input::placeholder,textarea::placeholder{color:#c1b6ca}
+.dual{display:grid;grid-template-columns:1fr 1fr;gap:9px}
+button,.button{background:#382c50;border:1px solid #7d669d;color:var(--cream);border-radius:12px;min-height:44px;padding:10px 14px;cursor:pointer;text-align:center;font-weight:600;display:inline-flex;align-items:center;justify-content:center;gap:6px}
+button:hover,.button:hover{background:#4c3867;text-decoration:none}
+button.primary{background:var(--gold);border-color:var(--gold);color:#271e32}
+button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,summary:focus-visible{outline:2px solid var(--gold);outline-offset:3px}
+.results{display:flex;align-items:center;justify-content:space-between;margin:18px 0 10px;gap:8px;color:var(--lav);font-size:13px}
+.results button{font-size:13px}
+.recipe{border:1px solid var(--line);border-radius:18px;background:linear-gradient(140deg,#28223d,#1d1b32);overflow:hidden;margin-bottom:12px}
+.recipe.done{border-color:#9c8454}
+.recipe summary{display:flex;list-style:none;align-items:center;gap:12px;padding:15px;cursor:pointer}
+.recipe summary::-webkit-details-marker{display:none}
+.recipe summary::marker{content:""}
+.icon{flex:none;width:46px;height:46px;border-radius:14px;background:#3e3155;border:1px solid #6f588b;display:grid;place-items:center;color:var(--gold);font-size:25px}
+.head{flex:1;min-width:0}.head h2{font-size:16px;margin:0 0 4px;line-height:1.3;overflow-wrap:anywhere}
+.stars{color:var(--gold);letter-spacing:1px;font-size:13px}.meta{color:var(--lav);font-size:12px;margin-top:3px}
+.chev{color:var(--gold);font-size:16px}.recipe[open] .chev{transform:rotate(180deg)}
+.recipe-content{padding:0 15px 15px;border-top:1px solid #51436965}
+.recipe-content h3{margin:14px 0 8px;font-size:15px;color:var(--gold)}
+.ingredients{list-style:none;padding:0;margin:0;display:grid;gap:8px}
+.ingredients li{display:flex;align-items:flex-start;gap:9px;font-size:14px}.ingredients li::before{content:"✦";color:var(--gold);font-size:11px;padding-top:3px}
+.values{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:15px 0}
+.value{padding:10px;background:#352a48;border-radius:10px;color:var(--lav);font-size:12px}
+.value b{display:block;color:var(--cream);font-size:16px;margin-top:3px}
+.check{display:flex;align-items:center;gap:10px;min-height:44px;padding:7px 0;color:var(--cream);font-size:14px}
+.check input{width:24px;height:24px;min-height:auto;accent-color:var(--gold)}
+.source{font-size:11px;margin:7px 0 0;color:var(--lav)}
+.empty{text-align:center;padding:25px 10px;color:var(--lav)}
+details.tools{margin:20px 0;border:1px solid var(--line);border-radius:17px;background:#232039;padding:14px}
+details.tools>summary{cursor:pointer;color:var(--gold);font-weight:600;min-height:35px}
+form{display:grid;gap:9px;margin-top:12px}form label{display:grid;gap:5px;font-size:13px;color:var(--lav)}
+form textarea{resize:vertical;min-height:94px}
+.actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.actions button{font-size:13px;flex:1}
+.notice{color:var(--lav);font-size:13px;margin:12px 0;line-height:1.5}
+footer{color:var(--lav);font-size:12px;text-align:center;padding:10px 0}
+#message{font-size:13px;color:var(--gold);min-height:18px;margin:10px 0}
+@media(min-width:650px){.list{display:grid;grid-template-columns:1fr 1fr;gap:12px;align-items:start}.recipe{margin:0}}
+</style>
+</head>
+<body>
+<main>
+<a class="back" href="index.html">‹ Retour à l’accueil</a>
+<header><div class="emblem" aria-hidden="true">♨</div><h1>✦ Mes recettes ✦</h1><p>Ton livre de cuisine de la vallée.</p></header>
+<section class="panel" aria-label="Progression des recettes">
+  <div class="stats"><div class="stat"><b id="count">0/0</b>Découvertes</div><div class="stat"><b id="percent">0 %</b>Du catalogue actuel</div></div>
+  <progress id="progress" value="0" max="1" aria-label="Progression du catalogue"></progress>
+  <p class="hint" id="saveStatus">Sauvegarde locale automatique</p>
+  <p class="hint">Catalogue de départ à compléter : il ne contient pas encore tous les plats du jeu.</p>
+</section>
+<section class="controls" aria-label="Filtres">
+  <input id="query" type="search" placeholder="Rechercher une recette ou un ingrédient…" aria-label="Rechercher une recette ou un ingrédient">
+  <select id="expansion" aria-label="Extension"><option value="">Toutes les extensions</option></select>
+  <div class="dual"><select id="category" aria-label="Catégorie"><option value="">Toutes catégories</option><option value="A">Entrées</option><option value="P">Plats</option><option value="D">Desserts</option></select><select id="stars" aria-label="Nombre d’étoiles"><option value="">Toutes les étoiles</option><option value="1">1 étoile</option><option value="2">2 étoiles</option><option value="3">3 étoiles</option><option value="4">4 étoiles</option><option value="5">5 étoiles</option></select></div>
+  <select id="state" aria-label="État de découverte"><option value="">Toutes les recettes</option><option value="yes">Découvertes</option><option value="no">À découvrir</option></select>
+  <select id="order" aria-label="Trier les recettes"><option value="name">Tri : nom (A à Z)</option><option value="price">Tri : prix décroissant</option><option value="energy">Tri : énergie décroissante</option></select>
+</section>
+<div class="results"><span id="results" role="status"></span><button type="button" id="clear">Réinitialiser les filtres</button></div>
+<section id="list" class="list" aria-label="Liste des recettes"></section>
+<details class="tools" id="editor">
+  <summary>＋ Ajouter une recette au catalogue</summary>
+  <form id="addForm">
+    <label>Nom du plat<input id="newName" required maxlength="120" placeholder="Nom dans le jeu"></label>
+    <label>Extension<select id="newExpansion"></select></label>
+    <div class="dual"><label>Catégorie<select id="newCategory"><option value="A">Entrée</option><option value="P">Plat</option><option value="D">Dessert</option></select></label><label>Étoiles<select id="newStars"><option value="1">1</option><option value="2">2</option><option value="3">3</option><option value="4">4</option><option value="5">5</option></select></label></div>
+    <label>Ingrédients (un par ligne)<textarea id="newIngredients" required maxlength="1000" placeholder="1 tomate&#10;1 blé"></textarea></label>
+    <div class="dual"><label>Prix de vente<input id="newPrice" type="number" inputmode="numeric" min="0" placeholder="Facultatif"></label><label>Énergie<input id="newEnergy" type="number" inputmode="numeric" min="0" placeholder="Facultatif"></label></div>
+    <button class="primary" type="submit">Enregistrer la recette</button>
+  </form>
+</details>
+<details class="tools">
+  <summary>Sauvegarde et importation</summary>
+  <p class="notice">Tes recettes personnelles et ta progression sont enregistrées dans ce navigateur. Exporte une copie pour les conserver ou les transférer vers un autre appareil. Importer une sauvegarde ajoute les données sans effacer les découvertes déjà enregistrées.</p>
+  <div class="actions"><button id="backup" type="button">Exporter la sauvegarde</button><button id="load" type="button">Importer un fichier JSON</button></div>
+  <input id="file" type="file" accept=".json,application/json" hidden style="display:none">
+  <p class="notice">Un catalogue JSON peut également être importé, avec les champs name, category (A, P, D), expansion (0 à 5), stars, ingredients (liste), price et energy.</p>
+</details>
+<p id="message" role="status"></p>
+<details class="tools">
+  <summary>Sources et guides pour compléter le catalogue</summary>
+  <p class="notice">Les prix et l’énergie sont indicatifs : ils peuvent varier selon les ingrédients utilisés. Sources des informations factuelles de jeu :</p>
+  <ul id="sources" class="notice"></ul>
+</details>
+<footer>Dreamlight-moi · Application compagnon non officielle</footer>
+</main>
+<script>
+'use strict';
+const extensions=['Jeu de base','A Rift in Time','The Storybook Vale','Wishblossom Ranch','Honeyglow Woods','The Keepsake Sea'];
+const categories={A:'Entrée',P:'Plat',D:'Dessert'};
+const symbols={A:'✦',P:'♨',D:'◇'};
+const sources={
+ base:['Gameblog – recettes du jeu de base','https://www.gameblog.fr/jeu-video/ed/astuces/disney-dreamlight-valley-liste-recettes-723087'],
+ mil:['Millenium – jeu de base','https://www.millenium.org/guide/394536.html'],
+ dess:['Jeuxvideo.com – desserts','https://www.jeuxvideo.com/wikis-soluce-astuces/1633818/desserts.htm'],
+ rift:['Le Geek Paresseux – A Rift in Time','https://legeekparesseux.fr/guides/recettes-et-ingredients-a-rift-in-time-disney-dreamlight-valley/'],
+ gamo:['Gamosaurus – recettes et DLC','https://www.gamosaurus.com/guide/disney-dreamlight-valley-liste-de-toutes-les-recettes'],
+ story:['Le Geek Paresseux – The Storybook Vale','https://legeekparesseux.fr/guides/recettes-et-ingredients-the-storybook-vale-disney-dreamlight-valley/'],
+ ranch:['Millenium – Wishblossom Ranch','https://www.millenium.org/guide/429041.html'],
+ woods:['Playnews – Honeyglow Woods','https://www.playnews.gg/guides/disney-dreamlight-valley-honeyglow-woods-les-12-recettes-du-dlc'],
+ woodsValues:['GIGA – valeurs Honeyglow Woods','https://www.giga.de/games/disney-dreamlight-valley-alle-480-rezepte-inkl-gerichte-aus-honeyglow-woods--01J4S8PZ20CN8XXX7FMAYW0Q45'],
+ seaA:['Jeuxvideo.com – The Keepsake Sea : entrées','https://www.jeuxvideo.com/wikis-soluce-astuces/2118969/hors-d-oeuvre-disney-dreamlight-valley-les-recettes-de-hors-d-oeuvre-du-dlc-the-keepsake-sea.htm'],
+ seaP:['Jeuxvideo.com – plateau de sushis','https://www.jeuxvideo.com/news/2118540/plateau-de-sushis-en-forme-de-navire-dlc-the-keepsake-sea-comment-preparer-ce-plat-5-etoiles.htm'],
+ seaD:['Jeuxvideo.com – The Keepsake Sea : desserts','https://www.jeuxvideo.com/wikis-soluce-astuces/2119049/desserts-disney-dreamlight-valley-les-recettes-de-desserts-du-dlc-the-keepsake-sea.htm']
+};
+const seed=[{"id":"r1","name":"Café","category":"A","expansion":0,"stars":1,"ingredients":["Grain de café"],"price":43,"energy":730,"source":"base"},{"id":"r2","name":"Crackers","category":"A","expansion":0,"stars":1,"ingredients":["Blé"],"price":2,"energy":83,"source":"base"},{"id":"r3","name":"Crudités","category":"A","expansion":0,"stars":1,"ingredients":["Carotte (ou légume compatible)"],"price":26,"energy":83,"source":"base"},{"id":"r4","name":"Œufs durs","category":"A","expansion":0,"stars":1,"ingredients":["Œuf"],"price":264,"energy":578,"source":"base"},{"id":"r5","name":"Plateau de fromages","category":"A","expansion":0,"stars":1,"ingredients":["Fromage"],"price":216,"energy":482,"source":"base"},{"id":"r6","name":"Purée","category":"A","expansion":0,"stars":1,"ingredients":["Pomme de terre"],"price":151,"energy":230,"source":"base"},{"id":"r7","name":"Salade","category":"A","expansion":0,"stars":1,"ingredients":["Laitue"],"price":9,"energy":139,"source":"base"},{"id":"r8","name":"Soupe à la tomate","category":"A","expansion":0,"stars":1,"ingredients":["Tomate"],"price":26,"energy":83,"source":"base"},{"id":"r9","name":"Frites","category":"A","expansion":0,"stars":2,"ingredients":["Pomme de terre","Colza"],"price":304,"energy":342,"source":"base"},{"id":"r10","name":"Asperges rôties","category":"A","expansion":0,"stars":2,"ingredients":["Asperge","Colza"],"price":313,"energy":221,"source":"base"},{"id":"r11","name":"Café crème","category":"A","expansion":0,"stars":2,"ingredients":["Grain de café","Lait"],"price":345,"energy":1358,"source":"base"},{"id":"r12","name":"Ratatouille","category":"P","expansion":0,"stars":5,"ingredients":["Tomate","Aubergine","Courgette","Origan","Oignon"],"price":914,"energy":1572,"source":"mil"},{"id":"r13","name":"Porridge","category":"P","expansion":0,"stars":2,"ingredients":["Lait","Blé"],"price":301,"energy":668,"source":"mil"},{"id":"r14","name":"Risotto au poisson","category":"P","expansion":0,"stars":3,"ingredients":["Riz","Beurre","Poisson au choix"],"price":386,"energy":939,"source":"mil"},{"id":"r15","name":"Sandwich au homard","category":"P","expansion":0,"stars":5,"ingredients":["Homard","Blé","Citron","Beurre","Ail"],"price":1900,"energy":4928,"source":"mil"},{"id":"r16","name":"Salade ranch","category":"P","expansion":0,"stars":5,"ingredients":["Laitue","Poivron","Tomate","Oignon","Maïs"],"price":396,"energy":714,"source":"mil"},{"id":"r17","name":"Bouillabaisse","category":"P","expansion":0,"stars":5,"ingredients":["Fruit de mer au choix ×2","Crevette","Tomate","Légume au choix"],"price":671,"energy":2114,"source":"mil"},{"id":"r18","name":"Brême au four épicée","category":"P","expansion":0,"stars":3,"ingredients":["Brême","Piment","Beurre"],"price":1200,"energy":3155,"source":"mil"},{"id":"r19","name":"Brochettes végétariennes","category":"P","expansion":0,"stars":4,"ingredients":["Champignon","Courgette","Oignon","Poivron"],"price":427,"energy":767,"source":"mil"},{"id":"r20","name":"Tarte aux pommes","category":"D","expansion":0,"stars":3,"ingredients":["Pomme","Blé","Beurre"],"price":303,"energy":1137,"source":"dess"},{"id":"r21","name":"Tarte aux cerises","category":"D","expansion":0,"stars":3,"ingredients":["Cerise","Blé","Beurre"],"price":326,"energy":1497,"source":"dess"},{"id":"r22","name":"Tarte aux myrtilles","category":"D","expansion":0,"stars":3,"ingredients":["Myrtille","Blé","Beurre"],"price":308,"energy":1227,"source":"dess"},{"id":"r23","name":"Gâteau à la banane","category":"D","expansion":0,"stars":3,"ingredients":["Banane","Blé","Beurre"],"price":308,"energy":1227,"source":"dess"},{"id":"r24","name":"Biscuits","category":"D","expansion":0,"stars":3,"ingredients":["Blé","Canne à sucre","Beurre"],"price":294,"energy":679,"source":"dess"},{"id":"r25","name":"Crème glacée","category":"D","expansion":0,"stars":3,"ingredients":["Glace pilée","Canne à sucre","Lait"],"price":558,"energy":1158,"source":"dess"},{"id":"r26","name":"Thé aux perles à la framboise","category":"D","expansion":0,"stars":3,"ingredients":["Canne à sucre","Lait","Framboise"],"price":377,"energy":1203,"source":"dess"},{"id":"r27","name":"Croissant","category":"D","expansion":1,"stars":2,"ingredients":["Blé","Beurre"],"price":249,"energy":566,"source":"rift"},{"id":"r28","name":"Donut à la cannelle","category":"D","expansion":1,"stars":4,"ingredients":["Blé","Œuf","Cannelle","Aliment sucré au choix"],"price":406,"energy":1094,"source":"rift"},{"id":"r29","name":"Donut glacé","category":"D","expansion":1,"stars":3,"ingredients":["Blé","Œuf","Aliment sucré au choix"],"price":336,"energy":760,"source":"rift"},{"id":"r30","name":"Macarons au chocolat","category":"D","expansion":1,"stars":3,"ingredients":["Amandes","Œuf","Fève de cacao"],"price":419,"energy":2354,"source":"gamo"},{"id":"r31","name":"Macarons au caramel","category":"D","expansion":1,"stars":3,"ingredients":["Amandes","Œuf","Agave"],"price":401,"energy":1724,"source":"gamo"},{"id":"r32","name":"Tarte aux fraises","category":"D","expansion":1,"stars":3,"ingredients":["Blé","Beurre","Fraise"],"price":300,"energy":2037,"source":"gamo"},{"id":"r33","name":"Milk-shake aux fruits","category":"D","expansion":1,"stars":3,"ingredients":["Glace pilée","Lait","Fruit au choix"],"price":544,"energy":1113,"source":"gamo"},{"id":"r34","name":"Thé aux perles au melon","category":"D","expansion":1,"stars":3,"ingredients":["Lait","Melon","Canne à sucre"],"price":478,"energy":911,"source":"gamo"},{"id":"r35","name":"Tzatziki","category":"A","expansion":2,"stars":3,"ingredients":["Concombre","Yaourt","Ail"],"price":460,"energy":1094,"source":"story"},{"id":"r36","name":"Smoothie au melon miel","category":"A","expansion":2,"stars":2,"ingredients":["Melon miel","Yaourt"],"price":318,"energy":769,"source":"story"},{"id":"r37","name":"Smoothie aux kakis","category":"A","expansion":2,"stars":2,"ingredients":["Kaki","Yaourt"],"price":188,"energy":1070,"source":"story"},{"id":"r38","name":"Smoothie aux pommes d’or","category":"A","expansion":2,"stars":2,"ingredients":["Pomme d’or","Yaourt"],"price":299,"energy":985,"source":"story"},{"id":"r39","name":"Cacio e Pepe","category":"P","expansion":2,"stars":3,"ingredients":["Poivre noir","Feta feuillet","Grain élyséen"],"price":403,"energy":379,"source":"story"},{"id":"r40","name":"Casserole de haricots verts","category":"P","expansion":2,"stars":3,"ingredients":["Porcini","Haricot vert","Oignon"],"price":607,"energy":652,"source":"story"},{"id":"r41","name":"Biscuits à la cannelle","category":"D","expansion":2,"stars":4,"ingredients":["Blé","Yaourt","Cannelle","Aliment sucré au choix"],"price":256,"energy":1037,"source":"story"},{"id":"r42","name":"Délice d’Aphrodite","category":"D","expansion":2,"stars":2,"ingredients":["Pomme d’or","Ambroisie"],"price":234,"energy":1070,"source":"story"},{"id":"r43","name":"Salade bouquet écarlate","category":"A","expansion":3,"stars":1,"ingredients":["Chou écarlate"],"price":34,"energy":160,"source":"ranch"},{"id":"r44","name":"Soda au nectar pétillant","category":"A","expansion":3,"stars":2,"ingredients":["Carambole","Glace pilée"],"price":247,"energy":1197,"source":"ranch"},{"id":"r45","name":"Borscht au babeurre","category":"A","expansion":3,"stars":4,"ingredients":["Betterave","Lait","Œuf","Aneth"],"price":766,"energy":1656,"source":"ranch"},{"id":"r46","name":"Carottes glacées au miel","category":"P","expansion":3,"stars":3,"ingredients":["Corail de miel","Carotte","Aneth"],"price":362,"energy":944,"source":"ranch"},{"id":"r47","name":"Bento amical","category":"P","expansion":3,"stars":4,"ingredients":["Poisson tigré","Chou écarlate","Corail de miel","Légume au choix"],"price":2700,"energy":3877,"source":"ranch"},{"id":"r48","name":"Céréales Kanine Crunchies","category":"P","expansion":3,"stars":2,"ingredients":["Orge perlé","Pêche à aiguilles"],"price":107,"energy":796,"source":"ranch"},{"id":"r49","name":"Eton Mess","category":"D","expansion":3,"stars":3,"ingredients":["Groseilles","Pêche","Œuf"],"price":407,"energy":1994,"source":"ranch"},{"id":"r50","name":"Tarte paysanne de Coco Lapin","category":"P","expansion":4,"stars":5,"ingredients":["Pâtisson doré","Panais","Cosse de bourgeon-bouffi","Carotte","Céréale au choix"],"price":323,"energy":448,"source":"woods"},{"id":"r51","name":"Poisson en peluche glacé au miel","category":"P","expansion":4,"stars":3,"ingredients":["Poisson peluche","Légume au choix","Miel doré"],"price":1300,"energy":3507,"source":"woods"},{"id":"r52","name":"Quiche forestière","category":"P","expansion":4,"stars":5,"ingredients":["Poisson au choix","Protéine au choix","Baie de genièvre","Truffe","Pâtisson doré"],"price":248,"energy":1376,"source":"woods"},{"id":"r53","name":"Sandwich de pique-nique grillé","category":"P","expansion":4,"stars":5,"ingredients":["Miel doré","Panais","Protéine au choix","Résine d’arbre","Épice au choix"],"price":173,"energy":1208,"source":"woods"},{"id":"r54","name":"Tartare de poisson-licorne","category":"A","expansion":5,"stars":1,"ingredients":["Poisson-licorne"],"price":72,"energy":290,"source":"seaA"},{"id":"r55","name":"Thé à l’hibiscus lumineux","category":"A","expansion":5,"stars":1,"ingredients":["Hibiscus lumineux"],"price":120,"energy":106,"source":"seaA"},{"id":"r56","name":"Prise du kraken","category":"A","expansion":5,"stars":4,"ingredients":["Mini-kraken","Avocat de Dreamlight","Produit laitier au choix","Fruit au choix"],"price":1200,"energy":2707,"source":"seaA"},{"id":"r57","name":"Plateau de sushis en forme de navire","category":"P","expansion":5,"stars":5,"ingredients":["Anchois","Poisson au choix","Riz","Varech d’anguille électrique","Hibiscus lumineux"],"price":338,"energy":888,"source":"seaP"},{"id":"r58","name":"Cake pops mignons","category":"D","expansion":5,"stars":4,"ingredients":["Paille à poudre acidulée","Céréale au choix","Beurre","Lait"],"price":787,"energy":1367,"source":"seaD"},{"id":"r59","name":"Milk-shake de sirène","category":"D","expansion":5,"stars":4,"ingredients":["Lait","Grenade","Fruit au choix","Aliment sucré au choix"],"price":446,"energy":1686,"source":"seaD"},{"id":"r60","name":"Cornet de crêpe","category":"D","expansion":5,"stars":5,"ingredients":["Paille à poudre acidulée","Céréale au choix","Œuf","Baie d’érable","Fruit au choix"],"price":593,"energy":1680,"source":"seaD"}];
+const key='dreamlightRecipesV1';
+const $=id=>document.getElementById(id);
+const read=()=>{try{return JSON.parse(localStorage.getItem(key)||'{}')||{}}catch{return {}}};
+let data=read(),custom=Array.isArray(data.custom)?data.custom:[],done=new Set(Array.isArray(data.done)?data.done:[]);
+let storageOK=true;
+const normalize=s=>String(s||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/œ/g,'oe').replace(/[’']/g,' ').replace(/\s+/g,' ').trim();
+const identity=r=>r.expansion+'|'+normalize(r.name);
+const all=()=>[...seed,...custom];
+const notify=s=>{$('message').textContent=s};
+function save(){try{localStorage.setItem(key,JSON.stringify({custom,done:[...done]}));storageOK=true}catch{storageOK=false}updateProgress()}
+function node(tag,cls,content){const a=document.createElement(tag);if(cls)a.className=cls;if(content!==undefined)a.textContent=content;return a}
+function append(parent,...children){parent.append(...children);return parent}
+function option(parent,value,label){const o=node('option','',label);o.value=value;parent.append(o)}
+extensions.forEach((v,i)=>{option($('expansion'),i,v);option($('newExpansion'),i,v)});
+function link(src){const a=node('a','',src[0]);a.href=src[1];a.target='_blank';a.rel='noopener noreferrer';return a}
+Object.values(sources).forEach(s=>append($('sources'),append(node('li'),link(s))));
+function updateProgress(){
+ const recipes=all(),n=recipes.filter(r=>done.has(identity(r))).length,p=recipes.length?Math.round(n/recipes.length*100):0;
+ $('count').textContent=n+'/'+recipes.length;$('percent').textContent=p+' %';$('progress').max=recipes.length||1;$('progress').value=n;
+ $('saveStatus').textContent=storageOK?'Sauvegarde locale automatique':'Sauvegarde locale indisponible : exporte une copie.';
+}
+function valueBox(label,n){
+ const div=node('div','value',label);div.append(node('b','',n===null||n===undefined?'Non renseigné':Number(n).toLocaleString('fr-FR')));return div
+}
+function recipeCard(r,expanded){
+ const id=identity(r),known=done.has(id),card=node('details','recipe'+(known?' done':''));card.dataset.id=id;card.open=expanded.has(id);
+ const summary=node('summary'),heading=node('div','head');
+ append(heading,node('h2','',r.name),node('div','stars','★'.repeat(r.stars)+'☆'.repeat(5-r.stars)),node('div','meta',categories[r.category]+' · '+extensions[r.expansion]+' · '+(known?'Découverte':'À découvrir')));
+ append(summary,node('div','icon',symbols[r.category]),heading,node('span','chev','⌄'));card.append(summary);
+ const content=node('div','recipe-content'),ul=node('ul','ingredients');
+ r.ingredients.forEach(i=>ul.append(node('li','',i)));
+ append(content,node('h3','','Ingrédients'),ul,append(node('div','values'),valueBox('Pièces étoiles (indicatif)',r.price),valueBox('Énergie (indicative)',r.energy)));
+ const label=node('label','check'),check=node('input');check.type='checkbox';check.checked=known;check.setAttribute('aria-label','Marquer '+r.name+' comme découverte');
+ append(label,check,node('span','','Recette découverte'));content.append(label);
+ check.addEventListener('change',()=>{if(check.checked)done.add(id);else done.delete(id);save();if($('state').value)render();else{card.classList.toggle('done',check.checked);heading.querySelector('.meta').textContent=categories[r.category]+' · '+extensions[r.expansion]+' · '+(check.checked?'Découverte':'À découvrir')}});
+ if(sources[r.source]){const p=node('p','source','Source : ');p.append(link(sources[r.source]));if(r.source==='woods')append(p,document.createTextNode(' ; '),link(sources.woodsValues));content.append(p)}
+ card.append(content);return card
+}
+function render(){
+ const expanded=new Set([...document.querySelectorAll('.recipe[open]')].map(e=>e.dataset.id)),q=normalize($('query').value),x=$('expansion').value,c=$('category').value,s=$('stars').value,st=$('state').value,o=$('order').value;
+ let recipes=all().filter(r=>(!q||normalize(r.name+' '+r.ingredients.join(' ')).includes(q))&&(x===''||String(r.expansion)===x)&&(!c||r.category===c)&&(!s||String(r.stars)===s)&&(!st||done.has(identity(r))===(st==='yes')));
+ const cmp=(a,b)=>a.name.localeCompare(b.name,'fr',{sensitivity:'base'});
+ recipes.sort((a,b)=>o==='price'?(b.price??-1)-(a.price??-1)||cmp(a,b):o==='energy'?(b.energy??-1)-(a.energy??-1)||cmp(a,b):cmp(a,b));
+ $('list').replaceChildren();const fragment=document.createDocumentFragment();
+ recipes.forEach(r=>fragment.append(recipeCard(r,expanded)));
+ if(!recipes.length)fragment.append(node('p','empty','Aucune recette ne correspond à ces filtres.'));
+ $('list').append(fragment);$('results').textContent=recipes.length+' recette'+(recipes.length===1?'':'s');updateProgress()
+}
+['query','expansion','category','stars','state','order'].forEach(id=>$(id).addEventListener(id==='query'?'input':'change',render));
+$('clear').addEventListener('click',()=>{['query','expansion','category','stars','state'].forEach(id=>$(id).value='');$('order').value='name';render()});
+function validated(r){
+ if(!r||typeof r.name!=='string'||!r.name.trim()||r.name.length>120||!Object.hasOwn(categories,r.category)||!Number.isInteger(r.expansion)||r.expansion<0||r.expansion>=extensions.length||!Number.isInteger(r.stars)||r.stars<1||r.stars>5||!Array.isArray(r.ingredients)||r.ingredients.length<1||r.ingredients.length>15||r.ingredients.some(x=>typeof x!=='string'||!x.trim()||x.length>180))return null;
+ function num(v){return typeof v==='number'&&Number.isFinite(v)&&v>=0&&v<=1e9?Math.round(v):null}
+ const out={name:r.name.trim(),category:r.category,expansion:r.expansion,stars:r.stars,ingredients:r.ingredients.map(s=>s.trim()),price:num(r.price),energy:num(r.energy)};
+ if(sources[r.source])out.source=r.source;return out
+}
+custom=custom.map(validated).filter(Boolean);
+$('addForm').addEventListener('submit',e=>{
+ e.preventDefault();const n=id=>$(id).value===''?null:Number($(id).value);
+ const r=validated({name:$('newName').value,category:$('newCategory').value,expansion:Number($('newExpansion').value),stars:Number($('newStars').value),ingredients:$('newIngredients').value.split(/[\n;]/).map(s=>s.trim()).filter(Boolean),price:n('newPrice'),energy:n('newEnergy')});
+ if(!r){notify('Vérifie les informations de la recette.');return}
+ if(all().some(x=>identity(x)===identity(r))){notify('Cette recette existe déjà dans le catalogue.');return}
+ custom.push(r);save();e.target.reset();$('editor').open=false;$('clear').click();notify('Recette ajoutée : '+r.name);
+});
+$('backup').addEventListener('click',()=>{
+ const blob=new Blob([JSON.stringify({format:'dreamlight-recipes-v1',custom,done:[...done]},null,2)],{type:'application/json'});
+ const url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download='dreamlight-recettes-sauvegarde.json';document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),4000);
+});
+$('load').addEventListener('click',()=>$('file').click());
+$('file').addEventListener('change',async()=>{
+ const file=$('file').files[0];if(!file)return;
+ try{
+  if(file.size>5000000)throw Error('Fichier trop volumineux.');
+  const parsed=JSON.parse(await file.text());
+  const rows=Array.isArray(parsed)?parsed:parsed.custom??parsed.recipes;
+  if(!Array.isArray(rows)||rows.length>3000)throw Error('Format JSON non reconnu.');
+  const incoming=rows.map(validated);if(incoming.some(x=>!x))throw Error('Certaines recettes ne respectent pas le format. Aucune donnée modifiée.');
+  const existing=new Set(all().map(identity));let added=0;
+  incoming.forEach(r=>{const id=identity(r);if(!existing.has(id)){custom.push(r);existing.add(id);added++}});
+  if(Array.isArray(parsed.done))parsed.done.filter(x=>typeof x==='string'&&existing.has(x)).forEach(x=>done.add(x));
+  save();render();notify('Import terminé : '+added+' recette(s) ajoutée(s).');
+ }catch(e){notify('Import impossible : '+e.message)}finally{$('file').value=''}
+});
+render();
+</script>
+</body>
+</html>
