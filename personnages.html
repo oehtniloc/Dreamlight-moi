@@ -1,0 +1,517 @@
+
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Personnages - Dreamlight-moi</title>
+
+<style>
+* { box-sizing: border-box; }
+body {
+  margin: 0;
+  padding: 18px;
+  min-height: 100vh;
+  background: linear-gradient(160deg,#101427,#30204F);
+  color: #FFF5E1;
+  font-family: -apple-system, Arial, sans-serif;
+}
+h1 {
+  text-align: center;
+  font-size: 26px;
+  color: #E9C46A;
+}
+.subtitle {
+  color: #BBA0F2;
+  text-align: center;
+  font-size: 14px;
+}
+a {
+  text-decoration: none;
+  color: #E9C46A;
+}
+.panel {
+  background: #211D38;
+  border: 1px solid #514369;
+  padding: 18px;
+  border-radius: 20px;
+  margin: 18px 0;
+}
+.stats {
+  display: grid;
+  grid-template-columns: repeat(2,1fr);
+  gap: 12px;
+  text-align: center;
+}
+.stat {
+  background: #302747;
+  border-radius: 14px;
+  padding: 15px 8px;
+}
+.stat strong {
+  display: block;
+  font-size: 25px;
+  color: #E9C46A;
+}
+.progress {
+  height: 7px;
+  background: #473957;
+  border-radius: 10px;
+  overflow: hidden;
+  margin: 12px 0;
+}
+.fill {
+  height: 100%;
+  background: linear-gradient(90deg,#9876DD,#E9C46A);
+  transition: width 0.3s;
+}
+input,select,textarea {
+  width: 100%;
+  padding: 12px;
+  border: 1px solid #625477;
+  border-radius: 12px;
+  background: #25213B;
+  color: #FFF5E1;
+  font-size: 16px;
+  margin: 6px 0;
+}
+label { color: #C9B8F2; }
+input[type=checkbox] {
+  width: 20px;
+  accent-color: #E9C46A;
+}
+.card {
+  background: #211D38;
+  border: 1px solid #514369;
+  border-radius: 18px;
+  margin: 12px 0;
+  overflow: hidden;
+}
+.card summary {
+  display: flex;
+  align-items: center;
+  gap: 13px;
+  padding: 16px;
+  cursor: pointer;
+  list-style: none;
+}
+summary::-webkit-details-marker { display:none; }
+.avatar {
+  width: 54px;
+  height: 54px;
+  flex-shrink: 0;
+  display: grid;
+  place-items: center;
+  font-weight: bold;
+  font-size: 22px;
+  color: #E9C46A;
+  background: radial-gradient(circle,#514369,#292340);
+  border: 1px solid #A88BCF;
+  border-radius: 50%;
+}
+.info { flex: 1; }
+.info strong {
+  display: block;
+  font-size: 17px;
+}
+.info small { color: #BBA0F2; }
+.status {
+  font-size: 12px;
+  color: #E9C46A;
+  margin-top: 5px;
+}
+.content {
+  padding: 0 16px 18px;
+  border-top: 1px solid #514369;
+}
+.content h3 {
+  color: #E9C46A;
+  font-size: 16px;
+}
+footer {
+  text-align: center;
+  color: #BBA0F2;
+  font-size: 12px;
+  margin: 25px 0;
+}
+</style>
+</head>
+
+<body>
+
+<a href="index.html">‹ Retour à l'accueil</a>
+
+<h1>✦ Mes personnages ✦</h1>
+<p class="subtitle">Retrouve tous tes amis de la vallée.</p>
+
+<div class="panel">
+  <div class="stats">
+    <div class="stat">
+      <strong id="unlocked">0/80</strong>
+      Débloqués
+    </div>
+    <div class="stat">
+      <strong id="maxLevel">0</strong>
+      Niveau 10
+    </div>
+  </div>
+  <div class="progress">
+    <div class="fill" id="globalProgress"></div>
+  </div>
+  <p id="saveStatus" class="subtitle">
+    Sauvegarde automatique
+  </p>
+</div>
+
+<input id="search" type="search"
+placeholder="Rechercher un personnage...">
+
+<select id="area"></select>
+<select id="universe"></select>
+
+<select id="status">
+  <option value="">Tous les personnages</option>
+  <option value="unlocked">Débloqués</option>
+  <option value="locked">Non débloqués</option>
+  <option value="max">Niveau 10</option>
+</select>
+
+<p id="results" class="subtitle"></p>
+<div id="characters"></div>
+
+<footer>
+Dreamlight-moi — Application non officielle
+</footer>
+
+<script>
+
+// 1. La liste des personnages
+
+const groups = [
+["Jeu de base","Aladdin","Aladdin|Jasmine"],
+["Jeu de base","Alice au pays des merveilles","Alice|Chat du Cheshire"],
+["Jeu de base","La Belle et la Bête","Belle|La Bête|Big Ben|Lumière"],
+["Jeu de base","Cendrillon","Cendrillon|Marraine la Fée"],
+["Jeu de base","Dreamlight Valley","L'Oublié"],
+["Jeu de base","Encanto","Mirabel"],
+["Jeu de base","La Reine des neiges","Anna|Elsa|Kristoff|Olaf"],
+["Jeu de base","Hercule","Hercule|Phil"],
+["Jeu de base","Vice-Versa","Joie|Tristesse"],
+["Jeu de base","La Belle et le Clochard","Lady|Clochard"],
+["Jeu de base","Lilo et Stitch","Lilo|Stitch"],
+["Jeu de base","Mickey et ses amis","Mickey|Minnie|Donald|Dingo|Daisy|Picsou"],
+["Jeu de base","Vaiana","Vaiana|Maui"],
+["Jeu de base","Monstres et Cie","Bob Razowski|Sulli"],
+["Jeu de base","Mulan","Mulan|Mushu"],
+["Jeu de base","Peter Pan","Peter Pan"],
+["Jeu de base","Pocahontas","Pocahontas"],
+["Jeu de base","Ratatouille","Rémy"],
+["Jeu de base","Raiponce","Mère Gothel"],
+["Jeu de base","Le Roi Lion","Simba|Nala|Scar|Timon|Pumbaa"],
+["Jeu de base","La Petite Sirène","Ariel|Éric|Ursula"],
+["Jeu de base","La Princesse et la Grenouille","Tiana"],
+["Jeu de base","Merlin l'Enchanteur","Merlin"],
+["Jeu de base","L'Étrange Noël de Monsieur Jack","Jack Skellington|Sally|Oogie Boogie"],
+["Jeu de base","Toy Story","Woody|Buzz l'Éclair"],
+["Jeu de base","WALL-E","WALL-E"],
+["Jeu de base","Les Mondes de Ralph","Vanellope|Ralph"],
+
+["A Rift in Time","Aladdin","Jafar"],
+["A Rift in Time","La Belle et la Bête","Gaston"],
+["A Rift in Time","Raiponce","Raiponce"],
+["A Rift in Time","Oswald","Oswald"],
+["A Rift in Time","WALL-E","EVE"],
+
+["The Storybook Vale","Rebelle","Mérida"],
+["The Storybook Vale","Hercule","Hadès"],
+["The Storybook Vale","La Belle au bois dormant","Aurore|Maléfique"],
+["The Storybook Vale","Raiponce","Flynn Rider"],
+
+["Wishblossom Ranch","Les 101 Dalmatiens","Cruella"],
+["Wishblossom Ranch","Peter Pan","Fée Clochette"],
+["Wishblossom Ranch","Blanche-Neige","Blanche-Neige"],
+["Wishblossom Ranch","Winnie l'Ourson","Tigrou"],
+
+["Honeyglow Woods","Winnie l'Ourson","Winnie l'Ourson|Porcinet|Bourriquet"],
+
+["The Keepsake Sea","Atlantide","Milo Thatch"],
+["The Keepsake Sea","Hercule","Mégara"],
+["The Keepsake Sea","Peter Pan","Capitaine Crochet|Wendy"],
+["The Keepsake Sea","Pirates des Caraïbes","Jack Sparrow"]
+];
+
+const personnages = groups.flatMap(
+  ([area, universe, names]) =>
+    names.split("|").map(name => ({
+      name, area, universe
+    }))
+).sort((a,b) => a.name.localeCompare(b.name,"fr"));
+
+// 2. La sauvegarde automatique
+
+let data;
+
+try {
+  data = JSON.parse(
+    localStorage.getItem("dreamlightCharacters") || "{}"
+  );
+} catch {
+  data = {};
+}
+
+function save(name,key,value) {
+  if (!data[name]) data[name] = {};
+  data[name][key] = value;
+
+  try {
+    localStorage.setItem(
+      "dreamlightCharacters",
+      JSON.stringify(data)
+    );
+
+    document.getElementById("saveStatus")
+      .textContent = "✓ Progression enregistrée";
+  } catch {
+    document.getElementById("saveStatus")
+      .textContent = "Sauvegarde indisponible";
+  }
+
+  updateStats();
+}
+
+function getDate() {
+  return new Date().toLocaleDateString("fr-FR");
+}
+
+function updateStats() {
+  const count = personnages.filter(
+    p => data[p.name]?.unlocked
+  ).length;
+
+  const max = personnages.filter(
+    p => data[p.name]?.unlocked &&
+    Number(data[p.name]?.level) === 10
+  ).length;
+
+  document.getElementById("unlocked").textContent =
+    count + "/" + personnages.length;
+
+  document.getElementById("maxLevel").textContent = max;
+
+  document.getElementById("globalProgress").style.width =
+    count / personnages.length * 100 + "%";
+}
+
+// 3. Les filtres
+
+function makeFilter(id, values, label) {
+  const select = document.getElementById(id);
+  select.add(new Option(label,""));
+
+  [...new Set(values)].forEach(value => {
+    select.add(new Option(value,value));
+  });
+}
+
+makeFilter("area",
+  personnages.map(p => p.area),
+  "Toutes les extensions"
+);
+
+makeFilter("universe",
+  personnages.map(p => p.universe)
+    .sort((a,b) => a.localeCompare(b,"fr")),
+  "Tous les univers"
+);
+
+function normalize(text) {
+  return text.toLowerCase()
+    .normalize("NFD")
+    .replace(/[\u0300-\u036f]/g,"");
+}
+
+// 4. Les fiches des personnages
+
+function render() {
+  const search = normalize(
+    document.getElementById("search").value
+  );
+
+  const area = document.getElementById("area").value;
+  const universe = document.getElementById("universe").value;
+  const status = document.getElementById("status").value;
+
+  const container = document.getElementById("characters");
+  container.innerHTML = "";
+
+  const filtered = personnages.filter(p => {
+    const saved = data[p.name] || {};
+
+    return normalize(p.name).includes(search)
+      && (!area || p.area === area)
+      && (!universe || p.universe === universe)
+      && (
+        !status ||
+        (status === "unlocked" && saved.unlocked) ||
+        (status === "locked" && !saved.unlocked) ||
+        (status === "max" && saved.unlocked &&
+          Number(saved.level) === 10)
+      );
+  });
+
+  document.getElementById("results").textContent =
+    filtered.length + " personnage(s)";
+
+  filtered.forEach(p => {
+    const saved = data[p.name] || {};
+    const card = document.createElement("details");
+    card.className = "card";
+
+    card.innerHTML = `
+      <summary>
+        <div class="avatar"></div>
+        <div class="info">
+          <strong class="name"></strong>
+          <small class="universe"></small>
+          <div class="status"></div>
+        </div>
+        <span>⌄</span>
+      </summary>
+
+      <div class="content">
+        <p><label>
+          <input type="checkbox" class="unlock">
+          Personnage débloqué
+        </label></p>
+
+        <h3>Niveau d'amitié</h3>
+        <select class="level">
+          <option value="0">Non renseigné</option>
+        </select>
+
+        <div class="progress">
+          <div class="fill"></div>
+        </div>
+
+        <h3>Spécialité</h3>
+        <input class="role"
+          placeholder="Ex : Jardinage, pêche...">
+
+        <h3>🎁 Cadeaux favoris du jour</h3>
+        <input class="gift" placeholder="Cadeau 1">
+        <input class="gift" placeholder="Cadeau 2">
+        <input class="gift" placeholder="Cadeau 3">
+
+        <h3>📜 Suivi des quêtes</h3>
+        <select class="quests">
+          <option>À commencer</option>
+          <option>En cours</option>
+          <option>Terminées</option>
+        </select>
+
+        <textarea class="notes"
+          placeholder="Mes notes sur les quêtes..."
+          rows="3"></textarea>
+
+        <p class="subtitle extension"></p>
+      </div>
+    `;
+
+    card.querySelector(".avatar").textContent =
+      p.name.split(" ").slice(0,2)
+      .map(word => word[0]).join("");
+
+    card.querySelector(".name").textContent = p.name;
+    card.querySelector(".universe").textContent = p.universe;
+    card.querySelector(".extension").textContent = p.area;
+
+    const checkbox = card.querySelector(".unlock");
+    const level = card.querySelector(".level");
+
+    checkbox.checked = Boolean(saved.unlocked);
+
+    for (let i=1;i<=10;i++) {
+      level.add(new Option("Niveau "+i,i));
+    }
+
+    level.value = saved.level || 0;
+
+    function updateCard() {
+      const current = data[p.name] || {};
+
+      card.querySelector(".status").textContent =
+        current.unlocked
+          ? "Débloqué • Niveau " + (current.level || "—")
+          : "Non débloqué";
+
+      card.querySelector(".fill").style.width =
+        current.unlocked
+        ? (Number(current.level || 0)*10)+"%"
+        : "0%";
+
+      level.disabled = !current.unlocked;
+    }
+
+    checkbox.onchange = () => {
+      save(p.name,"unlocked",checkbox.checked);
+      updateCard();
+      if (status) render();
+    };
+
+    level.onchange = () => {
+      save(p.name,"level",Number(level.value));
+      updateCard();
+      if (status === "max") render();
+    };
+
+    const role = card.querySelector(".role");
+    role.value = saved.role || "";
+    role.oninput = () =>
+      save(p.name,"role",role.value);
+
+    const gifts = card.querySelectorAll(".gift");
+
+    const todayGifts =
+      saved.giftDate === getDate()
+      ? saved.gifts || []
+      : [];
+
+    gifts.forEach((gift,i) => {
+      gift.value = todayGifts[i] || "";
+
+      gift.oninput = () => {
+        save(p.name,"giftDate",getDate());
+        save(p.name,"gifts",
+          [...gifts].map(g => g.value));
+      };
+    });
+
+    const quests = card.querySelector(".quests");
+    quests.value = saved.quests || "À commencer";
+    quests.onchange = () =>
+      save(p.name,"quests",quests.value);
+
+    const notes = card.querySelector(".notes");
+    notes.value = saved.notes || "";
+    notes.oninput = () =>
+      save(p.name,"notes",notes.value);
+
+    updateCard();
+    container.appendChild(card);
+  });
+
+  updateStats();
+}
+
+// 5. Activation de la recherche
+
+document.getElementById("search").oninput = render;
+document.getElementById("area").onchange = render;
+document.getElementById("universe").onchange = render;
+document.getElementById("status").onchange = render;
+
+render();
+
+</script>
+</body>
+</html>
