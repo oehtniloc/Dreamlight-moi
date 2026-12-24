@@ -2,50 +2,236 @@
 <!DOCTYPE html>
 <html lang="fr">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Dreamlight-moi</title>
-  <style>
-    body {
-      background: linear-gradient(160deg, #10182F, #39245E);
-      color: #FFF5E1;
-      font-family: Arial, sans-serif;
-      min-height: 100vh;
-      margin: 0;
-      padding: 20px;
-      box-sizing: border-box;
-      text-align: center;
-    }
-    h1 {
-      color: #E9C46A;
-    }
-    .menu {
-      background: #6844A8;
-      border: 1px solid #E9C46A;
-      border-radius: 18px;
-      padding: 20px;
-      margin: 15px 0;
-    }
-    footer {
-      font-size: 12px;
-      opacity: 0.7;
-      margin-top: 30px;
-    }
-  </style>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#101427">
+<title>Dreamlight-moi</title>
+
+<style>
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  padding: 20px 18px 110px;
+  min-height: 100vh;
+  background: linear-gradient(160deg, #101427, #251B40);
+  color: #FFF5E1;
+  font-family: -apple-system, Arial, sans-serif;
+}
+
+header {
+  text-align: center;
+  color: #E9C46A;
+  font-size: 24px;
+  font-weight: bold;
+  padding: 15px 0 25px;
+}
+
+.hero {
+  text-align: center;
+  padding: 30px 15px;
+  border-radius: 24px;
+  border: 1px solid #514369;
+  background:
+    radial-gradient(circle, #E9C46A 1px, transparent 1.5px) 0 0 / 47px 43px,
+    radial-gradient(ellipse at top, #49346D, #211C3E 75%);
+}
+
+.moon {
+  font-size: 75px;
+  color: #E9C46A;
+  text-shadow: 0 0 25px #E9C46766;
+}
+
+h1 {
+  font-size: 23px;
+  margin-bottom: 8px;
+}
+
+.subtitle {
+  color: #BBA0F2;
+  font-size: 13px;
+}
+
+.progression {
+  margin: 20px 0;
+  background: #191D34;
+  border: 1px solid #514369;
+  border-radius: 18px;
+  padding: 18px;
+}
+
+.progress-title {
+  display: flex;
+  justify-content: space-between;
+}
+
+.gold {
+  color: #E9C46A;
+}
+
+.bar {
+  height: 7px;
+  background: #37304C;
+  border-radius: 10px;
+  margin: 15px 0;
+}
+
+h2 {
+  font-size: 18px;
+  margin-top: 25px;
+}
+
+.grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.card {
+  background: linear-gradient(145deg, #292340, #1B1D33);
+  border: 1px solid #514369;
+  border-radius: 20px;
+  padding: 18px 12px;
+  min-height: 125px;
+}
+
+.icon {
+  font-size: 32px;
+  color: #E9C46A;
+  margin-bottom: 12px;
+}
+
+.card strong {
+  display: block;
+  font-size: 15px;
+  margin-bottom: 6px;
+}
+
+nav {
+  position: fixed;
+  bottom: 0;
+  left: 0;
+  width: 100%;
+  display: flex;
+  justify-content: space-around;
+  background: #15182D;
+  border-top: 1px solid #514369;
+  padding: 14px 5px calc(14px + env(safe-area-inset-bottom));
+}
+
+.nav-item {
+  text-align: center;
+  color: #BBA0F2;
+  font-size: 11px;
+}
+
+.nav-icon {
+  font-size: 23px;
+  margin-bottom: 5px;
+}
+
+.active {
+  color: #E9C46A;
+}
+
+footer {
+  text-align: center;
+  font-size: 11px;
+  color: #BBA0F2;
+  margin-top: 25px;
+}
+</style>
 </head>
+
 <body>
 
-  <h1>✨ Dreamlight-moi ✨</h1>
-  <p>Bienvenue dans ta vallée enchantée</p>
+<header>✦ Dreamlight-moi ✦</header>
 
-  <div class="menu">🏰 Tableau de bord</div>
-  <div class="menu">👥 Personnages</div>
-  <div class="menu">🍳 Recettes</div>
-  <div class="menu">💎 Collections</div>
-  <div class="menu">📜 Quêtes</div>
-  <div class="menu">⭐ Tâches quotidiennes</div>
+<section class="hero">
+  <div class="moon">☾</div>
+  <h1>Bienvenue dans ta vallée</h1>
+  <p class="subtitle">Ta vallée, ton aventure, ta magie.</p>
+</section>
 
-  <footer>Application compagnon non officielle</footer>
+<section class="progression">
+  <div class="progress-title">
+    <strong>Ma progression</strong>
+    <strong class="gold">0 %</strong>
+  </div>
+  <div class="bar"></div>
+  <span class="subtitle">
+    Chaque aventure commence par une étoile.
+  </span>
+</section>
+
+<h2>Explorer ma vallée</h2>
+
+<div class="grid">
+
+  <div class="card">
+    <div class="icon">♜</div>
+    <strong>Tableau de bord</strong>
+    <span class="subtitle">Mon aventure</span>
+  </div>
+
+  <div class="card">
+    <div class="icon">♡</div>
+    <strong>Personnages</strong>
+    <span class="subtitle">Mes amitiés</span>
+  </div>
+
+  <div class="card">
+    <div class="icon">♨</div>
+    <strong>Recettes</strong>
+    <span class="subtitle">Mon livre de cuisine</span>
+  </div>
+
+  <div class="card">
+    <div class="icon">◇</div>
+    <strong>Collections</strong>
+    <span class="subtitle">Mes découvertes</span>
+  </div>
+
+  <div class="card">
+    <div class="icon">✧</div>
+    <strong>Quêtes</strong>
+    <span class="subtitle">Mes missions</span>
+  </div>
+
+  <div class="card">
+    <div class="icon">☑</div>
+    <strong>Quotidien</strong>
+    <span class="subtitle">Mes objectifs</span>
+  </div>
+
+</div>
+
+<footer>
+  Application compagnon non officielle
+</footer>
+
+<nav>
+  <div class="nav-item active">
+    <div class="nav-icon">⌂</div>
+    Accueil
+  </div>
+  <div class="nav-item">
+    <div class="nav-icon">♡</div>
+    Amis
+  </div>
+  <div class="nav-item">
+    <div class="nav-icon">▤</div>
+    Guide
+  </div>
+  <div class="nav-item">
+    <div class="nav-icon">♙</div>
+    Profil
+  </div>
+</nav>
 
 </body>
 </html>
+
