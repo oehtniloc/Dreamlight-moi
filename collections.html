@@ -68,10 +68,30 @@ footer{color:var(--lav);font-size:12px;text-align:center;padding:10px 0}
 .item{border:1px solid var(--line);border-radius:16px;background:linear-gradient(140deg,#28223d,#1d1b32);display:flex;align-items:center;padding:12px;gap:11px;margin:0 0 9px;min-height:82px}
 .item.done{border-color:#9c8454}.item label{display:flex;flex:1;align-items:center;gap:11px;cursor:pointer;min-height:50px;min-width:0}
 .item input{flex:none;width:25px;height:25px;min-height:0;accent-color:var(--gold);margin:0}.item .name{display:block;font-weight:650;font-size:15px;overflow-wrap:anywhere}.place{display:block;color:var(--lav);font-size:12px;margin:4px 0 0;overflow-wrap:anywhere}.item .note{font-size:12px;color:#ddd0ee;display:block;margin-top:3px}.item .remove{font-size:19px;padding:4px 10px;min-height:44px}.counter{font-size:13px;color:var(--lav);white-space:nowrap}.quick{width:100%;margin:0 0 12px}.controls label{font-size:13px;color:var(--lav)}.tools a{text-decoration:underline} .actions label.button{cursor:pointer} .visually-hidden{position:absolute;width:1px;height:1px;padding:0;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap}
-@media(min-width:650px){.categories{grid-template-columns:repeat(3,minmax(0,1fr))}.all{grid-column:span 3}.item{margin:0}}</style></head>
+@media(min-width:650px){.categories{grid-template-columns:repeat(3,minmax(0,1fr))}.all{grid-column:span 3}.item{margin:0}}
+[hidden]{display:none!important}
+.category:not(.all){grid-template-columns:29px minmax(0,1fr) 12px}
+.category:not(.all)::after{content:"›";grid-column:3;grid-row:1 / span 2;color:var(--gold);font-size:23px}
+.category.all::after{content:"›";color:var(--gold);font-size:23px}
+.category.all .label{flex:1}
+.category:active{border-color:var(--gold);background:#41314f;transform:scale(.985)}
+.return-categories{display:inline-flex;align-items:center;min-height:44px;background:transparent;border:0;padding:0;color:var(--gold);font-size:15px;font-weight:600}
+.detail-heading{margin:14px 0 15px;display:flex;align-items:center;gap:12px}
+.detail-heading .icon{width:53px;height:53px;font-size:30px}
+.detail-heading h1{font-size:26px;color:var(--gold);margin:0;line-height:1.15}
+.detail-heading p{margin:2px 0 0;font-size:12px;color:var(--lav)}
+.detail-panel{padding:14px 16px}
+.detail-panel .summary-row{display:flex;justify-content:space-between;align-items:center;font-size:14px;gap:10px}
+.detail-panel .summary-row strong{color:var(--gold);font-size:21px}
+.detail-panel progress{margin:9px 0 0}
+#detailTitle:focus,#overviewTitle:focus{outline:none}
+#editor{margin:10px 0 16px}
+#message:empty,#backupMessage:empty{display:none}
+</style></head>
 <body><main>
+<section id="overview">
 <a class="back" href="index.html">‹ Retour à l’accueil</a>
-<header><div class="emblem" aria-hidden="true">◇</div><h1>✦ Mes collections ✦</h1><p>Retrouve les trésors et les merveilles de ta vallée.</p></header>
+<header><div class="emblem" aria-hidden="true">◇</div><h1 id="overviewTitle" tabindex="-1">✦ Mes collections ✦</h1><p>Retrouve les trésors et les merveilles de ta vallée.</p></header>
 <section class="panel" aria-label="Progression des collections">
 <div class="stats"><div class="stat"><b id="count">0/0</b>Obtenus</div><div class="stat"><b id="percent">0 %</b>Du catalogue actuel</div></div>
 <progress id="progress" value="0" max="1" aria-label="Progression des collections"></progress>
@@ -80,15 +100,16 @@ footer{color:var(--lav);font-size:12px;text-align:center;padding:10px 0}
 </section>
 <h2 class="section-title">Mes catégories</h2>
 <div id="categories" class="categories" aria-label="Catégories"></div>
-<button class="quick primary" type="button" id="quickAdd">＋ Ajouter un élément</button>
-<section class="controls" aria-label="Filtres">
-<input id="query" type="search" placeholder="Rechercher un objet, un lieu…" aria-label="Rechercher">
-<select id="extension" aria-label="Extension"><option value="">Toutes les extensions</option></select>
-<select id="state" aria-label="État"><option value="">Tous les éléments</option><option value="yes">Obtenus</option><option value="no">À découvrir</option></select>
-<select id="sort" aria-label="Tri"><option value="name">Tri : nom (A à Z)</option><option value="place">Tri : lieu</option></select>
 </section>
-<div class="results"><span id="results" role="status"></span><button type="button" id="clear">Réinitialiser les filtres</button></div>
-<section id="list" class="list" aria-label="Liste des objets"></section>
+<section id="detail" hidden>
+<button type="button" class="return-categories" id="backCategories">‹ Retour aux catégories</button>
+<div class="detail-heading"><div class="icon" id="detailIcon" aria-hidden="true">◇</div><div><h1 id="detailTitle" tabindex="-1">Toutes les collections</h1><p>Mes découvertes</p></div></div>
+<section class="panel detail-panel" aria-label="Progression de la catégorie">
+<div class="summary-row"><span>Éléments obtenus</span><strong id="detailCount">0/0</strong><span id="detailPercent">0 %</span></div>
+<progress id="detailProgress" value="0" max="1" aria-label="Progression de la catégorie"></progress>
+<p class="hint" id="detailSave">Sauvegarde locale automatique</p>
+</section>
+<button class="quick primary" type="button" id="quickAdd">＋ Ajouter un élément</button>
 <details class="tools" id="editor"><summary>＋ Ajouter un élément personnel</summary>
 <form id="addForm">
 <label>Nom<input id="newName" required maxlength="120" placeholder="Nom de l’objet dans le jeu"></label>
@@ -100,9 +121,19 @@ footer{color:var(--lav);font-size:12px;text-align:center;padding:10px 0}
 <button class="primary" type="submit">Enregistrer l’élément</button>
 </form></details>
 <p id="message" role="status"></p>
+<section class="controls" aria-label="Filtres">
+<input id="query" type="search" placeholder="Rechercher un objet, un lieu…" aria-label="Rechercher">
+<select id="extension" aria-label="Extension"><option value="">Toutes les extensions</option></select>
+<select id="state" aria-label="État"><option value="">Tous les éléments</option><option value="yes">Obtenus</option><option value="no">À découvrir</option></select>
+<select id="sort" aria-label="Tri"><option value="name">Tri : nom (A à Z)</option><option value="place">Tri : lieu</option></select>
+</section>
+<div class="results"><span id="results" role="status"></span><button type="button" id="clear">Réinitialiser les filtres</button></div>
+<section id="list" class="list" aria-label="Liste des objets"></section>
+</section>
+
 <details class="tools"><summary>Sauvegarde et importation</summary>
 <p class="notice">Tes collections sont enregistrées dans ce navigateur, séparément des personnages et recettes. Exporte une copie pour conserver tes données. L’importation fusionne les éléments et les objets déjà cochés.</p>
-<div class="actions"><button type="button" id="export">Exporter ma collection</button><button type="button" id="importButton">Importer une sauvegarde</button><input id="importFile" type="file" accept=".json,application/json" hidden></div></details>
+<div class="actions"><button type="button" id="export">Exporter ma collection</button><button type="button" id="importButton">Importer une sauvegarde</button><input id="importFile" type="file" accept=".json,application/json" hidden></div><p id="backupMessage" class="notice" role="status"></p></details>
 <details class="tools"><summary>À propos du catalogue</summary><p class="notice">Les lieux et noms sont des repères de départ à vérifier dans ton jeu. Les animaux sont suivis par espèce, sans toutes les variantes. Souvenirs, meubles, vêtements, artisanat et montures sont disponibles pour tes ajouts personnels. Ce catalogue est indépendant du jeu et n’est pas synchronisé avec ta console.</p><p class="notice">Guides consultés pour les repères du catalogue : <a href="https://www.millenium.org/guide/394552.html" target="_blank" rel="noopener noreferrer">Gemmes (jeu de base)</a> · <a href="https://www.jeuxvideo.com/wikis-soluce-astuces/1638729/poissons.htm" target="_blank" rel="noopener noreferrer">Poissons</a> · <a href="https://www.jeuxvideo.com/wikis-soluce-astuces/1638726/fleurs.htm" target="_blank" rel="noopener noreferrer">Fleurs</a> · <a href="https://www.millenium.org/guide/409406.html" target="_blank" rel="noopener noreferrer">A Rift in Time</a> · <a href="https://www.millenium.org/guide/419727.html" target="_blank" rel="noopener noreferrer">The Storybook Vale</a> · <a href="https://legeekparesseux.fr/guides/recettes-et-ingredients-wishblossom-ranch-disney-dreamlight-valley/" target="_blank" rel="noopener noreferrer">Wishblossom Ranch</a> · <a href="https://www.nekoantre.fr/disney-dreamlight-valley-quetes-histoire-honeyglow-woods/" target="_blank" rel="noopener noreferrer">Honeyglow Woods</a> · <a href="https://www.jeuxvideo.com/news/2118900/disney-dreamlight-valley-dlc-the-keepsake-sea-tous-les-types-de-gemmes-et-comment-les-obtenir.htm" target="_blank" rel="noopener noreferrer">The Keepsake Sea</a>.</p><p class="notice">Les personnages et les recettes ont leur propre suivi : <a href="personnages.html">Personnages</a> · <a href="recettes.html">Recettes</a>.</p></details>
 <footer>Dreamlight-moi · Application compagnon non officielle</footer>
 </main><script>
@@ -116,7 +147,7 @@ const KEY='dreamlightCollectionsV1';
 const $=id=>document.getElementById(id);
 const categoryMap=new Map(categories.map(c=>[c[0],c]));
 const normalize=s=>String(s??'').normalize('NFD').replace(/[̀-ͯ]/g,'').toLowerCase().trim();
-let active='', storageOK=true, state={done:{},custom:[]};
+let active='', showingDetail=false, storageOK=true, state={done:{},custom:[]};
 function validItem(x){
 return x && typeof x.id==='string' && /^u-[a-zA-Z0-9-]{1,100}$/.test(x.id) && categoryMap.has(x.cat) && Number.isInteger(x.ext) && x.ext>=0 && x.ext<extensions.length && typeof x.name==='string' && !!x.name.trim() && x.name.length<=120 && typeof x.place==='string' && x.place.length<=160 && typeof x.note==='string' && x.note.length<=500;
 }
@@ -127,7 +158,7 @@ function clean(x){
  return {custom,done:Object.fromEntries(Object.entries(x.done).filter(([id,v])=>ids.has(id)&&v===true))};
 }
 try{let raw=localStorage.getItem(KEY);if(raw)state=clean(JSON.parse(raw));}catch(e){storageOK=false;}
-function status(){ $('saveStatus').textContent=storageOK?'Sauvegarde locale automatique':'Sauvegarde locale indisponible : exporte une copie.'; }
+function status(){ const msg=storageOK?'Sauvegarde locale automatique':'Sauvegarde locale indisponible : exporte une copie.'; $('saveStatus').textContent=msg;$('detailSave').textContent=msg; }
 function save(){try{localStorage.setItem(KEY,JSON.stringify(state));storageOK=true;}catch(e){storageOK=false;}status();}
 function all(){return seed.concat(state.custom);}
 function obtained(id){return state.done[id]===true;}
@@ -142,7 +173,12 @@ function updateStats(){
  const nodes=$('categories').querySelectorAll('button');
  nodes.forEach(b=>{let c=b.dataset.cat,list=c?items.filter(x=>x.cat===c):items;let count=list.filter(x=>obtained(x.id)).length;
  b.querySelector('small').textContent=count+'/'+list.length;
- b.classList.toggle('active',c===active);b.setAttribute('aria-pressed',String(c===active));});
+ });
+ const subset=active?items.filter(x=>x.cat===active):items;
+ const total=subset.length,count=subset.filter(x=>obtained(x.id)).length;
+ $('detailCount').textContent=count+'/'+total;
+ $('detailPercent').textContent=(total?Math.round(count*100/total):0)+' %';
+ $('detailProgress').max=total||1;$('detailProgress').value=count;
 }
 function buildCategories(){
  const panel=$('categories');panel.replaceChildren();
@@ -150,17 +186,56 @@ function buildCategories(){
   let b=el('button',key?'category':'category all');b.type='button';b.dataset.cat=key;
   if(key)b.append(el('span','symbol',symbol));
   b.append(el('span','label',name),el('small','counter','0/0'));
-  b.addEventListener('click',()=>{active=key;render();});panel.append(b);
+  b.addEventListener('click',()=>openCategory(key));panel.append(b);
  };
  make('','Toutes les collections','');categories.forEach(c=>make(...c));
 }
+function resetFilters(){
+ $('query').value='';$('extension').value='';$('state').value='';$('sort').value='name';
+}
+function readRoute(){
+ const key=location.hash.slice(1);
+ return key==='all'?'':categoryMap.has(key)?key:null;
+}
+function showView(key,focus=true){
+ showingDetail=key!==null;
+ active=key||'';
+ $('overview').hidden=showingDetail;
+ $('detail').hidden=!showingDetail;
+ $('editor').open=false;
+ resetFilters();
+ if(showingDetail){
+  const c=categoryMap.get(active);
+  $('detailTitle').textContent=c?c[1]:'Toutes les collections';
+  $('detailIcon').textContent=c?c[2]:'◇';
+  $('newCat').value=c?c[0]:categories[0][0];
+ }
+ render();
+ if(focus){
+  window.scrollTo(0,0);
+  $(showingDetail?'detailTitle':'overviewTitle').focus({preventScroll:true});
+ }
+}
+function openCategory(key,replace=false){
+ const hash='#'+(key||'all');
+ if(location.hash!==hash){
+  if(replace)history.replaceState(history.state,'',hash);
+  else history.pushState({dreamlightCollection:true},'',hash);
+ }
+ showView(key);
+}
+$('backCategories').addEventListener('click',()=>{
+ if(history.state?.dreamlightCollection)history.back();
+ else{history.replaceState(null,'',location.pathname+location.search);showView(null);}
+});
+window.addEventListener('popstate',()=>showView(readRoute()));
 function filtered(){
  const q=normalize($('query').value),ext=$('extension').value,s=$('state').value,order=$('sort').value;
  return all().filter(x=>(!active||x.cat===active)&&(ext===''||String(x.ext)===ext)&&(s===''||(s==='yes')===obtained(x.id))&&(!q||normalize([x.name,x.place,x.note,categoryMap.get(x.cat)[1],extensions[x.ext]].join(' ')).includes(q))).sort((a,b)=>(order==='place'?a.place.localeCompare(b.place,'fr'):0)||a.name.localeCompare(b.name,'fr'));
 }
 function render(){
  updateStats();
- const items=filtered(),list=$('list');list.replaceChildren();$('results').textContent=items.length+' élément'+(items.length===1?'':'s');
+ const list=$('list');list.replaceChildren();if(!showingDetail)return;const items=filtered();$('results').textContent=items.length+' élément'+(items.length===1?'':'s');
  if(!items.length){list.append(el('p','empty','Aucun élément ici pour le moment. Ajoute tes découvertes ou change les filtres.'));return;}
  const frag=document.createDocumentFragment();
  items.forEach(item=>{
@@ -174,7 +249,7 @@ function render(){
  });list.append(frag);
 }
 for(const id of ['query','extension','state','sort'])$(id).addEventListener(id==='query'?'input':'change',render);
-$('clear').addEventListener('click',()=>{active='';$('query').value='';$('extension').value='';$('state').value='';$('sort').value='name';render();});
+$('clear').addEventListener('click',()=>{resetFilters();render();});
 $('quickAdd').addEventListener('click',()=>{$('editor').open=true;if(active)$('newCat').value=active;if($('extension').value!=='')$('newExt').value=$('extension').value;$('editor').scrollIntoView({block:'start'});$('newName').focus();});
 $('addForm').addEventListener('submit',e=>{
  e.preventDefault();const name=$('newName').value.trim(),cat=$('newCat').value,ext=Number($('newExt').value);
@@ -182,7 +257,7 @@ $('addForm').addEventListener('submit',e=>{
  if(!validItem(item))return;
  if(all().some(x=>x.cat===cat&&x.ext===ext&&normalize(x.name)===normalize(name))){$('message').textContent='Cet élément existe déjà dans cette catégorie.';return;}
  state.custom.push(item);if($('newDone').checked)state.done[item.id]=true;save();$('addForm').reset();$('message').textContent='Élément ajouté : '+name;
- active=cat;$('query').value='';$('extension').value='';$('state').value='';render();$('editor').open=false;$('categories').scrollIntoView({block:'start'});
+ openCategory(cat,true);
 });
 $('export').addEventListener('click',()=>{const blob=new Blob([JSON.stringify({app:KEY,version:1,...state},null,2)],{type:'application/json'}),url=URL.createObjectURL(blob),a=el('a');a.href=url;a.download='dreamlight-collections.json';document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),2000);});
 $('importButton').addEventListener('click',()=>$('importFile').click());
@@ -190,9 +265,9 @@ $('importFile').addEventListener('change',async()=>{const file=$('importFile').f
  try{if(file.size>5000000)throw new Error();const raw=JSON.parse(await file.text());if(raw.app!==KEY||raw.version!==1)throw new Error();const incoming=clean(raw);
  const merged=new Map(state.custom.map(x=>[x.id,x]));
  incoming.custom.forEach(x=>{if(!merged.has(x.id))merged.set(x.id,x);});
- state=clean({custom:[...merged.values()],done:{...state.done,...incoming.done}});save();render();$('message').textContent='Sauvegarde importée.';
- }catch(e){$('message').textContent='Fichier incompatible. Tes données actuelles n’ont pas été modifiées.';}
+ state=clean({custom:[...merged.values()],done:{...state.done,...incoming.done}});save();render();$('backupMessage').textContent='Sauvegarde importée.';
+ }catch(e){$('backupMessage').textContent='Fichier incompatible. Tes données actuelles n’ont pas été modifiées.';}
  $('importFile').value='';
 });
-buildCategories();render();
+buildCategories();showView(readRoute(),false);
 </script></body></html>
