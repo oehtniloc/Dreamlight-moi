@@ -3,33 +3,33 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#101427">
+<meta name="theme-color" content="#13243e">
 <title>Mes recettes · Dreamlight-moi</title>
 <style>
-:root{color-scheme:dark;--bg:#101427;--panel:#252039;--line:#514369;--gold:#e9c46a;--cream:#fff5e1;--lav:#bba0f2}
+:root{color-scheme:dark;--bg:#13243e;--panel:#253d60;--line:#57789b;--gold:#f4daa0;--cream:#faf5e8;--lav:#c1d5e9}
 *{box-sizing:border-box}
-body{margin:0;min-height:100vh;background:radial-gradient(ellipse at 50% 0%,#302346 0,transparent 380px),var(--bg);color:var(--cream);font-family:-apple-system,BlinkMacSystemFont,Arial,sans-serif;line-height:1.45}
+body{margin:0;min-height:100vh;background:radial-gradient(ellipse at 50% 0%,#294f78 0,transparent 380px),var(--bg);color:var(--cream);font-family:-apple-system,BlinkMacSystemFont,Arial,sans-serif;line-height:1.45}
 main{width:min(100%,760px);margin:auto;padding:20px 18px calc(38px + env(safe-area-inset-bottom))}
 a{color:var(--gold);text-decoration:none}a:hover{text-decoration:underline}
 .back{display:inline-flex;min-height:44px;align-items:center;font-size:15px}
 header{text-align:center;margin:10px 0 25px}header h1{color:var(--gold);font-size:clamp(24px,6.4vw,36px);margin:7px 0 10px;line-height:1.2}
 header p,.hint,.muted{color:var(--lav);font-size:14px}header p{margin:0}
-.emblem{margin:0 auto 12px;width:62px;height:62px;border-radius:50%;border:1px solid #8b6a95;background:radial-gradient(circle,#49365d,#262039);display:grid;place-items:center;color:var(--gold);font-size:29px;box-shadow:0 0 28px #d8aa4940}
-.panel{padding:18px;border:1px solid var(--line);border-radius:20px;background:linear-gradient(145deg,#29213e,#1e1c32);margin:0 0 18px}
+.emblem{margin:0 auto 12px;width:62px;height:62px;border-radius:50%;border:1px solid #5d86ac;background:radial-gradient(circle,#345f87,#1d3555);display:grid;place-items:center;color:var(--gold);font-size:29px;box-shadow:0 0 28px #d8aa4940}
+.panel{padding:18px;border:1px solid var(--line);border-radius:20px;background:linear-gradient(145deg,#294564,#1b3451);margin:0 0 18px}
 .stats{display:grid;grid-template-columns:1fr 1fr;gap:12px}
-.stat{text-align:center;padding:12px 4px;background:#322849;border-radius:14px;font-size:13px}
+.stat{text-align:center;padding:12px 4px;background:#345479;border-radius:14px;font-size:13px}
 .stat b{display:block;color:var(--gold);font-size:25px;line-height:1.25}
-progress{display:block;width:100%;height:8px;appearance:none;border:0;border-radius:20px;background:#4b405e;margin:13px 0 10px;overflow:hidden}
-progress::-webkit-progress-bar{background:#4b405e;border-radius:20px}progress::-webkit-progress-value{background:linear-gradient(90deg,#af90ec,#e9c46a);border-radius:20px}progress::-moz-progress-bar{background:var(--gold);border-radius:20px}
+progress{display:block;width:100%;height:8px;appearance:none;border:0;border-radius:20px;background:#345472;margin:13px 0 10px;overflow:hidden}
+progress::-webkit-progress-bar{background:#345472;border-radius:20px}progress::-webkit-progress-value{background:linear-gradient(90deg,#86b0df,#f4daa0);border-radius:20px}progress::-moz-progress-bar{background:var(--gold);border-radius:20px}
 .hint{margin:8px 0 0;text-align:center;font-size:12px}
 .controls{display:grid;gap:9px;margin:0 0 15px}
 select,input,textarea,button{font:inherit;color:var(--cream);font-size:16px}
-input,select,textarea{min-width:0;width:100%;padding:12px 13px;border:1px solid #6b5b83;border-radius:12px;background:#242037;color:var(--cream);min-height:48px}
-input::placeholder,textarea::placeholder{color:#c1b6ca}
+input,select,textarea{min-width:0;width:100%;padding:12px 13px;border:1px solid #6687a7;border-radius:12px;background:#1c3554;color:var(--cream);min-height:48px}
+input::placeholder,textarea::placeholder{color:#b9cadc}
 .dual{display:grid;grid-template-columns:1fr 1fr;gap:9px}
-button,.button{background:#382c50;border:1px solid #7d669d;color:var(--cream);border-radius:12px;min-height:44px;padding:10px 14px;cursor:pointer;text-align:center;font-weight:600;display:inline-flex;align-items:center;justify-content:center;gap:6px}
-button:hover,.button:hover{background:#4c3867;text-decoration:none}
-button.primary{background:var(--gold);border-color:var(--gold);color:#271e32}
+button,.button{background:#31567d;border:1px solid #7798b8;color:var(--cream);border-radius:12px;min-height:44px;padding:10px 14px;cursor:pointer;text-align:center;font-weight:600;display:inline-flex;align-items:center;justify-content:center;gap:6px}
+button:hover,.button:hover{background:#3a658c;text-decoration:none}
+button.primary{background:var(--gold);border-color:var(--gold);color:#152941}
 button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,summary:focus-visible{outline:2px solid var(--gold);outline-offset:3px}
 .results{display:flex;align-items:center;justify-content:space-between;margin:18px 0 10px;gap:8px;color:var(--lav);font-size:13px}
 .results button{font-size:13px}
@@ -37,27 +37,27 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,su
 .pager button{font-size:13px;min-width:88px;padding:8px}
 .pager button:disabled{opacity:.42;cursor:default}
 [hidden]{display:none!important}
-.recipe{border:1px solid var(--line);border-radius:18px;background:linear-gradient(140deg,#28223d,#1d1b32);overflow:hidden;margin-bottom:12px}
+.recipe{border:1px solid var(--line);border-radius:18px;background:linear-gradient(140deg,#274564,#1b3451);overflow:hidden;margin-bottom:12px}
 .recipe.done{border-color:#9c8454}
 .recipe summary{display:flex;list-style:none;align-items:center;gap:12px;padding:15px;cursor:pointer}
 .recipe summary::-webkit-details-marker{display:none}
 .recipe summary::marker{content:""}
-.icon{flex:none;width:46px;height:46px;border-radius:14px;background:#3e3155;border:1px solid #6f588b;display:grid;place-items:center;color:var(--gold);font-size:25px}
+.icon{flex:none;width:46px;height:46px;border-radius:14px;background:#345a80;border:1px solid #6285a9;display:grid;place-items:center;color:var(--gold);font-size:25px}
 .head{flex:1;min-width:0}.head h2{font-size:16px;margin:0 0 4px;line-height:1.3;overflow-wrap:anywhere}
 .stars{color:var(--gold);letter-spacing:1px;font-size:13px}.meta{color:var(--lav);font-size:12px;margin-top:3px}
 .chev{color:var(--gold);font-size:16px}.recipe[open] .chev{transform:rotate(180deg)}
-.recipe-content{padding:0 15px 15px;border-top:1px solid #51436965}
+.recipe-content{padding:0 15px 15px;border-top:1px solid #57789b65}
 .recipe-content h3{margin:14px 0 8px;font-size:15px;color:var(--gold)}
 .ingredients{list-style:none;padding:0;margin:0;display:grid;gap:8px}
 .ingredients li{display:flex;align-items:flex-start;gap:9px;font-size:14px}.ingredients li::before{content:"✦";color:var(--gold);font-size:11px;padding-top:3px}
 .values{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:15px 0}
-.value{padding:10px;background:#352a48;border-radius:10px;color:var(--lav);font-size:12px}
+.value{padding:10px;background:#315375;border-radius:10px;color:var(--lav);font-size:12px}
 .value b{display:block;color:var(--cream);font-size:16px;margin-top:3px}
 .check{display:flex;align-items:center;gap:10px;min-height:44px;padding:7px 0;color:var(--cream);font-size:14px}
 .check input{width:24px;height:24px;min-height:auto;accent-color:var(--gold)}
 .source{font-size:11px;margin:7px 0 0;color:var(--lav)}
 .empty{text-align:center;padding:25px 10px;color:var(--lav)}
-details.tools{margin:20px 0;border:1px solid var(--line);border-radius:17px;background:#232039;padding:14px}
+details.tools{margin:20px 0;border:1px solid var(--line);border-radius:17px;background:#203957;padding:14px}
 details.tools>summary{cursor:pointer;color:var(--gold);font-weight:600;min-height:35px}
 form{display:grid;gap:9px;margin-top:12px}form label{display:grid;gap:5px;font-size:13px;color:var(--lav)}
 form textarea{resize:vertical;min-height:94px}
@@ -67,7 +67,28 @@ form textarea{resize:vertical;min-height:94px}
 footer{color:var(--lav);font-size:12px;text-align:center;padding:10px 0}
 #message{font-size:13px;color:var(--gold);min-height:18px;margin:10px 0}
 @media(min-width:650px){.list{display:grid;grid-template-columns:1fr 1fr;gap:12px;align-items:start}.recipe{margin:0}}
+
+/* Château royal : original Dreamlight-moi design */
+html {scrollbar-color:#6b8eb2 #13243e}
+body {background-image:radial-gradient(ellipse at 92% 3%,#46689135,transparent 340px),radial-gradient(circle at 16% 11%,#f4daa03b 0 1px,transparent 1.8px),radial-gradient(circle at 86% 20%,#f4daa025 0 1px,transparent 1.8px),linear-gradient(155deg,#13243e,#1b3453)}
+h1,header h1 {font-family:Georgia,'Times New Roman',serif;font-weight:600;letter-spacing:-.25px}
+h2,.section-title {font-family:Georgia,'Times New Roman',serif;font-weight:600;color:#f4daa0}
+.hero {border:3px double #bfa575;border-radius:16px;box-shadow:0 10px 24px #08182d30}
+.emblem {border:3px double #bfa575;box-shadow:0 4px 16px #0e223c38}
+header .brand-mark {display:inline-flex;align-items:center;justify-content:center;vertical-align:middle;width:31px;height:31px;object-fit:contain;border-radius:8px;margin-right:8px}
+nav {border-top:3px double #8a9fba;box-shadow:0 -4px 20px #091a2c25}
+nav a {min-width:45px}
+nav a[aria-current=page] {color:#f4daa0}
+.royal-nav {position:fixed;left:0;right:0;bottom:0;z-index:20;display:flex;justify-content:space-around;align-items:center;gap:3px;padding:8px 4px calc(8px + env(safe-area-inset-bottom));background:#172c47;border-top:3px double #7898b7}
+.royal-nav a {display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;min-width:44px;min-height:44px;text-decoration:none;color:#c1d5e9;font-size:11px}
+.royal-nav a span {font-size:23px}
+.royal-nav a[aria-current=page] {color:#f4daa0}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;transition:none!important}}
+
+main{padding-bottom:calc(95px + env(safe-area-inset-bottom))}
 </style>
+<link rel="apple-touch-icon" sizes="180x180" href="icone-royale.png">
+<link rel="icon" type="image/png" href="icone-royale.png">
 </head>
 <body>
 <main>
@@ -116,6 +137,7 @@ footer{color:var(--lav);font-size:12px;text-align:center;padding:10px 0}
 </details>
 <footer>Dreamlight-moi · Application compagnon non officielle</footer>
 </main>
+<nav class="royal-nav" aria-label="Navigation"><a href="index.html"><span>⌂</span>Accueil</a><a href="personnages.html"><span>♡</span>Amis</a><a href="personnages.html#quetes"><span>✧</span>Quêtes</a><a href="quotidien.html"><span>☑</span>Quotidien</a><a href="musee.html"><span>❄</span>Musée</a></nav>
 <script>
 'use strict';
 const extensions=['Jeu de base','A Rift in Time','The Storybook Vale','Wishblossom Ranch','Honeyglow Woods','The Keepsake Sea'];

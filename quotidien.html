@@ -3,18 +3,18 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-<meta name="theme-color" content="#101427">
+<meta name="theme-color" content="#13243e">
 <title>Mon quotidien — Dreamlight-moi</title>
 <style>
-:root{color-scheme:dark;--bg:#101427;--card:#211e37;--line:#514369;--gold:#e9c46a;--text:#fff5e1;--muted:#c5b2e8;--green:#a4deb7}
+:root{color-scheme:dark;--bg:#13243e;--card:#223955;--line:#57789b;--gold:#f4daa0;--text:#faf5e8;--muted:#c1d5e9;--green:#a4deb7}
 *{box-sizing:border-box}
-body{margin:0;min-height:100vh;background:linear-gradient(155deg,#101427,#251b40);color:var(--text);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Arial,sans-serif;padding:0 18px calc(90px + env(safe-area-inset-bottom))}
+body{margin:0;min-height:100vh;background:linear-gradient(155deg,#13243e,#1d3555);color:var(--text);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Arial,sans-serif;padding:0 18px calc(90px + env(safe-area-inset-bottom))}
 main{max-width:660px;margin:0 auto}
 a{color:var(--gold);text-decoration:none}
 header{display:flex;align-items:center;justify-content:space-between;padding:18px 0 20px;gap:12px}
 .back{display:inline-flex;align-items:center;min-height:44px;font-size:14px;color:var(--muted)}
 .brand{font-size:15px;color:var(--gold);font-weight:700}
-.hero{border:1px solid var(--line);border-radius:24px;padding:24px 20px;background:radial-gradient(ellipse at top right,#49346d,#241f3a 75%);box-shadow:0 12px 30px #090b1840}
+.hero{border:1px solid var(--line);border-radius:24px;padding:24px 20px;background:radial-gradient(ellipse at top right,#47749e,#27486e 75%);box-shadow:0 12px 30px #0b172b40}
 .date{font-size:13px;font-weight:600;color:var(--gold);text-transform:capitalize}
 h1{font-size:29px;letter-spacing:-.7px;margin:10px 0 6px}
 p{margin:0}
@@ -22,40 +22,40 @@ p{margin:0}
 .progress{margin:22px 0 5px}
 .progress-top{display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:14px}
 .progress-top strong{color:var(--gold);font-size:17px}
-.bar{margin:12px 0;height:9px;border-radius:20px;overflow:hidden;background:#151529;border:1px solid #625477}
+.bar{margin:12px 0;height:9px;border-radius:20px;overflow:hidden;background:#10243d;border:1px solid #6888aa}
 .fill{height:100%;width:0;background:linear-gradient(90deg,#d9ae61,#a4deb7);border-radius:20px;transition:width .25s ease}
 h2{font-size:18px;margin:26px 0 12px;color:var(--text)}
 .task-list{display:grid;gap:9px}
 .task{display:flex;align-items:center;gap:12px;min-height:68px;padding:12px;border:1px solid var(--line);background:var(--card);border-radius:16px;cursor:pointer}
-.task-icon{font-size:24px;flex-shrink:0;width:38px;height:38px;display:grid;place-items:center;background:#322848;border-radius:12px}
+.task-icon{font-size:24px;flex-shrink:0;width:38px;height:38px;display:grid;place-items:center;background:#2c4256;border-radius:12px}
 .task-name{flex:1;font-size:15px;font-weight:650;line-height:1.4;min-width:0}
-input[type=checkbox]{width:24px;height:24px;min-width:24px;accent-color:#e9c46a;cursor:pointer;margin:0}
+input[type=checkbox]{width:24px;height:24px;min-width:24px;accent-color:#f4daa0;cursor:pointer;margin:0}
 .task.done{border-color:#5c896d;background:#24372f}
 .task.done .task-name{color:#bcdbc5}
 .group{margin-top:11px;border:1px solid var(--line);background:var(--card);border-radius:18px;overflow:hidden}
 .group.done{border-color:#5c896d}
 .group .task{border:0;border-radius:0;background:transparent}
 .group.done .task{background:#24372f}
-details{border-top:1px solid #473b5e;padding:0 14px}
+details{border-top:1px solid #3a5671;padding:0 14px}
 summary{display:flex;align-items:center;justify-content:space-between;gap:10px;min-height:48px;cursor:pointer;list-style:none;color:var(--gold);font-size:13px;font-weight:600}
 summary::-webkit-details-marker{display:none}
 summary::after{content:"⌄";font-size:20px;flex-shrink:0}
 details[open] summary::after{content:"⌃"}
 .detail-body{padding-bottom:15px}
 .group-count{margin-left:auto;color:var(--muted);font-size:12px;font-weight:400;text-align:right}
-.search{width:100%;padding:12px;color:var(--text);background:#15182d;border:1px solid var(--line);border-radius:12px;margin:10px 0 4px;font:inherit;font-size:16px}
-.search::placeholder{color:#b4a1d5}
+.search{width:100%;padding:12px;color:var(--text);background:#172c47;border:1px solid var(--line);border-radius:12px;margin:10px 0 4px;font:inherit;font-size:16px}
+.search::placeholder{color:#b2c8e0}
 .friend-list{margin-top:6px;max-height:350px;overflow-y:auto;overscroll-behavior:contain}
-.friend{display:flex;gap:10px;align-items:center;border-bottom:1px solid #443959;min-height:56px;padding:10px 4px;cursor:pointer}
+.friend{display:flex;gap:10px;align-items:center;border-bottom:1px solid #365675;min-height:56px;padding:10px 4px;cursor:pointer}
 .friend:last-child{border-bottom:0}
 .friend span.name{flex:1;min-width:0;font-size:14px;overflow-wrap:anywhere}
 .friend .level{font-size:12px;font-weight:600;color:var(--muted);white-space:nowrap;margin-right:8px}
 .friend.checked .name{color:var(--green)}
-.notice{border:1px solid var(--line);border-radius:15px;padding:14px;background:#1a1d32;margin:14px 0;color:var(--muted);font-size:13px;line-height:1.55}
+.notice{border:1px solid var(--line);border-radius:15px;padding:14px;background:#1d3451;margin:14px 0;color:var(--muted);font-size:13px;line-height:1.55}
 .notice a{text-decoration:underline}
 .empty{font-size:13px;color:var(--muted);padding:12px 2px;line-height:1.5}
 .foot{margin:18px 0 0;text-align:center;color:var(--muted);font-size:12px;line-height:1.5}
-nav{position:fixed;bottom:0;left:0;right:0;z-index:5;display:flex;justify-content:space-around;align-items:center;gap:4px;padding:10px 5px calc(10px + env(safe-area-inset-bottom));background:#15182d;border-top:1px solid var(--line)}
+nav{position:fixed;bottom:0;left:0;right:0;z-index:5;display:flex;justify-content:space-around;align-items:center;gap:4px;padding:10px 5px calc(10px + env(safe-area-inset-bottom));background:#172c47;border-top:1px solid var(--line)}
 nav a{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;min-width:58px;min-height:44px;color:var(--muted);font-size:11px}
 nav a span{font-size:23px}
 nav a[aria-current=page]{color:var(--gold)}
@@ -63,11 +63,30 @@ nav a[aria-current=page]{color:var(--gold)}
 :focus-visible{outline:2px solid var(--gold);outline-offset:3px}
 @media(min-width:570px){.task-list{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(prefers-reduced-motion:reduce){.fill{transition:none}}
+
+/* Château royal : original Dreamlight-moi design */
+html {scrollbar-color:#6b8eb2 #13243e}
+body {background-image:radial-gradient(ellipse at 92% 3%,#46689135,transparent 340px),radial-gradient(circle at 16% 11%,#f4daa03b 0 1px,transparent 1.8px),radial-gradient(circle at 86% 20%,#f4daa025 0 1px,transparent 1.8px),linear-gradient(155deg,#13243e,#1b3453)}
+h1,header h1 {font-family:Georgia,'Times New Roman',serif;font-weight:600;letter-spacing:-.25px}
+h2,.section-title {font-family:Georgia,'Times New Roman',serif;font-weight:600;color:#f4daa0}
+.hero {border:3px double #bfa575;border-radius:16px;box-shadow:0 10px 24px #08182d30}
+.emblem {border:3px double #bfa575;box-shadow:0 4px 16px #0e223c38}
+header .brand-mark {display:inline-flex;align-items:center;justify-content:center;vertical-align:middle;width:31px;height:31px;object-fit:contain;border-radius:8px;margin-right:8px}
+nav {border-top:3px double #8a9fba;box-shadow:0 -4px 20px #091a2c25}
+nav a {min-width:45px}
+nav a[aria-current=page] {color:#f4daa0}
+.royal-nav {position:fixed;left:0;right:0;bottom:0;z-index:20;display:flex;justify-content:space-around;align-items:center;gap:3px;padding:8px 4px calc(8px + env(safe-area-inset-bottom));background:#172c47;border-top:3px double #7898b7}
+.royal-nav a {display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;min-width:44px;min-height:44px;text-decoration:none;color:#c1d5e9;font-size:11px}
+.royal-nav a span {font-size:23px}
+.royal-nav a[aria-current=page] {color:#f4daa0}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;transition:none!important}}
 </style>
+<link rel="apple-touch-icon" sizes="180x180" href="icone-royale.png">
+<link rel="icon" type="image/png" href="icone-royale.png">
 </head>
 <body>
 <main>
-<header><a class="back" href="index.html">‹ Accueil</a><span class="brand">✦ Dreamlight-moi ✦</span></header>
+<header><a class="back" href="index.html">‹ Accueil</a><span class="brand"><img class="brand-mark" src="icone-royale.png" alt="">Dreamlight-moi</span></header>
 <section class="hero">
 <div class="date" id="today"></div>
 <h1>Mon quotidien</h1>
@@ -76,6 +95,7 @@ nav a[aria-current=page]{color:var(--gold)}
 </section>
 <h2>Mes activités</h2>
 <div class="task-list" id="simpleTasks"></div>
+<p class="notice"><a href="animaux.html">🐾 Voir le calendrier des animaux</a></p>
 <h2>Mes amitiés</h2>
 <div class="notice" id="friendNotice"></div>
 <section class="group" id="giftGroup">
@@ -103,12 +123,7 @@ nav a[aria-current=page]{color:var(--gold)}
 <p class="foot" id="saveStatus" role="status">Les cases sont enregistrées sur cet appareil.</p>
 <p class="foot">Application compagnon non officielle · La liste se réinitialise à minuit, sans effacer tes niveaux, tes quêtes ou tes collections.</p>
 </main>
-<nav aria-label="Navigation">
-<a href="index.html"><span>⌂</span>Accueil</a>
-<a href="personnages.html"><span>♡</span>Amis</a>
-<a href="personnages.html#quetes"><span>✧</span>Quêtes</a>
-<a href="quotidien.html" aria-current="page"><span>☑</span>Quotidien</a>
-</nav>
+<nav class="royal-nav" aria-label="Navigation"><a href="index.html"><span>⌂</span>Accueil</a><a href="personnages.html"><span>♡</span>Amis</a><a href="personnages.html#quetes"><span>✧</span>Quêtes</a><a href="quotidien.html" aria-current="page"><span>☑</span>Quotidien</a><a href="musee.html"><span>❄</span>Musée</a></nav>
 <script>
 const people=["Aladdin","Alice","Anna","Ariel","Aurore","Belle","Big Ben","Blanche-Neige","Bob Razowski","Bourriquet","Buzz l'Éclair","Capitaine Crochet","Cendrillon","Chat du Cheshire","Clochard","Cruella","Daisy","Dingo","Donald","EVE","Elsa","Flynn Rider","Fée Clochette","Gaston","Hadès","Hercule","Jack Skellington","Jack Sparrow","Jafar","Jasmine","Joie","Kristoff","L'Oublié","La Bête","Lady","Lilo","Lumière","Maléfique","Marraine la Fée","Maui","Merlin","Mickey","Milo Thatch","Minnie","Mirabel","Mulan","Mushu","Mère Gothel","Mégara","Mérida","Nala","Olaf","Oogie Boogie","Oswald","Peter Pan","Phil","Picsou","Pocahontas","Porcinet","Pumbaa","Raiponce","Ralph","Rémy","Sally","Scar","Simba","Stitch","Sulli","Tiana","Tigrou","Timon","Tristesse","Ursula","Vaiana","Vanellope","WALL-E","Wendy","Winnie l'Ourson","Woody","Éric"];
 const DAILY_KEY='dreamlightDaily-v1',CHAR_KEY='dreamlightCharacters';
