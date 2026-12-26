@@ -1,0 +1,152 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="theme-color" content="#101427">
+<title>Mon quotidien — Dreamlight-moi</title>
+<style>
+:root{color-scheme:dark;--bg:#101427;--card:#211e37;--line:#514369;--gold:#e9c46a;--text:#fff5e1;--muted:#c5b2e8;--green:#a4deb7}
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;background:linear-gradient(155deg,#101427,#251b40);color:var(--text);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Arial,sans-serif;padding:0 18px calc(90px + env(safe-area-inset-bottom))}
+main{max-width:660px;margin:0 auto}
+a{color:var(--gold);text-decoration:none}
+header{display:flex;align-items:center;justify-content:space-between;padding:18px 0 20px;gap:12px}
+.back{display:inline-flex;align-items:center;min-height:44px;font-size:14px;color:var(--muted)}
+.brand{font-size:15px;color:var(--gold);font-weight:700}
+.hero{border:1px solid var(--line);border-radius:24px;padding:24px 20px;background:radial-gradient(ellipse at top right,#49346d,#241f3a 75%);box-shadow:0 12px 30px #090b1840}
+.date{font-size:13px;font-weight:600;color:var(--gold);text-transform:capitalize}
+h1{font-size:29px;letter-spacing:-.7px;margin:10px 0 6px}
+p{margin:0}
+.small{color:var(--muted);font-size:13px;line-height:1.55}
+.progress{margin:22px 0 5px}
+.progress-top{display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:14px}
+.progress-top strong{color:var(--gold);font-size:17px}
+.bar{margin:12px 0;height:9px;border-radius:20px;overflow:hidden;background:#151529;border:1px solid #625477}
+.fill{height:100%;width:0;background:linear-gradient(90deg,#d9ae61,#a4deb7);border-radius:20px;transition:width .25s ease}
+h2{font-size:18px;margin:26px 0 12px;color:var(--text)}
+.task-list{display:grid;gap:9px}
+.task{display:flex;align-items:center;gap:12px;min-height:68px;padding:12px;border:1px solid var(--line);background:var(--card);border-radius:16px;cursor:pointer}
+.task-icon{font-size:24px;flex-shrink:0;width:38px;height:38px;display:grid;place-items:center;background:#322848;border-radius:12px}
+.task-name{flex:1;font-size:15px;font-weight:650;line-height:1.4;min-width:0}
+input[type=checkbox]{width:24px;height:24px;min-width:24px;accent-color:#e9c46a;cursor:pointer;margin:0}
+.task.done{border-color:#5c896d;background:#24372f}
+.task.done .task-name{color:#bcdbc5}
+.group{margin-top:11px;border:1px solid var(--line);background:var(--card);border-radius:18px;overflow:hidden}
+.group.done{border-color:#5c896d}
+.group .task{border:0;border-radius:0;background:transparent}
+.group.done .task{background:#24372f}
+details{border-top:1px solid #473b5e;padding:0 14px}
+summary{display:flex;align-items:center;justify-content:space-between;gap:10px;min-height:48px;cursor:pointer;list-style:none;color:var(--gold);font-size:13px;font-weight:600}
+summary::-webkit-details-marker{display:none}
+summary::after{content:"⌄";font-size:20px;flex-shrink:0}
+details[open] summary::after{content:"⌃"}
+.detail-body{padding-bottom:15px}
+.group-count{margin-left:auto;color:var(--muted);font-size:12px;font-weight:400;text-align:right}
+.search{width:100%;padding:12px;color:var(--text);background:#15182d;border:1px solid var(--line);border-radius:12px;margin:10px 0 4px;font:inherit;font-size:16px}
+.search::placeholder{color:#b4a1d5}
+.friend-list{margin-top:6px;max-height:350px;overflow-y:auto;overscroll-behavior:contain}
+.friend{display:flex;gap:10px;align-items:center;border-bottom:1px solid #443959;min-height:56px;padding:10px 4px;cursor:pointer}
+.friend:last-child{border-bottom:0}
+.friend span.name{flex:1;min-width:0;font-size:14px;overflow-wrap:anywhere}
+.friend .level{font-size:12px;font-weight:600;color:var(--muted);white-space:nowrap;margin-right:8px}
+.friend.checked .name{color:var(--green)}
+.notice{border:1px solid var(--line);border-radius:15px;padding:14px;background:#1a1d32;margin:14px 0;color:var(--muted);font-size:13px;line-height:1.55}
+.notice a{text-decoration:underline}
+.empty{font-size:13px;color:var(--muted);padding:12px 2px;line-height:1.5}
+.foot{margin:18px 0 0;text-align:center;color:var(--muted);font-size:12px;line-height:1.5}
+nav{position:fixed;bottom:0;left:0;right:0;z-index:5;display:flex;justify-content:space-around;align-items:center;gap:4px;padding:10px 5px calc(10px + env(safe-area-inset-bottom));background:#15182d;border-top:1px solid var(--line)}
+nav a{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;min-width:58px;min-height:44px;color:var(--muted);font-size:11px}
+nav a span{font-size:23px}
+nav a[aria-current=page]{color:var(--gold)}
+[hidden]{display:none!important}
+:focus-visible{outline:2px solid var(--gold);outline-offset:3px}
+@media(min-width:570px){.task-list{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(prefers-reduced-motion:reduce){.fill{transition:none}}
+</style>
+</head>
+<body>
+<main>
+<header><a class="back" href="index.html">‹ Accueil</a><span class="brand">✦ Dreamlight-moi ✦</span></header>
+<section class="hero">
+<div class="date" id="today"></div>
+<h1>Mon quotidien</h1>
+<p class="small">Coche tes activités au fur et à mesure.</p>
+<div class="progress"><div class="progress-top"><span>Activités terminées</span><strong id="counter">0 / 8</strong></div><div class="bar" id="progressBar" role="progressbar" aria-label="Progression quotidienne" aria-valuemin="0" aria-valuemax="8" aria-valuenow="0"><div class="fill" id="fill"></div></div><p class="small" id="nextReset">Nouvelle checklist chaque jour à minuit.</p></div>
+</section>
+<h2>Mes activités</h2>
+<div class="task-list" id="simpleTasks"></div>
+<h2>Mes amitiés</h2>
+<div class="notice" id="friendNotice"></div>
+<section class="group" id="giftGroup">
+<label class="task" id="giftTask"><span class="task-icon" aria-hidden="true">🎁</span><span class="task-name">Offrir les cadeaux favoris</span><input type="checkbox" id="giftFinish" aria-label="Activité des cadeaux terminée"></label>
+<details id="giftDetails">
+<summary>Personnages à privilégier <span class="group-count" id="giftCount"></span></summary>
+<div class="detail-body">
+<p class="small">Regarde leurs cadeaux favoris dans le jeu, puis coche les amis à qui tu les as offerts. Coche l'activité au-dessus quand tu as fini.</p>
+<input class="search" id="giftSearch" type="search" placeholder="Rechercher un personnage…" aria-label="Rechercher un personnage pour les cadeaux">
+<div class="friend-list" id="giftList"></div>
+</div>
+</details>
+</section>
+<section class="group" id="restaurantGroup">
+<label class="task" id="restaurantTask"><span class="task-icon" aria-hidden="true">🍽️</span><span class="task-name">Servir les clients des restaurants</span><input type="checkbox" id="restaurantFinish" aria-label="Activité des restaurants terminée"></label>
+<details id="restaurantDetails">
+<summary>Clients à privilégier <span class="group-count" id="restaurantCount"></span></summary>
+<div class="detail-body">
+<p class="small">Regarde les clients présents dans le jeu et coche uniquement ceux que tu as servis. Il n'est pas nécessaire de servir tous les personnages de la liste.</p>
+<input class="search" id="restaurantSearch" type="search" placeholder="Rechercher un personnage…" aria-label="Rechercher un client">
+<div class="friend-list" id="restaurantList"></div>
+</div>
+</details>
+</section>
+<p class="foot" id="saveStatus" role="status">Les cases sont enregistrées sur cet appareil.</p>
+<p class="foot">Application compagnon non officielle · La liste se réinitialise à minuit, sans effacer tes niveaux, tes quêtes ou tes collections.</p>
+</main>
+<nav aria-label="Navigation">
+<a href="index.html"><span>⌂</span>Accueil</a>
+<a href="personnages.html"><span>♡</span>Amis</a>
+<a href="personnages.html#quetes"><span>✧</span>Quêtes</a>
+<a href="quotidien.html" aria-current="page"><span>☑</span>Quotidien</a>
+</nav>
+<script>
+const people=["Aladdin","Alice","Anna","Ariel","Aurore","Belle","Big Ben","Blanche-Neige","Bob Razowski","Bourriquet","Buzz l'Éclair","Capitaine Crochet","Cendrillon","Chat du Cheshire","Clochard","Cruella","Daisy","Dingo","Donald","EVE","Elsa","Flynn Rider","Fée Clochette","Gaston","Hadès","Hercule","Jack Skellington","Jack Sparrow","Jafar","Jasmine","Joie","Kristoff","L'Oublié","La Bête","Lady","Lilo","Lumière","Maléfique","Marraine la Fée","Maui","Merlin","Mickey","Milo Thatch","Minnie","Mirabel","Mulan","Mushu","Mère Gothel","Mégara","Mérida","Nala","Olaf","Oogie Boogie","Oswald","Peter Pan","Phil","Picsou","Pocahontas","Porcinet","Pumbaa","Raiponce","Ralph","Rémy","Sally","Scar","Simba","Stitch","Sulli","Tiana","Tigrou","Timon","Tristesse","Ursula","Vaiana","Vanellope","WALL-E","Wendy","Winnie l'Ourson","Woody","Éric"];
+const DAILY_KEY='dreamlightDaily-v1',CHAR_KEY='dreamlightCharacters';
+const tasks=[
+{id:'chest',icon:'💎',name:'Récupérer le coffre bleu de pierres de lune'},
+{id:'shop',icon:'🛍️',name:'Visiter la boutique de Picsou'},
+{id:'kristoff',icon:'🪵',name:'Vérifier le stand de Kristoff'},
+{id:'tiana',icon:'🍲',name:'Vérifier le stand de Tiana'},
+{id:'aladdin',icon:'🕌',name:'Vérifier le stand d’Aladdin'},
+{id:'animals',icon:'🐾',name:'Nourrir les animaux'}
+];
+const taskIds=[...tasks.map(t=>t.id),'gift','restaurant'];
+const $=id=>document.getElementById(id);
+function currentDay(d=new Date()){return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')}
+function obj(x){return x&&typeof x==='object'&&!Array.isArray(x)?x:{}}
+function read(key){try{return obj(JSON.parse(localStorage.getItem(key)||'{}'))}catch{return {}}}
+function readDaily(d=new Date()){const raw=read(DAILY_KEY),date=currentDay(d);return raw.date===date?{date,tasks:obj(raw.tasks),gift:obj(raw.gift),restaurant:obj(raw.restaurant)}:{date,tasks:{},gift:{},restaurant:{}}}
+let state=readDaily(),eligible=[],unknown=0,maxed=0;
+function refreshFriends(){const data=read(CHAR_KEY);eligible=[];unknown=0;maxed=0;for(const name of people){const p=obj(data[name]);if(!p.unlocked)continue;const level=Number(p.level);if(level===10){maxed++;continue}if(!Number.isInteger(level)||level<1||level>9){unknown++;continue}eligible.push({name,level})}}
+function save(){try{localStorage.setItem(DAILY_KEY,JSON.stringify(state));$('saveStatus').textContent='✓ Activités enregistrées sur cet appareil.'}catch{$('saveStatus').textContent='Impossible d’enregistrer la checklist sur cet appareil.'}}
+function synchronizeDay(){const day=currentDay();if(day!==state.date){state=readDaily();refreshFriends();renderAll();return true}return false}
+function normalize(s){return String(s||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().trim()}
+function el(tag,cls='',content){const e=document.createElement(tag);if(cls)e.className=cls;if(content!==undefined)e.textContent=content;return e}
+function makeCheck(checked,label){const e=el('input');e.type='checkbox';e.checked=checked;e.setAttribute('aria-label',label);return e}
+function toggleTask(id,value){if(synchronizeDay())return;state.tasks[id]=Boolean(value);save();updateProgress()}
+function renderTasks(){const list=$('simpleTasks');list.replaceChildren();for(const t of tasks){const label=el('label','task'),icon=el('span','task-icon',t.icon);icon.setAttribute('aria-hidden','true');const check=makeCheck(state.tasks[t.id]===true,t.name);check.id='task-'+t.id;check.addEventListener('change',()=>toggleTask(t.id,check.checked));label.id='row-'+t.id;label.append(icon,el('span','task-name',t.name),check);list.append(label)}}
+function renderNotice(){const box=$('friendNotice');box.replaceChildren();const info=el('span','',eligible.length+' '+(eligible.length===1?'personnage débloqué':'personnages débloqués')+' avec un niveau d’amitié de 1 à 9. '+maxed+' au niveau 10 (masqués). ');box.append(info);if(unknown)box.append(el('span','',unknown+' niveau'+(unknown>1?'x':'')+' à renseigner. '));const link=el('a','','Mettre à jour mes personnages');link.href='personnages.html';box.append(link)}
+function friendCount(kind){return eligible.filter(p=>state[kind][p.name]===true).length}
+function renderFriends(kind){const list=$(kind+'List'),search=$(kind+'Search'),query=normalize(search.value);search.hidden=eligible.length===0;list.replaceChildren();const matching=eligible.filter(p=>normalize(p.name).includes(query));if(!eligible.length){list.append(el('p','empty',unknown?'Renseigne les niveaux d’amitié de tes personnages pour afficher cette liste.':'Aucun personnage débloqué de niveau 1 à 9 dans ton suivi.'));return}if(!matching.length){list.append(el('p','empty','Aucun personnage trouvé.'));return}for(const p of matching){const checked=state[kind][p.name]===true,label=el('label','friend'+(checked?' checked':'')),check=makeCheck(checked,p.name+' — '+(kind==='gift'?'cadeaux offerts':'client servi'));check.addEventListener('change',()=>{if(synchronizeDay())return;state[kind][p.name]=check.checked;save();label.classList.toggle('checked',check.checked);updateProgress()});label.append(check,el('span','name',p.name),el('span','level','Niv. '+p.level));list.append(label)}}
+function updateProgress(){const done=taskIds.filter(id=>state.tasks[id]===true).length;$('counter').textContent=done+' / '+taskIds.length;$('progressBar').setAttribute('aria-valuenow',String(done));$('fill').style.width=(done/taskIds.length*100)+'%';$('nextReset').textContent=done===taskIds.length?'Bravo ! Tout est prêt pour aujourd’hui.':'Nouvelle checklist chaque jour à minuit.';for(const t of tasks){const check=$('task-'+t.id);if(check){check.checked=state.tasks[t.id]===true;$('row-'+t.id).classList.toggle('done',check.checked)}}for(const kind of ['gift','restaurant']){const checked=state.tasks[kind]===true;$(kind+'Finish').checked=checked;$(kind+'Group').classList.toggle('done',checked);$(kind+'Task').classList.toggle('done',checked);const n=friendCount(kind);$(kind+'Count').textContent=kind==='gift'?n+' / '+eligible.length+' offerts':n+' servi'+(n>1?'s':'')}}
+function renderAll(){$('today').textContent=new Intl.DateTimeFormat('fr-FR',{weekday:'long',day:'numeric',month:'long',year:'numeric'}).format(new Date());renderTasks();renderNotice();renderFriends('gift');renderFriends('restaurant');updateProgress()}
+function reloadFromStorage(){state=readDaily();refreshFriends();renderAll()}
+for(const kind of ['gift','restaurant']){$(kind+'Finish').addEventListener('change',()=>toggleTask(kind,$(kind+'Finish').checked));$(kind+'Search').addEventListener('input',()=>renderFriends(kind))}
+window.addEventListener('storage',e=>{if(e.key===CHAR_KEY||e.key===DAILY_KEY||e.key===null)reloadFromStorage()});
+window.addEventListener('pageshow',reloadFromStorage);
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)reloadFromStorage()});
+setInterval(synchronizeDay,1000);
+refreshFriends();renderAll();
+</script>
+</body>
+</html>
