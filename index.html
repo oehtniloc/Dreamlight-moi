@@ -69,6 +69,18 @@ nav a[aria-current=page]{color:var(--gold)}
 @media(min-width:570px){.hero{padding:25px}.card{padding:18px}.ring{width:120px}.grid{gap:15px}}
 @media(max-width:350px){.card{padding:12px 9px}.metric strong{font-size:13px}.ring{width:89px}.progression{gap:12px}}
 @media(prefers-reduced-motion:reduce){.bar span{transition:none}}
+
+.backup{border:1px solid var(--line);border-radius:19px;padding:17px;background:linear-gradient(145deg,#292340,#1b1d33)}
+.backup-head{display:flex;align-items:center;gap:12px;margin-bottom:12px}
+.backup-head .card-icon{margin:0;flex-shrink:0}
+.backup-head h3{font-size:16px}
+.backup-actions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px;margin:15px 0 10px}
+.backup-actions button{font:inherit;font-size:13px;font-weight:650;min-height:48px;line-height:1.35;padding:9px 10px;border-radius:12px;border:1px solid #7d669d;color:var(--text);background:#352b4e;cursor:pointer}
+.backup-actions .primary{color:#211a31;background:var(--gold);border-color:var(--gold)}
+.backup-actions button:disabled{opacity:.5;cursor:default}
+.backup-note{margin-top:9px}
+.backup-status{font-size:13px;line-height:1.5;margin:10px 0 0;color:var(--green)}
+.backup-status.error{color:#ffb6ad}
 </style>
 </head>
 <body>
@@ -111,6 +123,15 @@ nav a[aria-current=page]{color:var(--gold)}
 <div class="row"><div class="daily-left"><div class="card-icon" aria-hidden="true">☑</div><div><h3>Quotidien</h3><p class="subtitle" id="today">Activités du jour</p></div></div><strong id="dailyValue">0 / 8</strong></div>
 <div class="bar" id="dailyBar" role="progressbar" aria-label="Progression du quotidien" aria-valuemin="0" aria-valuemax="8"><span></span></div>
 </a>
+<h2>Ma sauvegarde générale</h2>
+<section class="backup" aria-label="Sauvegarder et restaurer toute la progression">
+<div class="backup-head"><div class="card-icon" aria-hidden="true">▣</div><div><h3>Protéger ma progression</h3><p class="subtitle">Tous tes suivis réunis dans un seul fichier.</p></div></div>
+<p class="subtitle">Sauvegarde tes personnages, quêtes, recettes, collections, souvenirs, notes et activités quotidiennes. Conserve le fichier dans l’app Fichiers ou iCloud Drive.</p>
+<div class="backup-actions"><button type="button" class="primary" id="exportAll">Exporter ma sauvegarde</button><button type="button" id="restoreAll">Restaurer une sauvegarde</button></div>
+<input type="file" id="backupFile" accept=".json,application/json" hidden>
+<p class="subtitle backup-note">Restaurer remplace les données de cet appareil par celles du fichier, après confirmation. Pense à exporter tes données actuelles avant.</p>
+<p class="backup-status" id="backupStatus" role="status" hidden></p>
+</section>
 <p class="footer">Les chiffres viennent des données que tu coches dans l’application, sur cet appareil.</p>
 <p class="footer" id="catalogStatus" hidden></p>
 <p class="footer">Application compagnon non officielle</p>
@@ -200,6 +221,94 @@ async function refreshCatalogs(){
 }
 window.addEventListener('pageshow',update);window.addEventListener('storage',update);document.addEventListener('visibilitychange',()=>{if(!document.hidden)update()});
 setInterval(()=>{if(dateKey()!==lastDay)update()},1000);
+
+const BACKUP_FORMAT='dreamlight-moi-sauvegarde-generale',BACKUP_VERSION=1;
+const BACKUP_KEYS=['dreamlightCharacters','dreamlightCharacterQuests-v1','dreamlightRecipesV1','dreamlightCollectionsV1','dreamlightDaily-v1'];
+const MAX_BACKUP_BYTES=5*1024*1024;
+function isObject(v){return v!==null&&typeof v==='object'&&!Array.isArray(v)}
+function isRecord(v,validate){return isObject(v)&&Object.entries(v).every(([k,x])=>k!=='__proto__'&&k!=='constructor'&&k!=='prototype'&&validate(x,k))}
+function validCharacterState(v){
+ if(!isObject(v))return false;
+ if(Object.hasOwn(v,'unlocked')&&typeof v.unlocked!=='boolean')return false;
+ if(Object.hasOwn(v,'level')&&v.level!==null&&(!Number.isInteger(Number(v.level))||Number(v.level)<0||Number(v.level)>10))return false;
+ for(const k of ['notes','role','quests'])if(Object.hasOwn(v,k)&&v[k]!==null&&typeof v[k]!=='string')return false;
+ return true;
+}
+function validateSection(key,v){
+ if(v===null)return true;
+ if(!isObject(v))return false;
+ switch(key){
+  case 'dreamlightCharacters':return isRecord(v,validCharacterState);
+  case 'dreamlightCharacterQuests-v1':return isRecord(v,x=>['todo','started','done'].includes(x));
+  case 'dreamlightRecipesV1':return Array.isArray(v.done)&&v.done.every(x=>typeof x==='string')&&Array.isArray(v.custom)&&v.custom.every(validRecipe);
+  case 'dreamlightCollectionsV1':return isRecord(v.done,x=>typeof x==='boolean')&&Array.isArray(v.custom)&&v.custom.every(validCollection)&&(!Object.hasOwn(v,'memoryParts')||isRecord(v.memoryParts,x=>Number.isInteger(x)&&x>=0));
+  case 'dreamlightDaily-v1':return typeof v.date==='string'&&/^\d{4}-\d{2}-\d{2}$/.test(v.date)&&['tasks','gift','restaurant'].every(k=>isRecord(v[k],x=>typeof x==='boolean'));
+  default:return false;
+ }
+}
+function snapshot(){
+ const sections={};
+ for(const key of BACKUP_KEYS){
+   const raw=localStorage.getItem(key);
+   const v=raw===null?null:JSON.parse(raw);
+   if(!validateSection(key,v))throw Error('Une rubrique enregistrée est illisible. Rien n’a été modifié.');
+   sections[key]=v;
+ }
+ return {format:BACKUP_FORMAT,version:BACKUP_VERSION,createdAt:new Date().toISOString(),sections};
+}
+function validateBackup(input){
+ if(!isObject(input)||input.format!==BACKUP_FORMAT||input.version!==BACKUP_VERSION||typeof input.createdAt!=='string'||!Number.isFinite(Date.parse(input.createdAt))||!isObject(input.sections))throw Error('Ce fichier n’est pas une sauvegarde générale Dreamlight-moi reconnue.');
+ if(Object.keys(input.sections).length!==BACKUP_KEYS.length||BACKUP_KEYS.some(key=>!Object.hasOwn(input.sections,key)||!validateSection(key,input.sections[key])))throw Error('La sauvegarde est incomplète ou contient une rubrique invalide. Rien n’a été modifié.');
+ return input;
+}
+function restoreSnapshot(input){
+ const backup=validateBackup(input);
+ // Keep the exact previous values so any interrupted write can be reverted.
+ const previous=BACKUP_KEYS.map(key=>[key,localStorage.getItem(key)]);
+ const next=BACKUP_KEYS.map(key=>[key,backup.sections[key]===null?null:JSON.stringify(backup.sections[key])]);
+ try{
+  // Free space before the full restore, touching only the five app-owned keys.
+  for(const [key] of previous)localStorage.removeItem(key);
+  for(const [key,value] of next)if(value!==null)localStorage.setItem(key,value);
+ }catch(e){
+  try{
+   for(const [key] of previous)localStorage.removeItem(key);
+   for(const [key,value] of previous)if(value!==null)localStorage.setItem(key,value);
+  }catch{throw Error('La restauration a échoué et les anciennes valeurs n’ont pas pu toutes être rétablies. Utilise ton fichier de sauvegarde.')}
+  throw Error('Restauration impossible. Tes anciennes données ont été rétablies.');
+ }
+}
+function backupMessage(message,error=false){
+ const el=$('backupStatus');el.textContent=message;el.hidden=false;el.classList.toggle('error',error);
+}
+$('exportAll').addEventListener('click',()=>{
+ try{
+  const data=snapshot();
+  const blob=new Blob([JSON.stringify(data,null,2)],{type:'application/json'});
+  if(blob.size>MAX_BACKUP_BYTES)throw Error('La sauvegarde dépasse 5 Mo. Exporte tes rubriques séparément.');
+  const url=URL.createObjectURL(blob),a=document.createElement('a');
+  a.href=url;a.download='dreamlight-moi-sauvegarde-'+dateKey()+'.json';
+  document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),4000);
+  backupMessage('Fichier préparé. Vérifie qu’il est bien enregistré dans Fichiers ou iCloud Drive.');
+ }catch(e){backupMessage(e.message||'Impossible de préparer la sauvegarde.',true)}
+});
+$('restoreAll').addEventListener('click',()=>$('backupFile').click());
+$('backupFile').addEventListener('change',async()=>{
+ const file=$('backupFile').files[0];
+ if(!file)return;
+ $('restoreAll').disabled=true;$('exportAll').disabled=true;
+ try{
+  if(file.size===0||file.size>MAX_BACKUP_BYTES)throw Error('Fichier vide ou trop volumineux (5 Mo maximum).');
+  let raw;try{raw=JSON.parse(await file.text())}catch{throw Error('Ce fichier JSON est illisible. Rien n’a été modifié.')}
+  const backup=validateBackup(raw);
+  const date=new Intl.DateTimeFormat('fr-FR',{dateStyle:'long',timeStyle:'short'}).format(new Date(backup.createdAt));
+  if(!confirm('Restaurer la sauvegarde du '+date+' ? Cela remplacera tes cinq suivis actuels. Si tu as des avancées plus récentes, annule et exporte-les d’abord.')){backupMessage('Restauration annulée. Tes données n’ont pas changé.');return}
+  restoreSnapshot(backup);update();
+  backupMessage('✓ Sauvegarde restaurée. Tous tes suivis ont été rétablis. Les activités d’une journée passée restent réinitialisées.');
+ }catch(e){backupMessage(e.message||'Restauration impossible.',true)}
+ finally{$('backupFile').value='';$('restoreAll').disabled=false;$('exportAll').disabled=false}
+});
+
 update();refreshCatalogs();
 </script>
 </body>
