@@ -126,6 +126,50 @@ nav a[aria-current=page] {color:#f4daa0}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;transition:none!important}}
 
 main{padding-bottom:calc(95px + env(safe-area-inset-bottom))}
+
+/* Album original Dreamlight-moi — progress tiles, not in-game artwork. */
+.memory-view-toggle{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px;margin:0 0 12px}
+.memory-view-toggle button{font-size:14px;background:#1a304a;border-color:#587998;min-height:44px}
+.memory-view-toggle button[aria-pressed=true]{background:var(--gold);color:#182d46;border-color:var(--gold)}
+.list.memory-album{display:block}
+.album-section{margin:0 0 24px}
+.album-heading{display:flex;align-items:baseline;justify-content:space-between;gap:12px;margin:16px 0 10px;padding-bottom:8px;border-bottom:1px solid #587798}
+.album-heading h2{margin:0;color:var(--gold);font-size:19px;line-height:1.26;overflow-wrap:anywhere}
+.album-count{font-size:13px;font-weight:600;color:var(--lav);flex:none}
+.album-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;align-items:stretch}
+.album-tile{padding:0;display:flex;flex-direction:column;align-items:stretch;justify-content:flex-start;gap:0;min-width:0;min-height:0;border-radius:14px;overflow:hidden;text-align:left;background:#203952;border:1px solid #5b7d9d;box-shadow:0 4px 10px #0f233826}
+.album-tile:hover{background:#2d4b69;border-color:#bca16b}
+.album-tile.done{border-color:#d6bd82;background:#294438}
+.album-visual{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:space-between;gap:9px;padding:12px 10px 10px;min-height:96px;background:radial-gradient(ellipse at 50% 20%,#466987,#1d3553 75%);border-bottom:1px solid #62809b80}
+.album-visual .album-method-icon{font-size:30px;line-height:1.15;display:grid;place-items:center;min-height:34px}
+.album-tile.done .album-visual{background:radial-gradient(ellipse at 50% 10%,#526c58,#263f40)}
+.album-fragments{width:100%;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:3px}
+.album-fragments span{display:block;min-height:10px;background:#132b46;border:1px solid #7894ad75;border-radius:3px}
+.album-fragments span.collected{background:linear-gradient(145deg,#eddba7,#bda16b);border-color:#ebd69b}
+.album-tile:not(.done) .album-stamp{color:#c1d5e9;font-size:12px;line-height:1.25}
+.album-tile.done .album-stamp{color:#e5efda;font-size:12px;line-height:1.25}
+.album-body{padding:11px 10px 10px;display:grid;gap:4px;flex:1}
+.album-title{font-size:13px;font-weight:700;line-height:1.35;overflow-wrap:anywhere}
+.album-number{font-size:11px;font-weight:400;color:var(--lav)}
+.album-meta{font-size:12px;color:var(--gold);line-height:1.3;font-weight:600}
+.album-status{font-size:11px;color:#c1d5e9;font-weight:400}
+.album-tile.done .album-status{color:#e5efda}
+@media(min-width:650px){.album-grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
+#memoryDialog{padding:0;width:min(94vw,480px);max-height:86vh;border:1px solid #bca16b;border-radius:20px;background:#1c314b;color:var(--cream);overflow:auto;box-shadow:0 16px 55px #08172799}
+#memoryDialog::backdrop{background:#091728be}
+.memory-dialog-head{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:15px 16px;background:#203952;border-bottom:1px solid #56718c}
+.memory-dialog-head h2{font-size:20px;line-height:1.25;margin:0;color:var(--gold)}
+#memoryDialogClose{flex:none;padding:6px;min-width:44px;font-size:22px}
+#memoryDialogBody{padding:12px 16px 18px;display:grid;gap:12px}
+#memoryDialogBody p{margin:0}
+#memoryDialogBody .album-visual{border:1px solid #57789b;border-radius:13px}
+#memoryDialogBody .album-method-icon{font-size:38px}
+#memoryDialogBody .album-fragments{gap:5px;margin:2px 0}
+#memoryDialogBody .album-fragments span{min-height:16px}
+#memoryDialogBody .memory-frag{margin:0}
+#memoryDialogBody .check{min-height:44px;display:flex}
+#memoryDialogBody .hint{text-align:left}
+#memoryDialogBody .memory-reference{display:flex;min-height:44px;align-items:center;justify-content:center;text-align:center;border:1px solid #6788a7;border-radius:10px;padding:9px 10px;color:var(--gold)}
 </style><link rel="apple-touch-icon" sizes="180x180" href="icone-royale.png">
 <link rel="icon" type="image/png" href="icone-royale.png">
 </head>
@@ -153,7 +197,7 @@ main{padding-bottom:calc(95px + env(safe-area-inset-bottom))}
 <p class="hint" id="foodHint" hidden>220 fiches, dont 73 partagées avec la pêche et 14 saisonnières. Une même ressource reste cochée dans toutes ses rubriques. Les produits d’événements sont inclus dans notre catalogue.</p>
 <p class="hint" id="matHint" hidden>342 fiches distinctes : 259 de collecte, 38 matériaux raffinés supplémentaires, 44 trésors du Sablier et 1 anigami blanc. Les fleurs, gemmes et ressources communes sont synchronisées avec les autres rubriques.</p>
 <p class="hint" id="flowerHint" hidden>105 fleurs permanentes, un bouton événementiel et un bouquet spécial. La repousse des fleurs de la Mer des Souvenirs reste à confirmer.</p>
-<p class="hint" id="memoryHint" hidden>467 souvenirs référencés : histoire, journaux, films et événements. Les numéros suivent la référence communautaire, pas nécessairement l’ordre d’affichage dans le jeu. Les extensions indiquent la collection d’origine. Les événements ne sont pas tous disponibles en permanence. Les images du jeu ne sont pas reproduites ; le lien de référence permet de les reconnaître.</p>
+<p class="hint" id="memoryHint" hidden>Album par univers. Les vignettes montrent les fragments enregistrés, pas les images officielles. Ouvre un souvenir pour le mettre à jour ou consulter la référence illustrée. Les numéros et certaines obtentions restent indicatifs.</p>
 <p class="hint" id="furnHint" hidden>4 081 meubles référencés, jeu de base et 5 extensions. Les objets premium et événements sont inclus, même quand ils ne sont plus disponibles. Prix indicatif en pièces étoile, lorsqu’il est connu : il peut correspondre à une commande après le premier déblocage. Les noms anglais et les obtentions non confirmées sont signalés.</p>
 <p class="hint" id="clothHint" hidden>1 934 vêtements et accessoires référencés : jeu de base et 5 extensions, y compris les apparences aquatiques. Les récompenses temporaires sont incluses. Les noms anglais, les types indicatifs et les obtentions non confirmées sont signalés. Les prix sont indicatifs et peuvent changer.</p>
 <p class="hint" id="craftHint" hidden>912 entrées d’artisanat : 906 recettes avec leurs matériaux, et 6 objets à débloquer par un événement ou la boutique. Coche les objets fabriqués ou débloqués indépendamment des meubles et matériaux. Les noms anglais non traduits et les disponibilités limitées sont signalés.</p>
@@ -196,6 +240,7 @@ main{padding-bottom:calc(95px + env(safe-area-inset-bottom))}
 <div class="dual" id="mountFilters" hidden><select id="mountKind" aria-label="Type de monture ou équipement"><option value="">Tous les types</option></select><select id="mountMethod" aria-label="Obtention"><option value="">Toutes les méthodes</option></select></div>
 <select id="sort" aria-label="Tri"><option value="name">Tri : nom (A à Z)</option><option value="place">Tri : lieu</option><option value="price" class="price-sort" hidden>Tri : prix décroissant</option><option value="energy" class="fish-sort" hidden>Tri : énergie décroissante</option><option value="grow" class="food-sort" hidden>Tri : pousse la plus rapide</option><option value="respawn" class="flower-sort" hidden>Tri : repousse la plus rapide</option></select>
 </section>
+<div id="memoryViewToggle" class="memory-view-toggle" hidden><button type="button" id="memoryAlbumButton" aria-pressed="true">▦ Album</button><button type="button" id="memoryListButton" aria-pressed="false">☷ Liste détaillée</button></div>
 <div class="results"><span id="results" role="status"></span><button type="button" id="clear">Réinitialiser les filtres</button></div>
 <div id="pagerTop" class="pager" hidden><button type="button" id="prevTop">‹ Précédent</button><span id="pageTop"></span><button type="button" id="nextTop">Suivant ›</button></div>
 <section id="list" class="list" aria-label="Liste des objets"></section>
@@ -208,6 +253,10 @@ main{padding-bottom:calc(95px + env(safe-area-inset-bottom))}
 <details class="tools"><summary>À propos du catalogue</summary><p class="notice">Les lieux et noms sont des repères de départ à vérifier dans ton jeu. Les animaux sont suivis par espèce, sans toutes les variantes. Souvenirs, meubles, vêtements, artisanat et montures sont disponibles pour tes ajouts personnels. Ce catalogue est indépendant du jeu et n’est pas synchronisé avec ta console.</p><p class="notice">Gemmes : 57 types distincts, variantes comprises, recensés le 24 décembre 2026. Le cristal de Vitalys est classé parmi les matériaux. Les gemmes partagées entre régions conservent une seule fiche et apparaissent dans chaque filtre concerné. Sources de vérification : <a href="https://www.dreamlightvalleywiki.com/Gems" target="_blank" rel="noopener noreferrer">Dreamlight Valley Wiki : gemmes et minerais</a> · <a href="https://www.gameblog.fr/jeu-video/ed/astuces/disney-dreamlight-valley-gemme-liste-724567" target="_blank" rel="noopener noreferrer">Gameblog : gemmes de la vallée et du Bois de Lumiel</a> · <a href="https://www.jeuxvideo.com/wikis-soluce-astuces/1830904/les-gemmes-du-dlc-a-rift-in-time.htm" target="_blank" rel="noopener noreferrer">A Rift in Time : gemmes</a> · <a href="https://www.jeuxvideo.com/wikis-soluce-astuces/1943772/gemmes-disney-dreamlight-valley-toutes-les-gemmes-du-dlc-the-storybook-vale.htm" target="_blank" rel="noopener noreferrer">The Storybook Vale : gemmes</a> · <a href="https://www.jeuxvideo.com/wikis-soluce-astuces/2114819/les-gemmes-du-dlc-whishblossom-ranch.htm" target="_blank" rel="noopener noreferrer">Wishblossom Ranch : gemmes</a> · <a href="https://www.jeuxvideo.com/wikis-soluce-astuces/2118337/gemmes-disney-dreamlight-valley-toutes-les-gemmes-du-dlc-the-keepsake-sea.htm" target="_blank" rel="noopener noreferrer">The Keepsake Sea : gemmes</a>.</p><p class="notice">Pêche : 91 fiches distinctes au 24 décembre 2026, incluant poissons, fruits de mer, ressources et événements. Une moule à ramasser est aussi incluse. Les matériaux déjà suivis dans une autre catégorie restent accessibles dans les deux rubriques, sans doublon dans la progression générale. Les pictogrammes sont indicatifs ; le lien de chaque fiche mène à sa référence visuelle sur le wiki. Certains noms français peuvent différer de la traduction du jeu. Sources : <a href="https://dreamlightvalleywiki.com/Fishing" target="_blank" rel="noopener noreferrer">Dreamlight Valley Wiki : pêche</a> · <a href="https://www.mydreamlightvalley.com/fr/ingredient/fishes" target="_blank" rel="noopener noreferrer">Guide francophone : poissons</a> · <a href="https://disneydreamlightvalley.com/fr/news/update-dec-9-2026" target="_blank" rel="noopener noreferrer">Mise à jour des collections du 9 décembre</a>.</p><p class="notice">Ingrédients : 220 fiches répertoriées dans la liste détaillée du wiki au 24 décembre 2026, incluant poissons, fruits de mer, produits permanents et saisonniers. Le texte du wiki indique un compteur différent ; notre total correspond aux fiches listées, pas à une promesse de compteur identique sur la console. Les pictogrammes sont indicatifs. Les noms français peuvent varier, et les temps de pousse indiqués correspondent aux valeurs normales hors bonus de biome. Les informations inconnues sont laissées vides. Les objets comestibles déjà présents en Pêche et la Résine d’arbre des Matériaux partagent leur progression. Sources : <a href="https://dreamlightvalleywiki.com/Collections/Ingredients" target="_blank" rel="noopener noreferrer">Liste des ingrédients</a> · <a href="https://dreamlightvalleywiki.com/Ingredients" target="_blank" rel="noopener noreferrer">Prix, récoltes et énergie</a> · <a href="https://www.mydreamlightvalley.com/fr/ingredient/" target="_blank" rel="noopener noreferrer">Guide francophone</a> · <a href="https://www.jeuxvideo.com/wikis-soluce-astuces/2118837/ingredients.htm" target="_blank" rel="noopener noreferrer">The Keepsake Sea : ingrédients</a>.</p><p class="notice">Fleurs : 107 fiches (105 fleurs permanentes, 1 bouton fleur saisonnier et 1 bouquet de quête), au 24 décembre 2026. Les deux ressources spéciales apparaissent également dans Matériaux, avec une seule case de progression. Le nombre maximal indique les fleurs présentes simultanément dans les zones indiquées, non pas la quantité à cueillir chaque jour. Les minuteurs sont indicatifs ; le délai exact de la première repousse varie. Les données non établies sont signalées ; les pictogrammes sont illustratifs et les noms français peuvent différer en jeu. Sources : <a href="https://dreamlightvalleywiki.com/Flowers" target="_blank" rel="noopener noreferrer">Wiki : fleurs et repousse</a> · <a href="https://www.mydreamlightvalley.com/fr/material/flowers" target="_blank" rel="noopener noreferrer">Liste française</a> · <a href="https://www.jeuxvideo.com/wikis-soluce-astuces/2118450/fleurs-disney-dreamlight-valley-toutes-les-fleurs-du-dlc-the-keepsake-sea.htm" target="_blank" rel="noopener noreferrer">The Keepsake Sea : fleurs</a>. Les liens de chaque fiche donnent accès au détail individuel.</p><p class="notice">Matériaux : 342 fiches distinctes au 24 décembre 2026. La liste de collecte du wiki contient 269 entrées classées par méthode, soit 259 ressources distinctes après élimination des doublons ; son paragraphe récapitulatif affiche un autre nombre. Nous ajoutons 43 fiches de matériaux raffinés (dont 5 communes à la collecte, soit 38 de plus) et 44 trésors du Sablier royal, ainsi que l’anigami oiseau blanc requis par les recettes d’anigamis. Ces groupes supplémentaires sont des compléments à la collection de collecte, pas le compteur affiché par le jeu. Les objets communs aux rubriques Fleurs, Gemmes, Pêche et Ingrédients gardent une seule progression. La rubrique Artisanat restera un suivi distinct des fabrications : cocher un matériau obtenu ne prouve pas qu’il a été fabriqué. Certains noms français, notamment des fragments temporels, sont des traductions indicatives ; le nom anglais et le lien de référence permettent de les identifier. Les prix non documentés sont signalés. Sources : <a href="https://dreamlightvalleywiki.com/Collections/Foraging" target="_blank" rel="noopener noreferrer">Catalogue de collecte</a> · <a href="https://dreamlightvalleywiki.com/Foraging" target="_blank" rel="noopener noreferrer">Obtention des matériaux</a> · <a href="https://dreamlightvalleywiki.com/Gems" target="_blank" rel="noopener noreferrer">Prix des gemmes</a> · <a href="https://dreamlightvalleywiki.com/Collections/Crafting_Recipes" target="_blank" rel="noopener noreferrer">Matériaux raffinés</a> · <a href="https://dreamlightvalleywiki.com/Snippets" target="_blank" rel="noopener noreferrer">Anigamis et lieux de capture</a> · <a href="https://dreamlightvalleywiki.com/Timebending" target="_blank" rel="noopener noreferrer">Sablier royal</a> · <a href="https://www.jeuxvideo.com/wikis-soluce-astuces/2118418/materiaux-d-artisanat-disney-dreamlight-valley-tous-les-materiaux-d-artisanat-du-dlc-the-keepsake-sea.htm" target="_blank" rel="noopener noreferrer">Guide de la Mer des Souvenirs</a>.</p><p class="notice">Guides consultés pour les repères du catalogue : <a href="https://www.millenium.org/guide/394552.html" target="_blank" rel="noopener noreferrer">Gemmes (jeu de base)</a> · <a href="https://www.jeuxvideo.com/wikis-soluce-astuces/1638729/poissons.htm" target="_blank" rel="noopener noreferrer">Poissons</a> · <a href="https://www.jeuxvideo.com/wikis-soluce-astuces/1638726/fleurs.htm" target="_blank" rel="noopener noreferrer">Fleurs</a> · <a href="https://www.millenium.org/guide/409406.html" target="_blank" rel="noopener noreferrer">A Rift in Time</a> · <a href="https://www.millenium.org/guide/419727.html" target="_blank" rel="noopener noreferrer">The Storybook Vale</a> · <a href="https://legeekparesseux.fr/guides/recettes-et-ingredients-wishblossom-ranch-disney-dreamlight-valley/" target="_blank" rel="noopener noreferrer">Wishblossom Ranch</a> · <a href="https://www.nekoantre.fr/disney-dreamlight-valley-quetes-histoire-honeyglow-woods/" target="_blank" rel="noopener noreferrer">Honeyglow Woods</a> · <a href="https://www.jeuxvideo.com/news/2118900/disney-dreamlight-valley-dlc-the-keepsake-sea-tous-les-types-de-gemmes-et-comment-les-obtenir.htm" target="_blank" rel="noopener noreferrer">The Keepsake Sea</a>.</p><p class="notice">Les personnages et les recettes ont leur propre suivi : <a href="personnages.html">Personnages</a> · <a href="recettes.html">Recettes</a>.</p></details>
 <footer>Dreamlight-moi · Application compagnon non officielle</footer>
 </main>
+<dialog id="memoryDialog" aria-labelledby="memoryDialogTitle">
+ <div class="memory-dialog-head"><h2 id="memoryDialogTitle">Souvenir</h2><button id="memoryDialogClose" type="button" aria-label="Fermer">×</button></div>
+ <div id="memoryDialogBody"></div>
+</dialog>
 <nav class="royal-nav" aria-label="Navigation"><a href="index.html"><span>⌂</span>Accueil</a><a href="personnages.html"><span>♡</span>Amis</a><a href="personnages.html#quetes"><span>✧</span>Quêtes</a><a href="quotidien.html"><span>☑</span>Quotidien</a><a href="musee.html"><span>❄</span>Musée</a></nav><script>
 "use strict";
 const categories = [
@@ -219,6 +268,7 @@ const KEY='dreamlightCollectionsV1';
 const $=id=>document.getElementById(id);
 const categoryMap=new Map(categories.map(c=>[c[0],c]));
 const normalize=s=>String(s??'').normalize('NFD').replace(/[̀-ͯ]/g,'').toLowerCase().trim();
+let memoryView='album', memoryDialogItem=null;
 let active='', showingDetail=false, storageOK=true, page=1, state={done:{},custom:[],memoryParts:{}};
 function validItem(x){
 return x && typeof x.id==='string' && /^u-[a-zA-Z0-9-]{1,100}$/.test(x.id) && categoryMap.has(x.cat) && Number.isInteger(x.ext) && x.ext>=0 && x.ext<extensions.length && typeof x.name==='string' && !!x.name.trim() && x.name.length<=120 && typeof x.place==='string' && x.place.length<=160 && typeof x.note==='string' && x.note.length<=500;
@@ -312,7 +362,9 @@ function readRoute(){
 }
 function showView(key,focus=true){
  showingDetail=key!==null;
- active=key||'';
+  active=key||'';
+  if($('memoryDialog').open)$('memoryDialog').close();
+  $('memoryViewToggle').hidden=active!=='memories';
  $('overview').hidden=showingDetail;
  $('detail').hidden=!showingDetail;
  $('editor').open=false;
@@ -397,6 +449,95 @@ function renderMaterial(item,row,label,check){
  if(m.note||item.note)body.append(el('p','note',m.note||item.note));if(m.price===null)body.append(el('p','','Prix non renseigné ou objet non vendable.'));
  const link=el('a','','Consulter la fiche et son image ↗');link.href=m.reference;link.target='_blank';link.rel='noopener noreferrer';body.append(link);more.append(sum,body);row.append(more);
 }
+function albumTitle(item){
+ const m=item.memory;
+ if(!m)return item.name;
+ return m.film?(memoryMethods[m.method]||'Souvenir'):item.place&&item.place!=='Vallée'?item.place:item.name;
+}
+function albumNumber(item){const n=item.memory?.number;return Number.isInteger(n)?'Réf. '+String(n).padStart(2,'0'):'';}
+function albumProgressText(item){
+ if(item.memory?.pieces>1)return memoryParts(item)+' / '+item.memory.pieces+' fragments';
+ return obtained(item.id)?'Complet':'À découvrir';
+}
+function albumVisual(item){
+ const m=item.memory,v=el('span','album-visual');v.setAttribute('aria-hidden','true');
+ v.append(el('span','album-method-icon',m?memoryIcons[m.method]||'✧':'✧'));
+ if(m?.pieces>1){
+  const blocks=el('span','album-fragments');blocks.style.gridTemplateColumns='repeat('+Math.min(5,m.pieces)+',minmax(0,1fr))';
+  for(let i=0;i<m.pieces;i++)blocks.append(el('span',i<memoryParts(item)?'collected':''));
+  v.append(blocks);
+ }else v.append(el('span','album-stamp',obtained(item.id)?'✓ Complet':'◇ À découvrir'));
+ return v;
+}
+function renderMemoryAlbum(items,list){
+ const groups=new Map();
+ for(const item of items){const name=item.memory?.family||'Souvenirs personnels';if(!groups.has(name))groups.set(name,[]);groups.get(name).push(item);}
+ for(const [name,group] of groups){
+  const section=el('section','album-section'),heading=el('div','album-heading'),grid=el('div','album-grid');
+  heading.append(el('h2','',name),el('span','album-count',group.filter(x=>obtained(x.id)).length+'/'+group.length+' complets'));
+  section.append(heading);
+  if($('sort').value==='name')group.sort((a,b)=>(a.memory?.number??0)-(b.memory?.number??0)||a.name.localeCompare(b.name,'fr'));
+  for(const item of group){
+   const b=el('button','album-tile'+(obtained(item.id)?' done':''));b.type='button';b.dataset.memoryId=item.id;
+   const body=el('span','album-body');body.append(el('span','album-title',albumTitle(item)));
+   if(albumNumber(item))body.append(el('span','album-number',albumNumber(item)));
+   body.append(el('span','album-meta',albumProgressText(item)));
+   if(item.memory&&!item.memory.film)body.append(el('span','album-status',memoryMethods[item.memory.method]||''));
+   if(item.memory?.event)body.append(el('span','album-status','Événement limité'));
+   b.append(albumVisual(item),body);
+   b.setAttribute('aria-label',item.name+', '+albumTitle(item)+', '+albumProgressText(item));
+   b.addEventListener('click',()=>openMemoryDialog(item));grid.append(b);
+  }
+  section.append(grid);list.append(section);
+ }
+}
+function setAlbumProgress(item,count,complete){
+ const max=item.memory?.pieces;
+ if(max>1){
+  const n=Math.max(0,Math.min(max,count));
+  if(n)state.memoryParts[item.id]=n;else delete state.memoryParts[item.id];
+  if(n===max)state.done[item.id]=true;else delete state.done[item.id];
+ }else if(complete)state.done[item.id]=true;else delete state.done[item.id];
+ save();
+ // Refresh the album and its filtered counts while keeping the detail dialog open.
+ render();renderMemoryDialog(item);
+}
+function renderMemoryDialog(item){
+ const m=item.memory,body=$('memoryDialogBody');$('memoryDialogTitle').textContent=item.name;body.replaceChildren();
+ body.append(albumVisual(item));
+ const title=albumTitle(item);
+ if(title!==item.name)body.append(el('strong','',title));
+ body.append(el('p','muted',(m?.family||'Souvenirs personnels')+' · '+extensions[item.ext]));
+ if(m)body.append(el('p','',memoryMethods[m.method]||'Obtention à confirmer'));
+ if(item.place&&item.place!==title&&!item.memory?.film)body.append(el('p','muted',item.place));
+ if(m?.detail)body.append(el('p','notice',m.detail));
+ if(item.note)body.append(el('p','notice',item.note));
+ if(m?.event)body.append(el('p','hint','Événement limité : disponibilité variable.'));
+ if(m?.pieces>1){
+  const area=el('div','memory-frag'),controls=el('div','memory-frag-row'),minus=el('button','','−'),plus=el('button','','+'),counter=el('span','memory-frag-count',albumProgressText(item)),bar=el('progress');
+  const current=memoryParts(item);minus.type=plus.type='button';minus.disabled=current===0;plus.disabled=current===m.pieces;minus.setAttribute('aria-label','Retirer un fragment');plus.setAttribute('aria-label','Ajouter un fragment');bar.max=m.pieces;bar.value=current;bar.setAttribute('aria-label','Fragments du souvenir');
+  minus.addEventListener('click',()=>setAlbumProgress(item,memoryParts(item)-1,false));plus.addEventListener('click',()=>setAlbumProgress(item,memoryParts(item)+1,false));controls.append(minus,counter,plus);area.append(controls,bar);body.append(area);
+ }else if(m?.pieces==null&&m)body.append(el('p','hint','Nombre de fragments non confirmé.'));
+ const label=el('label','check'),check=el('input');check.type='checkbox';check.checked=obtained(item.id);label.append(check,el('span','','Souvenir complet'));check.addEventListener('change',()=>setAlbumProgress(item,check.checked?(m?.pieces||1):0,check.checked));body.append(label);
+ if(m?.reference){
+  const link=el('a','memory-reference',m.film?'Voir les images de cet univers ↗':'Voir la référence illustrée ↗');link.href=m.reference;link.target='_blank';link.rel='noopener noreferrer';body.append(link);
+  body.append(el('p','hint','Référence : '+m.english+(m.film?' · Vérifie le total de fragments dans le jeu.':'')));
+ }
+ if(item.id.startsWith('u-')){
+  const del=el('button','','Supprimer ce souvenir personnel');del.type='button';del.addEventListener('click',()=>{if(confirm('Supprimer cet élément personnel ?')){state.custom=state.custom.filter(x=>x.id!==item.id);delete state.done[item.id];save();$('memoryDialog').close();render();}});body.append(del);
+ }
+}
+function openMemoryDialog(item){
+ memoryDialogItem=item.id;renderMemoryDialog(item);$('memoryDialog').showModal();$('memoryDialogClose').focus();
+}
+$('memoryDialogClose').addEventListener('click',()=>$('memoryDialog').close());
+$('memoryDialog').addEventListener('close',()=>{const id=memoryDialogItem;memoryDialogItem=null;const b=[...$('list').querySelectorAll('[data-memory-id]')].find(x=>x.dataset.memoryId===id);if(b)b.focus({preventScroll:true});else $('memoryAlbumButton').focus({preventScroll:true});});
+function switchMemoryView(view){
+ memoryView=view;$('memoryAlbumButton').setAttribute('aria-pressed',String(view==='album'));$('memoryListButton').setAttribute('aria-pressed',String(view==='list'));render();
+}
+$('memoryAlbumButton').addEventListener('click',()=>switchMemoryView('album'));
+$('memoryListButton').addEventListener('click',()=>switchMemoryView('list'));
+
 function renderMemory(item,row,label,check){
  const m=item.memory;row.classList.add('fish-card','memory-card');
  const top=el('div','fish-top'),thumb=el('span','fish-thumb',memoryIcons[m.method]||'✧'),head=el('span','head');thumb.setAttribute('aria-hidden','true');
@@ -523,9 +664,10 @@ function updatePager(items){
 function render(){
  updateStats();
  const previous=seed.filter(x=>x.legacySpecies&&obtained(x.id));$('critterLegacy').hidden=active!=='critters'||!previous.length;$('critterLegacy').textContent=previous.length?'Anciennes coches conservées par espèce : '+previous.map(x=>x.name).join(', ')+'. Coche maintenant les variantes obtenues ; les anciennes coches ne sont pas comptées dans les 105 variantes.':'';
- const list=$('list');list.replaceChildren();if(!showingDetail)return;
+ const list=$('list');list.replaceChildren();list.classList.toggle('memory-album',active==='memories'&&memoryView==='album');if(!showingDetail)return;
  const items=filtered(),visible=updatePager(items);updateMemorySummary();$('results').textContent=items.length+' élément'+(items.length===1?'':'s');
  if(!items.length){list.append(el('p','empty','Aucun élément ici pour le moment. Ajoute tes découvertes ou change les filtres.'));return;}
+ if(active==='memories'&&memoryView==='album'){renderMemoryAlbum(items,list);return;}
  const frag=document.createDocumentFragment();
  visible.forEach(item=>{
  let row=el('article','item'+(obtained(item.id)?' done':'')),label=el('label'),check=el('input');check.type='checkbox';check.checked=obtained(item.id);check.setAttribute('aria-label','Marquer '+item.name+' comme obtenu');
