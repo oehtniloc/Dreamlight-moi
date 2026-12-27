@@ -156,7 +156,7 @@ nav a[aria-current=page] {color:#f4daa0}
 <h2>Ma sauvegarde générale</h2>
 <section class="backup" aria-label="Sauvegarder et restaurer toute la progression">
 <div class="backup-head"><div class="card-icon" aria-hidden="true">▣</div><div><h3>Protéger ma progression</h3><p class="subtitle">Tous tes suivis réunis dans un seul fichier.</p></div></div>
-<p class="subtitle">Sauvegarde tes personnages, quêtes, recettes, collections, souvenirs, musée d’Olaf, événements, Voies des étoiles, codes cadeaux, nourrissages, compagnons spéciaux, notes et activités quotidiennes. Conserve le fichier dans l’app Fichiers ou iCloud Drive.</p>
+<p class="subtitle">Sauvegarde tes personnages, quêtes, recettes, collections, souvenirs, musée d’Olaf, événements, Voies des étoiles, codes cadeaux, nourrissages, compagnons spéciaux, amitiés des compagnons, notes et activités quotidiennes. Conserve le fichier dans l’app Fichiers ou iCloud Drive.</p>
 <div class="backup-actions"><button type="button" class="primary" id="exportAll">Exporter ma sauvegarde</button><button type="button" id="restoreAll">Restaurer une sauvegarde</button></div>
 <input type="file" id="backupFile" accept=".json,application/json" hidden>
 <p class="subtitle backup-note">Restaurer remplace les données de cet appareil par celles du fichier, après confirmation. Pense à exporter tes données actuelles avant.</p>
@@ -269,12 +269,13 @@ async function refreshCatalogs(){
 window.addEventListener('pageshow',update);window.addEventListener('storage',update);document.addEventListener('visibilitychange',()=>{if(!document.hidden)update()});
 setInterval(()=>{if(dateKey()!==lastDay)update()},1000);
 
-const BACKUP_FORMAT='dreamlight-moi-sauvegarde-generale',BACKUP_VERSION=5;
+const BACKUP_FORMAT='dreamlight-moi-sauvegarde-generale',BACKUP_VERSION=6;
 const BACKUP_V1_KEYS=['dreamlightCharacters','dreamlightCharacterQuests-v1','dreamlightRecipesV1','dreamlightCollectionsV1','dreamlightDaily-v1'];
 const BACKUP_V2_KEYS=[...BACKUP_V1_KEYS,'dreamlightMuseum-v1'];
 const BACKUP_V3_KEYS=[...BACKUP_V2_KEYS,'dreamlightEvents-v1'];
 const BACKUP_V4_KEYS=[...BACKUP_V3_KEYS,'dreamlightGifts-v1'];
-const BACKUP_KEYS=[...BACKUP_V4_KEYS,'dreamlightAnimals-v1'];
+const BACKUP_V5_KEYS=[...BACKUP_V4_KEYS,'dreamlightAnimals-v1'];
+const BACKUP_KEYS=[...BACKUP_V5_KEYS,'dreamlightCompanionFriendship-v1'];
 const MAX_BACKUP_BYTES=5*1024*1024;
 function isObject(v){return v!==null&&typeof v==='object'&&!Array.isArray(v)}
 function isRecord(v,validate){return isObject(v)&&Object.entries(v).every(([k,x])=>k!=='__proto__'&&k!=='constructor'&&k!=='prototype'&&validate(x,k))}
@@ -295,6 +296,7 @@ function validateSection(key,v){
  if(v===null)return true;
  if(!isObject(v))return false;
  switch(key){
+  case 'dreamlightCompanionFriendship-v1':return isRecord(v,(x,k)=>/^(critter|special)-[a-z0-9-]+$/.test(k)&&Number.isInteger(x)&&x>=1&&x<=5);
   case 'dreamlightAnimals-v1':return isRecord(v.feeds,(x,k)=>/^critter-[a-z0-9-]+$/.test(k)&&isObject(x)&&Number.isSafeInteger(x.count)&&x.count>=0&&x.count<=99999&&typeof x.last==='string'&&(x.last===''||/^\d{4}-\d{2}-\d{2}$/.test(x.last)))&&isRecord(v.owned,(x,k)=>/^special-[a-z0-9-]+$/.test(k)&&x===true);
   case 'dreamlightGifts-v1':return isRecord(v,(x,k)=>x===true&&/^[A-Z0-9-]{1,80}$/.test(k));
   case 'dreamlightCharacters':return isRecord(v,validCharacterState);
@@ -318,15 +320,15 @@ function snapshot(){
  return {format:BACKUP_FORMAT,version:BACKUP_VERSION,createdAt:new Date().toISOString(),sections};
 }
 function validateBackup(input){
- if(!isObject(input)||input.format!==BACKUP_FORMAT||![1,2,3,4,BACKUP_VERSION].includes(input.version)||typeof input.createdAt!=='string'||!Number.isFinite(Date.parse(input.createdAt))||!isObject(input.sections))throw Error('Ce fichier n’est pas une sauvegarde générale Dreamlight-moi reconnue.');
- const keys=input.version===1?BACKUP_V1_KEYS:input.version===2?BACKUP_V2_KEYS:input.version===3?BACKUP_V3_KEYS:input.version===4?BACKUP_V4_KEYS:BACKUP_KEYS;
+ if(!isObject(input)||input.format!==BACKUP_FORMAT||![1,2,3,4,5,BACKUP_VERSION].includes(input.version)||typeof input.createdAt!=='string'||!Number.isFinite(Date.parse(input.createdAt))||!isObject(input.sections))throw Error('Ce fichier n’est pas une sauvegarde générale Dreamlight-moi reconnue.');
+ const keys=input.version===1?BACKUP_V1_KEYS:input.version===2?BACKUP_V2_KEYS:input.version===3?BACKUP_V3_KEYS:input.version===4?BACKUP_V4_KEYS:input.version===5?BACKUP_V5_KEYS:BACKUP_KEYS;
  if(Object.keys(input.sections).length!==keys.length||keys.some(key=>!Object.hasOwn(input.sections,key)||!validateSection(key,input.sections[key])))throw Error('La sauvegarde est incomplète ou contient une rubrique invalide. Rien n’a été modifié.');
  return input;
 }
 function restoreSnapshot(input){
  const backup=validateBackup(input);
  // Keep the exact previous values so any interrupted write can be reverted.
- const keys=backup.version===1?BACKUP_V1_KEYS:backup.version===2?BACKUP_V2_KEYS:backup.version===3?BACKUP_V3_KEYS:backup.version===4?BACKUP_V4_KEYS:BACKUP_KEYS;
+ const keys=backup.version===1?BACKUP_V1_KEYS:backup.version===2?BACKUP_V2_KEYS:backup.version===3?BACKUP_V3_KEYS:backup.version===4?BACKUP_V4_KEYS:backup.version===5?BACKUP_V5_KEYS:BACKUP_KEYS;
  const previous=keys.map(key=>[key,localStorage.getItem(key)]);
  const next=keys.map(key=>[key,backup.sections[key]===null?null:JSON.stringify(backup.sections[key])]);
  try{
