@@ -139,7 +139,7 @@ nav a[aria-current=page] {color:#f4daa0}
 <div class="detail-list" id="collectionDetails"></div>
 </details>
 <h2>Les rendez-vous de la vallée</h2>
-<a class="daily royal-link" href="animaux.html"><div class="row"><div class="daily-left"><div class="card-icon" aria-hidden="true">🐾</div><div><h3>Animaux</h3><p class="subtitle">Calendrier et compagnons</p></div></div><strong id="animalValue">0 / 105</strong></div><div class="bar" id="animalBar" role="progressbar" aria-label="Compagnons apprivoisés" aria-valuemin="0" aria-valuemax="105"><span></span></div></a>
+<a class="daily royal-link" href="animaux.html"><div class="row"><div class="daily-left"><div class="card-icon" aria-hidden="true">🐾</div><div><h3>Animaux</h3><p class="subtitle"><span id="animalSpecialValue">Compagnons spéciaux</span></p></div></div><strong id="animalValue">0 / 105</strong></div><div class="bar" id="animalBar" role="progressbar" aria-label="Animaux sauvages apprivoisés" aria-valuemin="0" aria-valuemax="105"><span></span></div></a>
 <a class="daily royal-link" href="evenements.html#etoiles"><div class="row"><div class="daily-left"><div class="card-icon" aria-hidden="true">☆</div><div><h3>Voies des étoiles</h3><p class="subtitle" id="starDetail">Vacances de fêtes</p></div></div><strong id="starsValue">0 / 95</strong></div><div class="bar" id="starsBar" role="progressbar" aria-label="Missions de la voie des étoiles" aria-valuemin="0" aria-valuemax="95"><span></span></div></a>
 <a class="daily royal-link" href="evenements.html"><div class="row"><div class="daily-left"><div class="card-icon" aria-hidden="true">🎁</div><div><h3>Événements</h3><p class="subtitle">Dates et objectifs temporaires</p></div></div><strong id="eventsValue">—</strong></div></a>
 <a class="daily royal-link" href="cadeaux.html"><div class="row"><div class="daily-left"><div class="card-icon" aria-hidden="true">🎁</div><div><h3>Cadeaux royaux</h3><p class="subtitle">Codes cadeaux et récompenses à récupérer</p></div></div><strong>›</strong></div></a>
@@ -156,7 +156,7 @@ nav a[aria-current=page] {color:#f4daa0}
 <h2>Ma sauvegarde générale</h2>
 <section class="backup" aria-label="Sauvegarder et restaurer toute la progression">
 <div class="backup-head"><div class="card-icon" aria-hidden="true">▣</div><div><h3>Protéger ma progression</h3><p class="subtitle">Tous tes suivis réunis dans un seul fichier.</p></div></div>
-<p class="subtitle">Sauvegarde tes personnages, quêtes, recettes, collections, souvenirs, musée d’Olaf, événements, Voies des étoiles, notes, activités quotidiennes et codes cadeaux utilisés. Conserve le fichier dans l’app Fichiers ou iCloud Drive.</p>
+<p class="subtitle">Sauvegarde tes personnages, quêtes, recettes, collections, souvenirs, musée d’Olaf, événements, Voies des étoiles, codes cadeaux, nourrissages, compagnons spéciaux, notes et activités quotidiennes. Conserve le fichier dans l’app Fichiers ou iCloud Drive.</p>
 <div class="backup-actions"><button type="button" class="primary" id="exportAll">Exporter ma sauvegarde</button><button type="button" id="restoreAll">Restaurer une sauvegarde</button></div>
 <input type="file" id="backupFile" accept=".json,application/json" hidden>
 <p class="subtitle backup-note">Restaurer remplace les données de cet appareil par celles du fichier, après confirmation. Pense à exporter tes données actuelles avant.</p>
@@ -224,7 +224,7 @@ function update(){
  $('unlocked').textContent=countLabel(s.unlocked,people.length);$('maxed').textContent=number(s.maxed);$('questInProgress').textContent=number(s.questStarted);
  const list=$('collectionDetails');list.replaceChildren();
  for(const [key,label] of categories){const [n,total]=s.catStats[key];const a=document.createElement('a');a.className='detail-row';a.href='collections.html#'+key;const title=document.createElement('span');title.textContent=label;const value=document.createElement('strong');value.textContent=countLabel(n,total);a.append(title,value);list.append(a)}
- $('animalValue').textContent=countLabel(s.animalCount,animalIds.length);$('animalBar').setAttribute('aria-valuemax',String(animalIds.length));setBar('animalBar',s.animalCount,animalIds.length);
+ $('animalValue').textContent=countLabel(s.animalCount,animalIds.length);const special=read('dreamlightAnimals-v1');const specialIds=["special-abigail-the-goose","special-amelia-the-goose","special-baby-pegasus","special-bb-8","special-dinah","special-fantasia-broomstick","special-figaro","special-heihei","special-lucifer","special-lucky","special-magic-carpet","special-maleficent-s-raven","special-max","special-meeko","special-mochi","special-nana","special-percy","special-pluto","special-pua","special-r2-d2","special-rajah","special-the-footstool","special-zero","special-dory","special-flounder","special-sebastian","special-professor-mouffette","special-rainbow-fox","special-scary-squirrel","special-scholarly-fox","special-ancient-robot","special-anxiety-squirrel","special-blooming-puppy","special-blue-spring-rabbit","special-butterfly-companion","special-calico-kitten","special-choco-crocodile","special-dapper-crocodile","special-deep-dark-secret-goose","special-embarrassment-turtle","special-ennui-raven","special-envy-rabbit","special-festive-bells-baby-dragon","special-festive-fox","special-festive-pegasus","special-fiery-raven","special-frosty-rabbit","special-gentle-rabbit","special-hermit-garden-turtle","special-honey-bunny","special-incredisquirrel","special-jester-monkey","special-lieutenant-monkey","special-magical-squirrel","special-mystical-phoenix","special-nostalgia-capybara","special-peppy-popcorn-squirrel","special-pink-baby-pegasus","special-pink-spring-rabbit","special-pirate-crocodile","special-pirate-monkey","special-pirate-parrot","special-purple-fiery-raven","special-relaxing-capybara","special-rock-and-roll-fox","special-rock-star-turtle","special-rosy-cloud-turtle","special-sakura-blossom-dragon","special-snowy-raccoon","special-wind-up-raccoon","special-yellow-spring-rabbit","special-lion-cub-fox","special-anger-raccoon","special-baby-bat","special-baby-lynx","special-bambee","special-bee-a-good-witch","special-bee-an-evil-witch","special-blue-whimsical-crocodile","special-blue-whimsical-fox","special-blue-whimsical-rabbit","special-blue-whimsical-raccoon","special-blue-whimsical-raven","special-blue-whimsical-squirrel","special-blue-whimsical-sunbird","special-blue-whimsical-turtle","special-botanical-pegasus","special-bountiful-croc","special-bread-and-butterfly","special-busy-bee-hedgehog","special-celestial-sea-turtle","special-corgi-puppy","special-dancing-lion-fox","special-disgust-raccoon","special-fear-raccoon","special-fennec-fox","special-festive-mini-reindeer","special-flowery-capybara","special-ghostly-zero-fox","special-gingerbread-rabbit","special-good-good-good-puppy","special-green-lovebird","special-grizzly-bear-cub","special-husky-puppy","special-jester-skunk","special-joy-raccoon","special-knightly-dragon","special-mini-reindeer","special-pink-crochet-pig","special-pink-lovebird","special-pink-whimsical-crocodile","special-pink-whimsical-fox","special-pink-whimsical-rabbit","special-pink-whimsical-raccoon","special-pink-whimsical-raven","special-pink-whimsical-squirrel","special-pink-whimsical-sunbird","special-pink-whimsical-turtle","special-polar-bear-cub","special-pooh-adorable-loungefly-harness-fox","special-red-riding-hood-wolf","special-regal-fox","special-robo-capybara","special-sadness-raccoon","special-sailing-skipper-dachshund","special-scholarly-baby-dragon","special-scholarly-owl","special-scottish-fold-cat","special-scratch","special-shiba-inu","special-star-command-cat","special-tart-turtle","special-tea-party-monkey","special-tiger-cub","special-tinker-bell-capybara","special-train-conductor-dragon","special-tremendous-turkey","special-winter-fairy-unicorn","special-witching-owl","special-witchy-kitty","special-wolf-cub","special-yeehaw-goose","special-holiday-penguin"];$('animalSpecialValue').textContent='Calendrier · '+specialIds.filter(id=>special.owned?.[id]===true).length+' / '+specialIds.length+' spéciaux';$('animalBar').setAttribute('aria-valuemax',String(animalIds.length));setBar('animalBar',s.animalCount,animalIds.length);
  $('starsValue').textContent=countLabel(s.starCount,eventOverview.duties.length);$('starsBar').setAttribute('aria-valuemax',String(eventOverview.duties.length));setBar('starsBar',s.starCount,eventOverview.duties.length);
  $('starDetail').textContent=eventOverview.name+(dateKey()>eventOverview.end?' · terminée':'');
  $('eventsValue').textContent=s.eventsActive+' en cours';
@@ -269,11 +269,12 @@ async function refreshCatalogs(){
 window.addEventListener('pageshow',update);window.addEventListener('storage',update);document.addEventListener('visibilitychange',()=>{if(!document.hidden)update()});
 setInterval(()=>{if(dateKey()!==lastDay)update()},1000);
 
-const BACKUP_FORMAT='dreamlight-moi-sauvegarde-generale',BACKUP_VERSION=4;
+const BACKUP_FORMAT='dreamlight-moi-sauvegarde-generale',BACKUP_VERSION=5;
 const BACKUP_V1_KEYS=['dreamlightCharacters','dreamlightCharacterQuests-v1','dreamlightRecipesV1','dreamlightCollectionsV1','dreamlightDaily-v1'];
 const BACKUP_V2_KEYS=[...BACKUP_V1_KEYS,'dreamlightMuseum-v1'];
 const BACKUP_V3_KEYS=[...BACKUP_V2_KEYS,'dreamlightEvents-v1'];
-const BACKUP_KEYS=[...BACKUP_V3_KEYS,'dreamlightRoyalGifts-v1'];
+const BACKUP_V4_KEYS=[...BACKUP_V3_KEYS,'dreamlightGifts-v1'];
+const BACKUP_KEYS=[...BACKUP_V4_KEYS,'dreamlightAnimals-v1'];
 const MAX_BACKUP_BYTES=5*1024*1024;
 function isObject(v){return v!==null&&typeof v==='object'&&!Array.isArray(v)}
 function isRecord(v,validate){return isObject(v)&&Object.entries(v).every(([k,x])=>k!=='__proto__'&&k!=='constructor'&&k!=='prototype'&&validate(x,k))}
@@ -294,13 +295,14 @@ function validateSection(key,v){
  if(v===null)return true;
  if(!isObject(v))return false;
  switch(key){
+  case 'dreamlightAnimals-v1':return isRecord(v.feeds,(x,k)=>/^critter-[a-z0-9-]+$/.test(k)&&isObject(x)&&Number.isSafeInteger(x.count)&&x.count>=0&&x.count<=99999&&typeof x.last==='string'&&(x.last===''||/^\d{4}-\d{2}-\d{2}$/.test(x.last)))&&isRecord(v.owned,(x,k)=>/^special-[a-z0-9-]+$/.test(k)&&x===true);
+  case 'dreamlightGifts-v1':return isRecord(v,(x,k)=>x===true&&/^[A-Z0-9-]{1,80}$/.test(k));
   case 'dreamlightCharacters':return isRecord(v,validCharacterState);
   case 'dreamlightCharacterQuests-v1':return isRecord(v,x=>['todo','started','done'].includes(x));
   case 'dreamlightRecipesV1':return Array.isArray(v.done)&&v.done.every(x=>typeof x==='string')&&Array.isArray(v.custom)&&v.custom.every(validRecipe);
   case 'dreamlightCollectionsV1':return isRecord(v.done,x=>typeof x==='boolean')&&Array.isArray(v.custom)&&v.custom.every(validCollection)&&(!Object.hasOwn(v,'memoryParts')||isRecord(v.memoryParts,x=>Number.isInteger(x)&&x>=0));
   case 'dreamlightDaily-v1':return typeof v.date==='string'&&/^\d{4}-\d{2}-\d{2}$/.test(v.date)&&['tasks','gift','restaurant'].every(k=>isRecord(v[k],x=>typeof x==='boolean'));
   case 'dreamlightEvents-v1':return isRecord(v.progress,x=>Number.isSafeInteger(x)&&x>=0)&&isRecord(v.rewards,x=>typeof x==='boolean')&&Array.isArray(v.custom)&&v.custom.length<=100&&v.custom.every(validCustomEvent);
-  case 'dreamlightRoyalGifts-v1':return isRecord(v,(x,k)=>/^[A-Z0-9][A-Z0-9-]{3,49}$/.test(k)&&typeof x==='boolean');
   case 'dreamlightMuseum-v1':return isRecord(v.quantities,x=>Number.isSafeInteger(x)&&x>=0)&&isRecord(v.deposited,x=>typeof x==='boolean')&&isRecord(v.rewards,x=>typeof x==='boolean');
   default:return false;
  }
@@ -316,15 +318,15 @@ function snapshot(){
  return {format:BACKUP_FORMAT,version:BACKUP_VERSION,createdAt:new Date().toISOString(),sections};
 }
 function validateBackup(input){
- if(!isObject(input)||input.format!==BACKUP_FORMAT||![1,2,3,BACKUP_VERSION].includes(input.version)||typeof input.createdAt!=='string'||!Number.isFinite(Date.parse(input.createdAt))||!isObject(input.sections))throw Error('Ce fichier n’est pas une sauvegarde générale Dreamlight-moi reconnue.');
- const keys=input.version===1?BACKUP_V1_KEYS:input.version===2?BACKUP_V2_KEYS:input.version===3?BACKUP_V3_KEYS:BACKUP_KEYS;
+ if(!isObject(input)||input.format!==BACKUP_FORMAT||![1,2,3,4,BACKUP_VERSION].includes(input.version)||typeof input.createdAt!=='string'||!Number.isFinite(Date.parse(input.createdAt))||!isObject(input.sections))throw Error('Ce fichier n’est pas une sauvegarde générale Dreamlight-moi reconnue.');
+ const keys=input.version===1?BACKUP_V1_KEYS:input.version===2?BACKUP_V2_KEYS:input.version===3?BACKUP_V3_KEYS:input.version===4?BACKUP_V4_KEYS:BACKUP_KEYS;
  if(Object.keys(input.sections).length!==keys.length||keys.some(key=>!Object.hasOwn(input.sections,key)||!validateSection(key,input.sections[key])))throw Error('La sauvegarde est incomplète ou contient une rubrique invalide. Rien n’a été modifié.');
  return input;
 }
 function restoreSnapshot(input){
  const backup=validateBackup(input);
  // Keep the exact previous values so any interrupted write can be reverted.
- const keys=backup.version===1?BACKUP_V1_KEYS:backup.version===2?BACKUP_V2_KEYS:backup.version===3?BACKUP_V3_KEYS:BACKUP_KEYS;
+ const keys=backup.version===1?BACKUP_V1_KEYS:backup.version===2?BACKUP_V2_KEYS:backup.version===3?BACKUP_V3_KEYS:backup.version===4?BACKUP_V4_KEYS:BACKUP_KEYS;
  const previous=keys.map(key=>[key,localStorage.getItem(key)]);
  const next=keys.map(key=>[key,backup.sections[key]===null?null:JSON.stringify(backup.sections[key])]);
  try{
