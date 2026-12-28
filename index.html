@@ -238,11 +238,13 @@ function lastFeedCandidates(catalog,done,feeds,date){
   const windows=c.days[date.getDay()]||[];if(!windows.length)return [];
   const now=windows.some(([a,b])=>minute>=a&&minute<b),upcoming=windows.filter(([a])=>a>minute);
   const rank=now?0:upcoming.length?1:2;
+  const active=windows.find(([a,b])=>minute>=a&&minute<b);
+  const evening=c.id==='critter-golden-goose'&&(active?.[0]===1140||(!now&&upcoming[0]?.[0]===1140));
   const hours=windows.length===1&&windows[0][0]===0&&windows[0][1]===1440?'Toute la journée':windows.map(([a,b])=>feedAlertTime(a)+'–'+feedAlertTime(b)).join(' / ');
-  return [{...c,rank,timing:rank===0?'Présent maintenant':rank===1?'À partir de '+feedAlertTime(upcoming[0][0]):'Créneau terminé',hours}];
+  return [{...c,rank,timing:rank===0?(evening?'Créneau du soir signalé · à vérifier':c.condition?'Créneau en cours · présence à vérifier':'Créneau prévu en cours'):rank===1?(evening?'Créneau du soir signalé à '+feedAlertTime(upcoming[0][0]):'À partir de '+feedAlertTime(upcoming[0][0])):'Créneau terminé',hours}];
  }).sort((a,b)=>a.rank-b.rank||a.name.localeCompare(b.name,'fr'));
 }
-function feedAlertDescription(c){return c.timing+' · '+c.hours+' · '+c.place+(c.condition?' · Condition : '+c.condition:'')}
+function feedAlertDescription(c){return c.timing+' · '+c.hours+' · '+c.place+(c.condition?' · Condition : '+c.condition:'')+(c.id==='critter-golden-goose'?' · Le jeu peut n’afficher que 7h–8h ; 19h–20h est signalé par le wiki et des joueurs.':'')}
 
 function updateFeedingAlerts(){
  const panel=$('homeFeedAlerts'),list=$('homeFeedList');list.replaceChildren();let matches=[];
@@ -252,7 +254,7 @@ function updateFeedingAlerts(){
   matches=lastFeedCandidates(feedAlertCatalog,c?.done,a?.feeds,new Date());
  }catch{}
  panel.hidden=matches.length===0;if(!matches.length)return;
- $('homeFeedIntro').textContent=matches.length+' '+(matches.length===1?'animal à un seul repas':'animaux à un seul repas')+' du minimum de déblocage.';
+ $('homeFeedIntro').textContent=matches.length+' '+(matches.length===1?'animal à un seul repas':'animaux à un seul repas')+' du minimum de déblocage, selon le calendrier du jour (présence réelle à vérifier dans le jeu).';
  for(const c of matches.slice(0,3)){
   const entry=document.createElement('div');entry.className='feed-alert-entry';
   const name=document.createElement('strong');name.textContent=c.name+' · 1 repas restant';
