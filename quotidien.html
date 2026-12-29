@@ -3,18 +3,18 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-<meta name="theme-color" content="#13243e">
+<meta name="theme-color" content="#7898EA">
 <title>Mon quotidien — Dreamlight-moi</title>
 <style>
-:root{color-scheme:dark;--bg:#13243e;--card:#223955;--line:#57789b;--gold:#f4daa0;--text:#faf5e8;--muted:#c1d5e9;--green:#a4deb7}
+:root{color-scheme:light;--bg:#E1F3FF;--card:#FFFDFE;--line:#B8ACDB;--gold:#513482;--text:#302747;--muted:#5A4D70;--green:#226344}
 *{box-sizing:border-box}
-body{margin:0;min-height:100vh;background:linear-gradient(155deg,#13243e,#1d3555);color:var(--text);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Arial,sans-serif;padding:0 18px calc(90px + env(safe-area-inset-bottom))}
+body{margin:0;min-height:100vh;background:linear-gradient(155deg,#F1ECFC,#FFFDFE);color:var(--text);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Arial,sans-serif;padding:0 18px calc(90px + env(safe-area-inset-bottom))}
 main{max-width:660px;margin:0 auto}
 a{color:var(--gold);text-decoration:none}
 header{display:flex;align-items:center;justify-content:space-between;padding:18px 0 20px;gap:12px}
 .back{display:inline-flex;align-items:center;min-height:44px;font-size:14px;color:var(--muted)}
 .brand{font-size:15px;color:var(--gold);font-weight:700}
-.hero{border:1px solid var(--line);border-radius:24px;padding:24px 20px;background:radial-gradient(ellipse at top right,#47749e,#27486e 75%);box-shadow:0 12px 30px #0b172b40}
+.hero{border:1px solid var(--line);border-radius:24px;padding:24px 20px;background:radial-gradient(ellipse at top right,#DFCEF7,#FFFDFE 75%);box-shadow:0 12px 30px #51348240}
 .date{font-size:13px;font-weight:600;color:var(--gold);text-transform:capitalize}
 h1{font-size:29px;letter-spacing:-.7px;margin:10px 0 6px}
 p{margin:0}
@@ -22,40 +22,40 @@ p{margin:0}
 .progress{margin:22px 0 5px}
 .progress-top{display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:14px}
 .progress-top strong{color:var(--gold);font-size:17px}
-.bar{margin:12px 0;height:9px;border-radius:20px;overflow:hidden;background:#10243d;border:1px solid #6888aa}
-.fill{height:100%;width:0;background:linear-gradient(90deg,#d9ae61,#a4deb7);border-radius:20px;transition:width .25s ease}
+.bar{margin:12px 0;height:9px;border-radius:20px;overflow:hidden;background:#F1ECFC;border:1px solid #B8ACDB}
+.fill{height:100%;width:0;background:linear-gradient(90deg,#FFD36D,#E2F3E7);border-radius:20px;transition:width .25s ease}
 h2{font-size:18px;margin:26px 0 12px;color:var(--text)}
 .task-list{display:grid;gap:9px}
 .task{display:flex;align-items:center;gap:12px;min-height:68px;padding:12px;border:1px solid var(--line);background:var(--card);border-radius:16px;cursor:pointer}
-.task-icon{font-size:24px;flex-shrink:0;width:38px;height:38px;display:grid;place-items:center;background:#2c4256;border-radius:12px}
+.task-icon{font-size:24px;flex-shrink:0;width:38px;height:38px;display:grid;place-items:center;background:#FFFDFE;border-radius:12px}
 .task-name{flex:1;font-size:15px;font-weight:650;line-height:1.4;min-width:0}
-input[type=checkbox]{width:24px;height:24px;min-width:24px;accent-color:#f4daa0;cursor:pointer;margin:0}
-.task.done{border-color:#5c896d;background:#24372f}
-.task.done .task-name{color:#bcdbc5}
+input[type=checkbox]{width:24px;height:24px;min-width:24px;accent-color:#6546A0;cursor:pointer;margin:0}
+.task.done{border-color:#A7C9B0;background:#E2F3E7}
+.task.done .task-name{color:#226344}
 .group{margin-top:11px;border:1px solid var(--line);background:var(--card);border-radius:18px;overflow:hidden}
-.group.done{border-color:#5c896d}
+.group.done{border-color:#A7C9B0}
 .group .task{border:0;border-radius:0;background:transparent}
-.group.done .task{background:#24372f}
-details{border-top:1px solid #3a5671;padding:0 14px}
+.group.done .task{background:#E2F3E7}
+details{border-top:1px solid #B8ACDB;padding:0 14px}
 summary{display:flex;align-items:center;justify-content:space-between;gap:10px;min-height:48px;cursor:pointer;list-style:none;color:var(--gold);font-size:13px;font-weight:600}
 summary::-webkit-details-marker{display:none}
 summary::after{content:"⌄";font-size:20px;flex-shrink:0}
 details[open] summary::after{content:"⌃"}
 .detail-body{padding-bottom:15px}
 .group-count{margin-left:auto;color:var(--muted);font-size:12px;font-weight:400;text-align:right}
-.search{width:100%;padding:12px;color:var(--text);background:#172c47;border:1px solid var(--line);border-radius:12px;margin:10px 0 4px;font:inherit;font-size:16px}
-.search::placeholder{color:#b2c8e0}
+.search{width:100%;padding:12px;color:var(--text);background:#F1ECFC;border:1px solid var(--line);border-radius:12px;margin:10px 0 4px;font:inherit;font-size:16px}
+.search::placeholder{color:#5A4D70}
 .friend-list{margin-top:6px;max-height:350px;overflow-y:auto;overscroll-behavior:contain}
-.friend{display:flex;gap:10px;align-items:center;border-bottom:1px solid #365675;min-height:56px;padding:10px 4px;cursor:pointer}
+.friend{display:flex;gap:10px;align-items:center;border-bottom:1px solid #B8ACDB;min-height:56px;padding:10px 4px;cursor:pointer}
 .friend:last-child{border-bottom:0}
 .friend span.name{flex:1;min-width:0;font-size:14px;overflow-wrap:anywhere}
 .friend .level{font-size:12px;font-weight:600;color:var(--muted);white-space:nowrap;margin-right:8px}
 .friend.checked .name{color:var(--green)}
-.notice{border:1px solid var(--line);border-radius:15px;padding:14px;background:#1d3451;margin:14px 0;color:var(--muted);font-size:13px;line-height:1.55}
+.notice{border:1px solid var(--line);border-radius:15px;padding:14px;background:#F1ECFC;margin:14px 0;color:var(--muted);font-size:13px;line-height:1.55}
 .notice a{text-decoration:underline}
 .empty{font-size:13px;color:var(--muted);padding:12px 2px;line-height:1.5}
 .foot{margin:18px 0 0;text-align:center;color:var(--muted);font-size:12px;line-height:1.5}
-nav{position:fixed;bottom:0;left:0;right:0;z-index:5;display:flex;justify-content:space-around;align-items:center;gap:4px;padding:10px 5px calc(10px + env(safe-area-inset-bottom));background:#172c47;border-top:1px solid var(--line)}
+nav{position:fixed;bottom:0;left:0;right:0;z-index:5;display:flex;justify-content:space-around;align-items:center;gap:4px;padding:10px 5px calc(10px + env(safe-area-inset-bottom));background:#F1ECFC;border-top:1px solid var(--line)}
 nav a{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;min-width:58px;min-height:44px;color:var(--muted);font-size:11px}
 nav a span{font-size:23px}
 nav a[aria-current=page]{color:var(--gold)}
@@ -65,28 +65,32 @@ nav a[aria-current=page]{color:var(--gold)}
 @media(prefers-reduced-motion:reduce){.fill{transition:none}}
 
 /* Château royal : original Dreamlight-moi design */
-html {scrollbar-color:#6b8eb2 #13243e}
-body {background-image:radial-gradient(ellipse at 92% 3%,#46689135,transparent 340px),radial-gradient(circle at 16% 11%,#f4daa03b 0 1px,transparent 1.8px),radial-gradient(circle at 86% 20%,#f4daa025 0 1px,transparent 1.8px),linear-gradient(155deg,#13243e,#1b3453)}
+html {scrollbar-color:#B994E9 #F1ECFC}
+body {background-image:radial-gradient(ellipse at 92% 3%,#B994E935,transparent 340px),radial-gradient(circle at 16% 11%,#F39EBF3b 0 1px,transparent 1.8px),radial-gradient(circle at 86% 20%,#F39EBF25 0 1px,transparent 1.8px),linear-gradient(155deg,#F1ECFC,#F1ECFC)}
 h1,header h1 {font-family:Georgia,'Times New Roman',serif;font-weight:600;letter-spacing:-.25px}
-h2,.section-title {font-family:Georgia,'Times New Roman',serif;font-weight:600;color:#f4daa0}
-.hero {border:3px double #bfa575;border-radius:16px;box-shadow:0 10px 24px #08182d30}
-.emblem {border:3px double #bfa575;box-shadow:0 4px 16px #0e223c38}
+h2,.section-title {font-family:Georgia,'Times New Roman',serif;font-weight:600;color:#513482}
+.hero {border:3px double #D6B87D;border-radius:16px;box-shadow:0 10px 24px #51348230}
+.emblem {border:3px double #D6B87D;box-shadow:0 4px 16px #51348238}
 header .brand-mark {display:inline-flex;align-items:center;justify-content:center;vertical-align:middle;width:31px;height:31px;object-fit:contain;border-radius:8px;margin-right:8px}
-nav {border-top:3px double #8a9fba;box-shadow:0 -4px 20px #091a2c25}
+nav {border-top:3px double #B8ACDB;box-shadow:0 -4px 20px #51348225}
 nav a {min-width:45px}
-nav a[aria-current=page] {color:#f4daa0}
-.royal-nav {position:fixed;left:0;right:0;bottom:0;z-index:20;display:flex;justify-content:space-around;align-items:center;gap:3px;padding:8px 4px calc(8px + env(safe-area-inset-bottom));background:#172c47;border-top:3px double #7898b7}
-.royal-nav a {display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;min-width:44px;min-height:44px;text-decoration:none;color:#c1d5e9;font-size:11px}
+nav a[aria-current=page] {color:#513482}
+.royal-nav {position:fixed;left:0;right:0;bottom:0;z-index:20;display:flex;justify-content:space-around;align-items:center;gap:3px;padding:8px 4px calc(8px + env(safe-area-inset-bottom));background:#F1ECFC;border-top:3px double #B8ACDB}
+.royal-nav a {display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;min-width:44px;min-height:44px;text-decoration:none;color:#5A4D70;font-size:11px}
 .royal-nav a span {font-size:23px}
-.royal-nav a[aria-current=page] {color:#f4daa0}
+.royal-nav a[aria-current=page] {color:#513482}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;transition:none!important}}
 </style>
 <link rel="apple-touch-icon" sizes="180x180" href="icone-royale.png">
 <link rel="icon" type="image/png" href="icone-royale.png">
-</head>
-<body>
+<style id="magic-theme">/* Magie Disney — palette commune */
+:root{color-scheme:light;--magic-blue:#7898EA;--magic-violet:#B994E9;--magic-pink:#F39EBF;--magic-gold:#FFD36D;--magic-sky:#E1F3FF;--magic-ink:#302747;--magic-muted:#5A4D70;--magic-deep:#513482;--bg:var(--magic-sky);--panel:#FFFDFE;--surface:#FFFDFE;--card:#FFFDFE;--line:#B8ACDB;--gold:var(--magic-deep);--cream:var(--magic-ink);--ink:var(--magic-ink);--text:var(--magic-ink);--muted:var(--magic-muted);--lav:var(--magic-muted);--green:#226344;--track:#E4DDF2}
+html{scrollbar-color:#B994E9 #E1F3FF}body{color:var(--magic-ink);background:radial-gradient(ellipse at 2% 0%,#B994E975,transparent 380px),radial-gradient(ellipse at 100% 10%,#F39EBF55,transparent 480px),linear-gradient(155deg,#E1F3FF,#F5E9FF 68%,#FFF4DC)!important;padding-bottom:calc(24px + env(safe-area-inset-bottom))!important}main{padding-bottom:calc(24px + env(safe-area-inset-bottom))!important}.magic-duplicate{display:none!important}.hero{background:linear-gradient(125deg,#E1F3FF,#E9DAFC 60%,#F9D9E7)!important;border:1px solid #B994E9!important;border-radius:20px!important;box-shadow:0 6px 20px #51348218!important}h1,h2,.section-title{color:#513482!important}header .emblem,.emblem,.card-icon,.avatar,.icon{border-color:#B994E9!important}.bar,.ring-inner{background:#E4DDF2}.bar span,.fill,progress::-webkit-progress-value{background:linear-gradient(90deg,#7898EA,#B994E9,#F39EBF)!important}.bar span[style*="100%"]{background:#7898EA!important}progress::-moz-progress-bar{background:#7898EA!important}input[type=checkbox]{accent-color:#6546A0!important}button.primary,.action.gold,.button.primary,.backup-actions .primary{background:#FFD36D!important;border-color:#C99B42!important;color:#302747!important}button:focus-visible,input:focus-visible,select:focus-visible,a:focus-visible,summary:focus-visible{outline:2px solid #6546A0!important;outline-offset:3px}input:not([type=checkbox]):not([type=radio]),select,textarea{background:#FFFDFE;color:#302747;border-color:#B8ACDB}.tabs{box-shadow:none;border-top:0}.tabs a[aria-current=page],.tabs button[aria-pressed=true],.days button.active,.category.active{background:#DFCEF7!important;color:#302747!important;border-color:#9B74D7!important}.feed-alert{background:#FFF3D1!important;border-color:#E4B449!important;color:#302747!important}.feed-alert-entry{background:#FFFDFE!important;border-color:#E5CAA0!important;color:#302747!important}.feed-alert h2,.feed-alert-entry strong,.feed-alert-link,.feed-last{color:#805111!important}.feed-alert-entry small{color:#5A4D70!important}.error,.danger{color:#A72C50!important}.green,.fed,.complete{color:#226344}.feed-alert[hidden],[hidden]{display:none!important}
+#magic-topbar{position:sticky;top:0;z-index:90;max-width:760px;margin:0 auto 15px;padding:calc(8px + env(safe-area-inset-top)) 7px 8px;display:grid;grid-template-columns:48px minmax(0,1fr) 44px;align-items:center;gap:8px;border-radius:0 0 18px 18px;background:linear-gradient(115deg,#7898EA,#B994E9 55%,#F39EBF);box-shadow:0 4px 16px #51348222;color:#302747;min-height:65px}#magic-topbar .magic-brand{font-family:Georgia,serif;font-size:20px;line-height:1.15;font-weight:700;color:#302747;text-align:center;text-decoration:none;overflow-wrap:anywhere}#magic-topbar .magic-home{width:42px;height:42px;display:grid;place-items:center;border-radius:13px;background:#FFD36D;color:#302747;text-decoration:none;font-size:24px}#magic-menu{margin:0;position:static;border:0;background:transparent;overflow:visible;padding:0;box-shadow:none}#magic-menu>summary{display:grid;place-items:center;min-height:44px;width:44px;padding:0;margin:0;cursor:pointer;border:1px solid #FFFFFFAA;border-radius:12px;background:#FFFFFFD9;color:#302747;list-style:none}#magic-menu>summary::-webkit-details-marker{display:none}#magic-menu>summary::after,#magic-menu>summary::before{content:none!important}#magic-menu>summary .magic-bars{display:grid;gap:5px;width:21px}#magic-menu>summary .magic-bars i{display:block;height:2.5px;background:#302747;border-radius:3px}#magic-menu[open]>summary{background:#FFD36D}#magic-menu .magic-shade{position:fixed;inset:0;background:#30274755;z-index:91;display:block}#magic-menu .magic-drawer{position:fixed;top:0;left:0;bottom:0;width:min(330px,88vw);overflow:auto;overscroll-behavior:contain;z-index:92;background:linear-gradient(145deg,#F9F4FF,#E1F3FF);color:#302747;border-right:2px solid #B994E9;padding:calc(15px + env(safe-area-inset-top)) 14px calc(18px + env(safe-area-inset-bottom));box-shadow:7px 0 26px #30274730}#magic-menu .magic-drawer-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:12px;gap:8px;font-weight:750;font-size:19px;color:#513482}#magic-menu .magic-close{background:#FFFFFF;border:1px solid #B994E9;border-radius:11px;width:44px;min-height:44px;padding:3px;color:#302747;font-size:24px;line-height:1;cursor:pointer}#magic-menu nav.royal-nav{display:flex!important;position:static!important;flex-direction:column;align-items:stretch;justify-content:flex-start;background:none!important;border:0!important;padding:0!important;gap:5px;box-shadow:none!important}#magic-menu .magic-section{font-size:11px;color:#675477;font-weight:750;letter-spacing:.07em;text-transform:uppercase;margin:10px 0 1px;padding:0 6px}#magic-menu nav.royal-nav a{min-height:43px;display:flex;flex-direction:row;align-items:center;justify-content:flex-start;gap:10px;font-size:14px;font-weight:650;text-align:left;padding:9px 10px;border:1px solid #D9CBEA;background:#FFFFFFC9;border-radius:11px;color:#302747;text-decoration:none}#magic-menu nav.royal-nav a span{font-size:20px;min-width:25px;text-align:center}#magic-menu nav.royal-nav a[aria-current=page]{background:#E6D9FB;color:#513482;border-color:#B994E9}#magic-menu:not([open]) .magic-shade,#magic-menu:not([open]) .magic-drawer{display:none}.magic-sr{position:absolute;width:1px;height:1px;clip:rect(0,0,0,0);overflow:hidden;white-space:nowrap}body.magic-menu-open{overflow:hidden}.magic-back{display:inline-flex!important;min-height:43px;align-items:center}.magic-hidden{display:none!important}
+</style></head>
+<body><div id="magic-topbar"><details id="magic-menu"><summary aria-label="Ouvrir le menu de navigation"><span class="magic-bars" aria-hidden="true"><i></i><i></i><i></i></span><span class="magic-sr">Menu</span></summary><div class="magic-shade" aria-hidden="true"></div><div class="magic-drawer"><div class="magic-drawer-head"><span>Mon menu</span><button type="button" class="magic-close" aria-label="Fermer le menu">×</button></div><nav class="royal-nav" aria-label="Toutes les rubriques"><p class="magic-section">Aujourd’hui</p><a href="index.html"><span aria-hidden="true">⌂</span>Accueil</a><a href="quotidien.html" aria-current="page"><span aria-hidden="true">☑</span>Missions quotidiennes</a><a href="animaux.html"><span aria-hidden="true">🐾</span>Animaux</a><p class="magic-section">Mon aventure</p><a href="personnages.html"><span aria-hidden="true">♡</span>Personnages</a><a href="personnages.html#quetes"><span aria-hidden="true">✧</span>Quêtes et amitiés</a><a href="royaume.html#quetes"><span aria-hidden="true">📜</span>Journal des quêtes</a><a href="collections.html"><span aria-hidden="true">◇</span>Collections</a><a href="recettes.html"><span aria-hidden="true">♨</span>Recettes</a><a href="musee.html"><span aria-hidden="true">❄</span>Musée d’Olaf</a><a href="evenements.html#etoiles" id="navStars"><span aria-hidden="true">☆</span>Voies des étoiles</a><a href="evenements.html" id="navEvents"><span aria-hidden="true">🎁</span>Événements</a><a href="cadeaux.html"><span aria-hidden="true">🎀</span>Codes cadeaux</a><p class="magic-section">Mon royaume</p><a href="royaume.html"><span aria-hidden="true">♛</span>Mon royaume</a><a href="royaume.html#lunes"><span aria-hidden="true">💎</span>Pierres de lune</a><a href="royaume.html#decoration"><span aria-hidden="true">🏡</span>Décoration</a><a href="royaume.html#picsou"><span aria-hidden="true">🛍️</span>Boutique Picsou</a><a href="royaume.html#potager"><span aria-hidden="true">🌱</span>Potager</a><a href="royaume.html#dreamsnaps"><span aria-hidden="true">📸</span>DreamSnaps</a><p class="magic-section">Mon suivi</p><a href="index.html#progression"><span aria-hidden="true">📊</span>Ma progression</a><a href="index.html#sauvegarde"><span aria-hidden="true">💾</span>Sauvegarde générale</a></nav></div></details><a class="magic-brand" href="index.html">Dreamlight-moi</a><a class="magic-home" href="index.html" aria-label="Accueil">⌂</a></div><script>(function(){const m=document.getElementById('magic-menu'),summary=m.querySelector('summary'),close=m.querySelector('.magic-close');function hide(focus=true){m.open=false;if(focus)summary.focus()}m.addEventListener('toggle',()=>{document.body.classList.toggle('magic-menu-open',m.open);summary.setAttribute('aria-label',m.open?'Fermer le menu de navigation':'Ouvrir le menu de navigation');if(m.open)close.focus()});close.addEventListener('click',()=>hide());m.querySelector('.magic-shade').addEventListener('click',()=>hide());m.querySelectorAll('nav a').forEach(a=>a.addEventListener('click',()=>hide(false)));document.addEventListener('keydown',e=>{if(e.key==='Escape'&&m.open)hide();if(e.key==='Tab'&&m.open){const elements=[close,...m.querySelectorAll('nav a')],first=elements[0],last=elements[elements.length-1];if(e.shiftKey&&document.activeElement===first){e.preventDefault();last.focus()}else if(!e.shiftKey&&document.activeElement===last){e.preventDefault();first.focus()}}});function active(){const path=location.pathname.split('/').pop()||'index.html',target=path+location.hash,links=[...m.querySelectorAll('nav a')];const matched=links.find(a=>a.getAttribute('href')===target)||links.find(a=>a.getAttribute('href')===path);links.forEach(a=>{if(a===matched)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current')})}active();window.addEventListener('hashchange',()=>{hide(false);active()});window.addEventListener('pageshow',()=>{hide(false);active()})})();</script>
 <main>
-<header><a class="back" href="index.html">‹ Accueil</a><span class="brand"><img class="brand-mark" src="icone-royale.png" alt="">Dreamlight-moi</span></header>
+<header class="magic-duplicate"><a class="back" href="index.html">‹ Accueil</a><span class="brand"><img class="brand-mark" src="icone-royale.png" alt="">Dreamlight-moi</span></header>
 <section class="hero">
 <div class="date" id="today"></div>
 <h1>Mon quotidien</h1>
@@ -123,7 +127,7 @@ nav a[aria-current=page] {color:#f4daa0}
 <p class="foot" id="saveStatus" role="status">Les cases sont enregistrées sur cet appareil.</p>
 <p class="foot">Application compagnon non officielle · La liste se réinitialise à minuit, sans effacer tes niveaux, tes quêtes ou tes collections.</p>
 </main>
-<nav class="royal-nav" aria-label="Navigation"><a href="index.html"><span>⌂</span>Accueil</a><a href="personnages.html"><span>♡</span>Amis</a><a href="personnages.html#quetes"><span>✧</span>Quêtes</a><a href="quotidien.html" aria-current="page"><span>☑</span>Quotidien</a><a href="musee.html"><span>❄</span>Musée</a></nav>
+
 <script>
 const people=["Aladdin","Alice","Anna","Ariel","Aurore","Belle","Big Ben","Blanche-Neige","Bob Razowski","Bourriquet","Buzz l'Éclair","Capitaine Crochet","Cendrillon","Chat du Cheshire","Clochard","Cruella","Daisy","Dingo","Donald","EVE","Elsa","Flynn Rider","Fée Clochette","Gaston","Hadès","Hercule","Jack Skellington","Jack Sparrow","Jafar","Jasmine","Joie","Kristoff","L'Oublié","La Bête","Lady","Lilo","Lumière","Maléfique","Marraine la Fée","Maui","Merlin","Mickey","Milo Thatch","Minnie","Mirabel","Mulan","Mushu","Mère Gothel","Mégara","Mérida","Nala","Olaf","Oogie Boogie","Oswald","Peter Pan","Phil","Picsou","Pocahontas","Porcinet","Pumbaa","Raiponce","Ralph","Rémy","Sally","Scar","Simba","Stitch","Sulli","Tiana","Tigrou","Timon","Tristesse","Ursula","Vaiana","Vanellope","WALL-E","Wendy","Winnie l'Ourson","Woody","Éric"];
 const DAILY_KEY='dreamlightDaily-v1',CHAR_KEY='dreamlightCharacters';

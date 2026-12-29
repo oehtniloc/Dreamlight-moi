@@ -3,33 +3,33 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#13243e">
+<meta name="theme-color" content="#7898EA">
 <title>Mes recettes · Dreamlight-moi</title>
 <style>
-:root{color-scheme:dark;--bg:#13243e;--panel:#253d60;--line:#57789b;--gold:#f4daa0;--cream:#faf5e8;--lav:#c1d5e9}
+:root{color-scheme:light;--bg:#E1F3FF;--panel:#FFFDFE;--line:#B8ACDB;--gold:#513482;--cream:#302747;--lav:#5A4D70}
 *{box-sizing:border-box}
-body{margin:0;min-height:100vh;background:radial-gradient(ellipse at 50% 0%,#294f78 0,transparent 380px),var(--bg);color:var(--cream);font-family:-apple-system,BlinkMacSystemFont,Arial,sans-serif;line-height:1.45}
+body{margin:0;min-height:100vh;background:radial-gradient(ellipse at 50% 0%,#FFFDFE 0,transparent 380px),var(--bg);color:var(--cream);font-family:-apple-system,BlinkMacSystemFont,Arial,sans-serif;line-height:1.45}
 main{width:min(100%,760px);margin:auto;padding:20px 18px calc(38px + env(safe-area-inset-bottom))}
 a{color:var(--gold);text-decoration:none}a:hover{text-decoration:underline}
 .back{display:inline-flex;min-height:44px;align-items:center;font-size:15px}
 header{text-align:center;margin:10px 0 25px}header h1{color:var(--gold);font-size:clamp(24px,6.4vw,36px);margin:7px 0 10px;line-height:1.2}
 header p,.hint,.muted{color:var(--lav);font-size:14px}header p{margin:0}
-.emblem{margin:0 auto 12px;width:62px;height:62px;border-radius:50%;border:1px solid #5d86ac;background:radial-gradient(circle,#345f87,#1d3555);display:grid;place-items:center;color:var(--gold);font-size:29px;box-shadow:0 0 28px #d8aa4940}
-.panel{padding:18px;border:1px solid var(--line);border-radius:20px;background:linear-gradient(145deg,#294564,#1b3451);margin:0 0 18px}
+.emblem{margin:0 auto 12px;width:62px;height:62px;border-radius:50%;border:1px solid #B8ACDB;background:radial-gradient(circle,#E1F3FF,#FFFDFE);display:grid;place-items:center;color:var(--gold);font-size:29px;box-shadow:0 0 28px #51348240}
+.panel{padding:18px;border:1px solid var(--line);border-radius:20px;background:linear-gradient(145deg,#FFFDFE,#F1ECFC);margin:0 0 18px}
 .stats{display:grid;grid-template-columns:1fr 1fr;gap:12px}
-.stat{text-align:center;padding:12px 4px;background:#345479;border-radius:14px;font-size:13px}
+.stat{text-align:center;padding:12px 4px;background:#E1F3FF;border-radius:14px;font-size:13px}
 .stat b{display:block;color:var(--gold);font-size:25px;line-height:1.25}
-progress{display:block;width:100%;height:8px;appearance:none;border:0;border-radius:20px;background:#345472;margin:13px 0 10px;overflow:hidden}
-progress::-webkit-progress-bar{background:#345472;border-radius:20px}progress::-webkit-progress-value{background:linear-gradient(90deg,#86b0df,#f4daa0);border-radius:20px}progress::-moz-progress-bar{background:var(--gold);border-radius:20px}
+progress{display:block;width:100%;height:8px;appearance:none;border:0;border-radius:20px;background:#E1F3FF;margin:13px 0 10px;overflow:hidden}
+progress::-webkit-progress-bar{background:#E1F3FF;border-radius:20px}progress::-webkit-progress-value{background:linear-gradient(90deg,#B994E9,#FFD36D);border-radius:20px}progress::-moz-progress-bar{background:var(--magic-gold,#FFD36D);border-radius:20px}
 .hint{margin:8px 0 0;text-align:center;font-size:12px}
 .controls{display:grid;gap:9px;margin:0 0 15px}
 select,input,textarea,button{font:inherit;color:var(--cream);font-size:16px}
-input,select,textarea{min-width:0;width:100%;padding:12px 13px;border:1px solid #6687a7;border-radius:12px;background:#1c3554;color:var(--cream);min-height:48px}
-input::placeholder,textarea::placeholder{color:#b9cadc}
+input,select,textarea{min-width:0;width:100%;padding:12px 13px;border:1px solid #B8ACDB;border-radius:12px;background:#F1ECFC;color:var(--cream);min-height:48px}
+input::placeholder,textarea::placeholder{color:#5A4D70}
 .dual{display:grid;grid-template-columns:1fr 1fr;gap:9px}
-button,.button{background:#31567d;border:1px solid #7798b8;color:var(--cream);border-radius:12px;min-height:44px;padding:10px 14px;cursor:pointer;text-align:center;font-weight:600;display:inline-flex;align-items:center;justify-content:center;gap:6px}
-button:hover,.button:hover{background:#3a658c;text-decoration:none}
-button.primary{background:var(--gold);border-color:var(--gold);color:#152941}
+button,.button{background:#E1F3FF;border:1px solid #B8ACDB;color:var(--cream);border-radius:12px;min-height:44px;padding:10px 14px;cursor:pointer;text-align:center;font-weight:600;display:inline-flex;align-items:center;justify-content:center;gap:6px}
+button:hover,.button:hover{background:#E1F3FF;text-decoration:none}
+button.primary{background:var(--magic-gold,#FFD36D);border-color:#B8ACDB;color:#302747}
 button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,summary:focus-visible{outline:2px solid var(--gold);outline-offset:3px}
 .results{display:flex;align-items:center;justify-content:space-between;margin:18px 0 10px;gap:8px;color:var(--lav);font-size:13px}
 .results button{font-size:13px}
@@ -37,27 +37,27 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,su
 .pager button{font-size:13px;min-width:88px;padding:8px}
 .pager button:disabled{opacity:.42;cursor:default}
 [hidden]{display:none!important}
-.recipe{border:1px solid var(--line);border-radius:18px;background:linear-gradient(140deg,#274564,#1b3451);overflow:hidden;margin-bottom:12px}
-.recipe.done{border-color:#9c8454}
+.recipe{border:1px solid var(--line);border-radius:18px;background:linear-gradient(140deg,#FFFDFE,#F1ECFC);overflow:hidden;margin-bottom:12px}
+.recipe.done{border-color:#D6B87D}
 .recipe summary{display:flex;list-style:none;align-items:center;gap:12px;padding:15px;cursor:pointer}
 .recipe summary::-webkit-details-marker{display:none}
 .recipe summary::marker{content:""}
-.icon{flex:none;width:46px;height:46px;border-radius:14px;background:#345a80;border:1px solid #6285a9;display:grid;place-items:center;color:var(--gold);font-size:25px}
+.icon{flex:none;width:46px;height:46px;border-radius:14px;background:#E1F3FF;border:1px solid #B8ACDB;display:grid;place-items:center;color:var(--gold);font-size:25px}
 .head{flex:1;min-width:0}.head h2{font-size:16px;margin:0 0 4px;line-height:1.3;overflow-wrap:anywhere}
 .stars{color:var(--gold);letter-spacing:1px;font-size:13px}.meta{color:var(--lav);font-size:12px;margin-top:3px}
 .chev{color:var(--gold);font-size:16px}.recipe[open] .chev{transform:rotate(180deg)}
-.recipe-content{padding:0 15px 15px;border-top:1px solid #57789b65}
+.recipe-content{padding:0 15px 15px;border-top:1px solid #B8ACDB65}
 .recipe-content h3{margin:14px 0 8px;font-size:15px;color:var(--gold)}
 .ingredients{list-style:none;padding:0;margin:0;display:grid;gap:8px}
 .ingredients li{display:flex;align-items:flex-start;gap:9px;font-size:14px}.ingredients li::before{content:"✦";color:var(--gold);font-size:11px;padding-top:3px}
 .values{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:15px 0}
-.value{padding:10px;background:#315375;border-radius:10px;color:var(--lav);font-size:12px}
+.value{padding:10px;background:#E1F3FF;border-radius:10px;color:var(--lav);font-size:12px}
 .value b{display:block;color:var(--cream);font-size:16px;margin-top:3px}
 .check{display:flex;align-items:center;gap:10px;min-height:44px;padding:7px 0;color:var(--cream);font-size:14px}
-.check input{width:24px;height:24px;min-height:auto;accent-color:var(--gold)}
+.check input{width:24px;height:24px;min-height:auto;accent-color:#6546A0}
 .source{font-size:11px;margin:7px 0 0;color:var(--lav)}
 .empty{text-align:center;padding:25px 10px;color:var(--lav)}
-details.tools{margin:20px 0;border:1px solid var(--line);border-radius:17px;background:#203957;padding:14px}
+details.tools{margin:20px 0;border:1px solid var(--line);border-radius:17px;background:#FFFDFE;padding:14px}
 details.tools>summary{cursor:pointer;color:var(--gold);font-weight:600;min-height:35px}
 form{display:grid;gap:9px;margin-top:12px}form label{display:grid;gap:5px;font-size:13px;color:var(--lav)}
 form textarea{resize:vertical;min-height:94px}
@@ -69,35 +69,39 @@ footer{color:var(--lav);font-size:12px;text-align:center;padding:10px 0}
 @media(min-width:650px){.list{display:grid;grid-template-columns:1fr 1fr;gap:12px;align-items:start}.recipe{margin:0}}
 
 /* Château royal : original Dreamlight-moi design */
-html {scrollbar-color:#6b8eb2 #13243e}
-body {background-image:radial-gradient(ellipse at 92% 3%,#46689135,transparent 340px),radial-gradient(circle at 16% 11%,#f4daa03b 0 1px,transparent 1.8px),radial-gradient(circle at 86% 20%,#f4daa025 0 1px,transparent 1.8px),linear-gradient(155deg,#13243e,#1b3453)}
+html {scrollbar-color:#B994E9 #F1ECFC}
+body {background-image:radial-gradient(ellipse at 92% 3%,#B994E935,transparent 340px),radial-gradient(circle at 16% 11%,#F39EBF3b 0 1px,transparent 1.8px),radial-gradient(circle at 86% 20%,#F39EBF25 0 1px,transparent 1.8px),linear-gradient(155deg,#F1ECFC,#F1ECFC)}
 h1,header h1 {font-family:Georgia,'Times New Roman',serif;font-weight:600;letter-spacing:-.25px}
-h2,.section-title {font-family:Georgia,'Times New Roman',serif;font-weight:600;color:#f4daa0}
-.hero {border:3px double #bfa575;border-radius:16px;box-shadow:0 10px 24px #08182d30}
-.emblem {border:3px double #bfa575;box-shadow:0 4px 16px #0e223c38}
+h2,.section-title {font-family:Georgia,'Times New Roman',serif;font-weight:600;color:#513482}
+.hero {border:3px double #D6B87D;border-radius:16px;box-shadow:0 10px 24px #51348230}
+.emblem {border:3px double #D6B87D;box-shadow:0 4px 16px #51348238}
 header .brand-mark {display:inline-flex;align-items:center;justify-content:center;vertical-align:middle;width:31px;height:31px;object-fit:contain;border-radius:8px;margin-right:8px}
-nav {border-top:3px double #8a9fba;box-shadow:0 -4px 20px #091a2c25}
+nav {border-top:3px double #B8ACDB;box-shadow:0 -4px 20px #51348225}
 nav a {min-width:45px}
-nav a[aria-current=page] {color:#f4daa0}
-.royal-nav {position:fixed;left:0;right:0;bottom:0;z-index:20;display:flex;justify-content:space-around;align-items:center;gap:3px;padding:8px 4px calc(8px + env(safe-area-inset-bottom));background:#172c47;border-top:3px double #7898b7}
-.royal-nav a {display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;min-width:44px;min-height:44px;text-decoration:none;color:#c1d5e9;font-size:11px}
+nav a[aria-current=page] {color:#513482}
+.royal-nav {position:fixed;left:0;right:0;bottom:0;z-index:20;display:flex;justify-content:space-around;align-items:center;gap:3px;padding:8px 4px calc(8px + env(safe-area-inset-bottom));background:#F1ECFC;border-top:3px double #B8ACDB}
+.royal-nav a {display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;min-width:44px;min-height:44px;text-decoration:none;color:#5A4D70;font-size:11px}
 .royal-nav a span {font-size:23px}
-.royal-nav a[aria-current=page] {color:#f4daa0}
+.royal-nav a[aria-current=page] {color:#513482}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;transition:none!important}}
 
 main{padding-bottom:calc(95px + env(safe-area-inset-bottom))}
 
 /* Reference thumbnails: external Wiki images, no image files bundled. */
-.reference-thumb{position:relative;overflow:hidden;isolation:isolate;display:grid;place-items:center;flex:none;width:54px;height:54px;border:1px solid #6285a9;border-radius:13px;background:radial-gradient(circle at 30% 20%,#466889,#2b3f53);font-size:27px}
-.reference-thumb img.reference-image{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;padding:3px;box-sizing:border-box;opacity:0;pointer-events:none;background:radial-gradient(circle at 30% 20%,#466889,#2b3f53)}
+.reference-thumb{position:relative;overflow:hidden;isolation:isolate;display:grid;place-items:center;flex:none;width:54px;height:54px;border:1px solid #B8ACDB;border-radius:13px;background:radial-gradient(circle at 30% 20%,#E1F3FF,#FFFDFE);font-size:27px}
+.reference-thumb img.reference-image{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;padding:3px;box-sizing:border-box;opacity:0;pointer-events:none;background:radial-gradient(circle at 30% 20%,#E1F3FF,#FFFDFE)}
 .reference-thumb.reference-loaded img.reference-image{opacity:1}
-.reference-image-credit{font-size:.77rem;line-height:1.55;text-align:center;color:#c1d5e9;margin:14px auto}
-.reference-image-credit a{color:#f4daa0}
+.reference-image-credit{font-size:.77rem;line-height:1.55;text-align:center;color:#5A4D70;margin:14px auto}
+.reference-image-credit a{color:#513482}
 </style>
 <link rel="apple-touch-icon" sizes="180x180" href="icone-royale.png">
 <link rel="icon" type="image/png" href="icone-royale.png">
-</head>
-<body>
+<style id="magic-theme">/* Magie Disney — palette commune */
+:root{color-scheme:light;--magic-blue:#7898EA;--magic-violet:#B994E9;--magic-pink:#F39EBF;--magic-gold:#FFD36D;--magic-sky:#E1F3FF;--magic-ink:#302747;--magic-muted:#5A4D70;--magic-deep:#513482;--bg:var(--magic-sky);--panel:#FFFDFE;--surface:#FFFDFE;--card:#FFFDFE;--line:#B8ACDB;--gold:var(--magic-deep);--cream:var(--magic-ink);--ink:var(--magic-ink);--text:var(--magic-ink);--muted:var(--magic-muted);--lav:var(--magic-muted);--green:#226344;--track:#E4DDF2}
+html{scrollbar-color:#B994E9 #E1F3FF}body{color:var(--magic-ink);background:radial-gradient(ellipse at 2% 0%,#B994E975,transparent 380px),radial-gradient(ellipse at 100% 10%,#F39EBF55,transparent 480px),linear-gradient(155deg,#E1F3FF,#F5E9FF 68%,#FFF4DC)!important;padding-bottom:calc(24px + env(safe-area-inset-bottom))!important}main{padding-bottom:calc(24px + env(safe-area-inset-bottom))!important}.magic-duplicate{display:none!important}.hero{background:linear-gradient(125deg,#E1F3FF,#E9DAFC 60%,#F9D9E7)!important;border:1px solid #B994E9!important;border-radius:20px!important;box-shadow:0 6px 20px #51348218!important}h1,h2,.section-title{color:#513482!important}header .emblem,.emblem,.card-icon,.avatar,.icon{border-color:#B994E9!important}.bar,.ring-inner{background:#E4DDF2}.bar span,.fill,progress::-webkit-progress-value{background:linear-gradient(90deg,#7898EA,#B994E9,#F39EBF)!important}.bar span[style*="100%"]{background:#7898EA!important}progress::-moz-progress-bar{background:#7898EA!important}input[type=checkbox]{accent-color:#6546A0!important}button.primary,.action.gold,.button.primary,.backup-actions .primary{background:#FFD36D!important;border-color:#C99B42!important;color:#302747!important}button:focus-visible,input:focus-visible,select:focus-visible,a:focus-visible,summary:focus-visible{outline:2px solid #6546A0!important;outline-offset:3px}input:not([type=checkbox]):not([type=radio]),select,textarea{background:#FFFDFE;color:#302747;border-color:#B8ACDB}.tabs{box-shadow:none;border-top:0}.tabs a[aria-current=page],.tabs button[aria-pressed=true],.days button.active,.category.active{background:#DFCEF7!important;color:#302747!important;border-color:#9B74D7!important}.feed-alert{background:#FFF3D1!important;border-color:#E4B449!important;color:#302747!important}.feed-alert-entry{background:#FFFDFE!important;border-color:#E5CAA0!important;color:#302747!important}.feed-alert h2,.feed-alert-entry strong,.feed-alert-link,.feed-last{color:#805111!important}.feed-alert-entry small{color:#5A4D70!important}.error,.danger{color:#A72C50!important}.green,.fed,.complete{color:#226344}.feed-alert[hidden],[hidden]{display:none!important}
+#magic-topbar{position:sticky;top:0;z-index:90;max-width:760px;margin:0 auto 15px;padding:calc(8px + env(safe-area-inset-top)) 7px 8px;display:grid;grid-template-columns:48px minmax(0,1fr) 44px;align-items:center;gap:8px;border-radius:0 0 18px 18px;background:linear-gradient(115deg,#7898EA,#B994E9 55%,#F39EBF);box-shadow:0 4px 16px #51348222;color:#302747;min-height:65px}#magic-topbar .magic-brand{font-family:Georgia,serif;font-size:20px;line-height:1.15;font-weight:700;color:#302747;text-align:center;text-decoration:none;overflow-wrap:anywhere}#magic-topbar .magic-home{width:42px;height:42px;display:grid;place-items:center;border-radius:13px;background:#FFD36D;color:#302747;text-decoration:none;font-size:24px}#magic-menu{margin:0;position:static;border:0;background:transparent;overflow:visible;padding:0;box-shadow:none}#magic-menu>summary{display:grid;place-items:center;min-height:44px;width:44px;padding:0;margin:0;cursor:pointer;border:1px solid #FFFFFFAA;border-radius:12px;background:#FFFFFFD9;color:#302747;list-style:none}#magic-menu>summary::-webkit-details-marker{display:none}#magic-menu>summary::after,#magic-menu>summary::before{content:none!important}#magic-menu>summary .magic-bars{display:grid;gap:5px;width:21px}#magic-menu>summary .magic-bars i{display:block;height:2.5px;background:#302747;border-radius:3px}#magic-menu[open]>summary{background:#FFD36D}#magic-menu .magic-shade{position:fixed;inset:0;background:#30274755;z-index:91;display:block}#magic-menu .magic-drawer{position:fixed;top:0;left:0;bottom:0;width:min(330px,88vw);overflow:auto;overscroll-behavior:contain;z-index:92;background:linear-gradient(145deg,#F9F4FF,#E1F3FF);color:#302747;border-right:2px solid #B994E9;padding:calc(15px + env(safe-area-inset-top)) 14px calc(18px + env(safe-area-inset-bottom));box-shadow:7px 0 26px #30274730}#magic-menu .magic-drawer-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:12px;gap:8px;font-weight:750;font-size:19px;color:#513482}#magic-menu .magic-close{background:#FFFFFF;border:1px solid #B994E9;border-radius:11px;width:44px;min-height:44px;padding:3px;color:#302747;font-size:24px;line-height:1;cursor:pointer}#magic-menu nav.royal-nav{display:flex!important;position:static!important;flex-direction:column;align-items:stretch;justify-content:flex-start;background:none!important;border:0!important;padding:0!important;gap:5px;box-shadow:none!important}#magic-menu .magic-section{font-size:11px;color:#675477;font-weight:750;letter-spacing:.07em;text-transform:uppercase;margin:10px 0 1px;padding:0 6px}#magic-menu nav.royal-nav a{min-height:43px;display:flex;flex-direction:row;align-items:center;justify-content:flex-start;gap:10px;font-size:14px;font-weight:650;text-align:left;padding:9px 10px;border:1px solid #D9CBEA;background:#FFFFFFC9;border-radius:11px;color:#302747;text-decoration:none}#magic-menu nav.royal-nav a span{font-size:20px;min-width:25px;text-align:center}#magic-menu nav.royal-nav a[aria-current=page]{background:#E6D9FB;color:#513482;border-color:#B994E9}#magic-menu:not([open]) .magic-shade,#magic-menu:not([open]) .magic-drawer{display:none}.magic-sr{position:absolute;width:1px;height:1px;clip:rect(0,0,0,0);overflow:hidden;white-space:nowrap}body.magic-menu-open{overflow:hidden}.magic-back{display:inline-flex!important;min-height:43px;align-items:center}.magic-hidden{display:none!important}
+</style></head>
+<body><div id="magic-topbar"><details id="magic-menu"><summary aria-label="Ouvrir le menu de navigation"><span class="magic-bars" aria-hidden="true"><i></i><i></i><i></i></span><span class="magic-sr">Menu</span></summary><div class="magic-shade" aria-hidden="true"></div><div class="magic-drawer"><div class="magic-drawer-head"><span>Mon menu</span><button type="button" class="magic-close" aria-label="Fermer le menu">×</button></div><nav class="royal-nav" aria-label="Toutes les rubriques"><p class="magic-section">Aujourd’hui</p><a href="index.html"><span aria-hidden="true">⌂</span>Accueil</a><a href="quotidien.html"><span aria-hidden="true">☑</span>Missions quotidiennes</a><a href="animaux.html"><span aria-hidden="true">🐾</span>Animaux</a><p class="magic-section">Mon aventure</p><a href="personnages.html"><span aria-hidden="true">♡</span>Personnages</a><a href="personnages.html#quetes"><span aria-hidden="true">✧</span>Quêtes et amitiés</a><a href="royaume.html#quetes"><span aria-hidden="true">📜</span>Journal des quêtes</a><a href="collections.html"><span aria-hidden="true">◇</span>Collections</a><a href="recettes.html" aria-current="page"><span aria-hidden="true">♨</span>Recettes</a><a href="musee.html"><span aria-hidden="true">❄</span>Musée d’Olaf</a><a href="evenements.html#etoiles" id="navStars"><span aria-hidden="true">☆</span>Voies des étoiles</a><a href="evenements.html" id="navEvents"><span aria-hidden="true">🎁</span>Événements</a><a href="cadeaux.html"><span aria-hidden="true">🎀</span>Codes cadeaux</a><p class="magic-section">Mon royaume</p><a href="royaume.html"><span aria-hidden="true">♛</span>Mon royaume</a><a href="royaume.html#lunes"><span aria-hidden="true">💎</span>Pierres de lune</a><a href="royaume.html#decoration"><span aria-hidden="true">🏡</span>Décoration</a><a href="royaume.html#picsou"><span aria-hidden="true">🛍️</span>Boutique Picsou</a><a href="royaume.html#potager"><span aria-hidden="true">🌱</span>Potager</a><a href="royaume.html#dreamsnaps"><span aria-hidden="true">📸</span>DreamSnaps</a><p class="magic-section">Mon suivi</p><a href="index.html#progression"><span aria-hidden="true">📊</span>Ma progression</a><a href="index.html#sauvegarde"><span aria-hidden="true">💾</span>Sauvegarde générale</a></nav></div></details><a class="magic-brand" href="index.html">Dreamlight-moi</a><a class="magic-home" href="index.html" aria-label="Accueil">⌂</a></div><script>(function(){const m=document.getElementById('magic-menu'),summary=m.querySelector('summary'),close=m.querySelector('.magic-close');function hide(focus=true){m.open=false;if(focus)summary.focus()}m.addEventListener('toggle',()=>{document.body.classList.toggle('magic-menu-open',m.open);summary.setAttribute('aria-label',m.open?'Fermer le menu de navigation':'Ouvrir le menu de navigation');if(m.open)close.focus()});close.addEventListener('click',()=>hide());m.querySelector('.magic-shade').addEventListener('click',()=>hide());m.querySelectorAll('nav a').forEach(a=>a.addEventListener('click',()=>hide(false)));document.addEventListener('keydown',e=>{if(e.key==='Escape'&&m.open)hide();if(e.key==='Tab'&&m.open){const elements=[close,...m.querySelectorAll('nav a')],first=elements[0],last=elements[elements.length-1];if(e.shiftKey&&document.activeElement===first){e.preventDefault();last.focus()}else if(!e.shiftKey&&document.activeElement===last){e.preventDefault();first.focus()}}});function active(){const path=location.pathname.split('/').pop()||'index.html',target=path+location.hash,links=[...m.querySelectorAll('nav a')];const matched=links.find(a=>a.getAttribute('href')===target)||links.find(a=>a.getAttribute('href')===path);links.forEach(a=>{if(a===matched)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current')})}active();window.addEventListener('hashchange',()=>{hide(false);active()});window.addEventListener('pageshow',()=>{hide(false);active()})})();</script>
 <main>
 <a class="back" href="index.html">‹ Retour à l’accueil</a>
 <header><div class="emblem" aria-hidden="true">♨</div><h1>✦ Mes recettes ✦</h1><p>Ton livre de cuisine de la vallée.</p></header>
@@ -145,7 +149,7 @@ main{padding-bottom:calc(95px + env(safe-area-inset-bottom))}
 <footer>Dreamlight-moi · Application compagnon non officielle</footer>
 <p class="reference-image-credit">Images de référence : <a href="https://dreamlightvalleywiki.com/" target="_blank" rel="noopener noreferrer">Dreamlight Valley Wiki</a> · © Disney/Gameloft. Si une image est indisponible, l’icône reste affichée.</p>
 </main>
-<nav class="royal-nav" aria-label="Navigation"><a href="index.html"><span>⌂</span>Accueil</a><a href="personnages.html"><span>♡</span>Amis</a><a href="personnages.html#quetes"><span>✧</span>Quêtes</a><a href="quotidien.html"><span>☑</span>Quotidien</a><a href="musee.html"><span>❄</span>Musée</a></nav>
+
 <script>
 'use strict';
 const extensions=['Jeu de base','A Rift in Time','The Storybook Vale','Wishblossom Ranch','Honeyglow Woods','The Keepsake Sea'];
