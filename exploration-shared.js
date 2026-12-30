@@ -23,6 +23,7 @@ function extrasValid(v){
    'Mon aventure':['📖','#B994E9'],
    'Mon royaume':['🏰','#F39EBF'],
    'Exploration et outils':['🧭','#7898EA'],
+   'La Place du Village':['🏘️','#FFD36D'],
    'Mon suivi':['📊','#E1F3FF']
   };
   const sections=[];
@@ -35,7 +36,7 @@ function extrasValid(v){
    }else if(node.matches('a')&&current)current.links.push(node);
    else return; // If markup changes, retain the original functional menu.
   }
-  if(sections.length!==5||sections.some(s=>!styles[s.name]||!s.links.length))return;
+  if(![5,6].includes(sections.length)||sections.some(s=>!styles[s.name]||!s.links.length))return;
   const make=(tag,cls,text)=>{const el=document.createElement(tag);if(cls)el.className=cls;if(text!==undefined)el.textContent=text;return el};
   const hide=(el,hidden)=>{el.hidden=hidden};
   const style=make('style');style.id='magic-compact-menu-style';style.textContent=`
