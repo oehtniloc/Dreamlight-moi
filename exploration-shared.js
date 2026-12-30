@@ -6,8 +6,8 @@ function extrasValid(v){
 
  const key='dreamlightExtras-v1';
  const defaults=()=>({schema:1,money:{},goals:{},movements:[],favorites:[],trophies:{},secrets:{},birthdays:[],pins:[],opened:[]});
- function read(){const raw=localStorage.getItem(key);if(raw===null)return defaults();const v=JSON.parse(raw);if(!extrasValid(v))throw Error('Sauvegarde des nouveaux outils invalide.');return v}
- function change(fn){const v=read();fn(v);if(!extrasValid(v))throw Error('Vérifie les champs ou le nombre d’éléments.');localStorage.setItem(key,JSON.stringify(v));return v}
+ function read(){const raw=DreamlightStorage.getItem(key);if(raw===null)return defaults();const v=JSON.parse(raw);if(!extrasValid(v))throw Error('Sauvegarde des nouveaux outils invalide.');return v}
+ function change(fn){const v=read();fn(v);if(!extrasValid(v))throw Error('Vérifie les champs ou le nombre d’éléments.');DreamlightStorage.setItem(key,JSON.stringify(v));return v}
  // Two-level navigation: rearrange the existing link nodes, rather than rebuilding
  // them from new URLs. This preserves their IDs, destinations and event listeners.
  let refreshMenuFavorites=()=>{};
@@ -140,6 +140,6 @@ function extrasValid(v){
  if(page==='royaume.html'&&location.hash==='#potager')field=document.querySelector('[data-filter="cropQuery"]');
  if(field){field.value=q;field.dispatchEvent(new Event('input',{bubbles:true}));field.dispatchEvent(new Event('change',{bubbles:true}))}
  }
- if(typeof document!=='undefined'){setupCompactMenu();favorites();document.getElementById('magic-menu')?.addEventListener('toggle',favorites);window.addEventListener('storage',e=>{if(e.key===key||e.key===null)favorites()});window.addEventListener('pageshow',favorites);landing()}
+ if(typeof document!=='undefined'){setupCompactMenu();favorites();document.getElementById('magic-menu')?.addEventListener('toggle',favorites);window.addEventListener('dreamlight-storage',e=>{if(e.key===key||e.key===null)favorites()});window.addEventListener('pageshow',favorites);landing()}
  return {key,defaults,read,change,favorites,valid:extrasValid};
 })();
