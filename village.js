@@ -7,17 +7,21 @@ const PROJECT='https://zpmvgqaaypednbwnjkom.supabase.co';
 const KEY='sb_publishable_dqS0BBnB_74gCq9gVvFZWg_MDsv5kO3';
 const BUCKET='dm-village-photos';
 const LABEL={message:'Publication',photo:'Photo',visite:'Visite multijoueur',aide:'Entraide',idee:'Boîte à idées',annonce:'Annonce officielle'};
-const TITLE={tout:'Fil du village',photo:'Galerie de photos',visite:'Visites multijoueurs',aide:'Entraide',idee:'Boîte à idées',annonce:'Annonces',membres:'Les membres du village',admin:'Administration'};
+const TITLE={tout:'Fil du village',photo:'Galerie de photos',visite:'Visites multijoueurs',aide:'Entraide',idee:'Boîte à idées',annonce:'Annonces',membres:'Les membres du village',admin:'Administration',concours:'Concours de décoration',abonnements:'Mes abonnements',badges:'Mes badges',notifications:'Notifications'};
 const IDEA={proposee:'Proposée',etudiee:'En étude',acceptee:'Acceptée',realisee:'Réalisée',refusee:'Refusée'};
 const P='user_id,nickname,avatar,platform,dlc,favorite,bio';
 const POST='id,author_id,kind,body,photo_path,visit_code,expires_at,created_at,idea_status,author:dm_v_profiles!dm_v_posts_author_id_fkey(nickname,avatar),likes:dm_v_likes(count),comments:dm_v_comments(count)';
 const LIMIT=15;
+const SPECIAL=['membres','admin','concours','abonnements','badges','notifications'];
+const BADGES={admin:['👑','Administration','Équipe du village'],first:['✨','Premier partage','Publier dans le village'],photo:['📸','Photographe','Partager une photo'],help:['🤝','Entraide','Répondre à une demande d’aide'],participant:['🎖️','Participation','Terminer un concours avec une participation valide'],winner:['🏆','Champion du village','Gagner un concours avec au moins une voix']};
+let featureReady=false, follows=new Set(), badgesByUser=new Map(), notifOffset=0, notifBusy=false, focusedPost=null, selectedContest=null, serverDelta=0;
+
 let client,user,member,admin=false,busy=false,tab='tout',offset=0;
 const openComments=new Set();
 function node(tag,cls,value){const e=document.createElement(tag);if(cls)e.className=cls;if(value!==undefined)e.textContent=String(value);return e}
 function button(label,fn,cls=''){const b=node('button',cls,label);b.type='button';b.addEventListener('click',fn);return b}
 function status(s,bad=false){$('status').textContent=s;$('status').classList.toggle('account-error',bad)}
-function errorText(e){if(e?.code==='23505')return 'Ce pseudo existe déjà ou cette action a déjà été enregistrée.';if(['42P01','42883','PGRST202','PGRST205'].includes(e?.code))return 'La base du village n’est pas encore installée. Préviens l’administrateur.';if(e?.code==='42501')return 'Cette action n’est pas autorisée pour ce compte.';return e instanceof Error ? e.message : 'L’opération a échoué. Vérifie ta connexion puis actualise.'}
+function errorText(e){if(e?.code==='23505')return 'Ce pseudo existe déjà ou cette action a déjà été enregistrée.';if(['42P01','42883','PGRST202','PGRST205'].includes(e?.code))return 'La base du village n’est pas encore installée. Préviens l’administrateur.';if(e?.code==='42501')return 'Cette action n’est pas autorisée pour ce compte.';if(e?.code==='P0001'&&e.message)return e.message;return e instanceof Error ? e.message : 'L’opération a échoué. Vérifie ta connexion puis actualise.'}
 function ensure(){if(!user||A.mode()!==user.id||A.sessionId()!==user.id||localStorage.getItem('dm-logout-pending-v1')){location.replace('profil.html');throw Error('Le compte a changé.')}return user.id}
 function date(x){return new Date(x).toLocaleString('fr-FR',{dateStyle:'short',timeStyle:'short'})}
 function check(res){ensure();if(res.error)throw res.error;return res.data}
@@ -43,7 +47,7 @@ $('profileForm').addEventListener('submit',e=>{e.preventDefault();run(async()=>{
  if(member)check(await client.from('dm_v_profiles').update(allowed).eq('user_id',user_id));
  else check(await client.from('dm_v_profiles').insert(changes));
  member=check(await client.from('dm_v_profiles').select(P).eq('user_id',user_id).single());
- showMember();tabUI();await refresh();status('Ton profil communautaire est enregistré.');
+ showMember();await initV2();tabUI();await refresh();status('Ton profil communautaire est enregistré.');
 })});
 $('editProfile').onclick=()=>profileForm(true);
 $('cancelProfile').onclick=()=>showMember();
@@ -53,15 +57,15 @@ function kindFields(){
 }
 $('kind').onchange=kindFields;
 function tabUI(){
- $('composer').hidden=['membres','admin'].includes(tab)||(tab==='annonce'&&!admin);
+ $('composer').hidden=SPECIAL.includes(tab)||tab==='abonnements'||(tab==='annonce'&&!admin);
  $('feedTitle').textContent=TITLE[tab];
  for(const b of $('vTabs').querySelectorAll('button[data-tab]'))b.setAttribute('aria-pressed',String(b.dataset.tab===tab));
- $('kind').value=tab==='tout'||['membres','admin'].includes(tab)?'message':tab;
+ $('kind').value=tab==='tout'||SPECIAL.includes(tab)?'message':tab;
  kindFields();
 }
-$('vTabs').addEventListener('click',e=>{const b=e.target.closest('button[data-tab]');if(!b||busy)return;run(async()=>{tab=b.dataset.tab;openComments.clear();tabUI();await refresh()})});
+$('vTabs').addEventListener('click',e=>{const b=e.target.closest('button[data-tab]');if(!b||busy)return;run(async()=>{await switchTab(b.dataset.tab)})});
 $('refresh').onclick=()=>run(refresh);
-$('more').onclick=()=>run(()=>loadFeed(false));
+$('more').onclick=()=>run(()=>tab==='notifications'?loadNotifications(false):loadFeed(false));
 async function compress(file){
  if(!file||!['image/jpeg','image/png','image/webp'].includes(file.type)||file.size>20*1024*1024)throw Error('Choisis une image JPG, PNG ou WebP de moins de 20 Mo.');
  const url=URL.createObjectURL(file);
@@ -149,14 +153,27 @@ function renderPost(p,liked){
  if(p.kind!=='visite'||Date.parse(p.expires_at)>Date.now()){actions.append(like,toggle);if(!section.hidden)comments(p,section).catch(e=>status(errorText(e),true))}
  if(p.author_id!==user.id)actions.append(button('Signaler',()=>run(()=>report(p.id))));
  if(p.author_id===user.id||admin)actions.append(button(p.kind==='visite'?'Fermer la visite':'Supprimer',()=>run(()=>removePost(p)),'v-danger'));
+ if(featureReady&&p.author_id!==user.id)actions.append(followButton(p.author_id));
  card.append(actions,section);return card;
 }
 async function loadFeed(reset=true){
  if(reset){offset=0;$('feed').replaceChildren(node('p','v-muted','Chargement…'))}
  let query=client.from('dm_v_posts').select(POST).order('created_at',{ascending:false}).order('id',{ascending:false}).range(offset,offset+LIMIT-1);
- if(tab!=='tout')query=query.eq('kind',tab);
+ if(tab==='abonnements'){
+  if(!follows.size){$('feed').replaceChildren(empty('Tu ne suis encore personne. Découvre les membres du village.'),button('Voir les membres',()=>run(()=>switchTab('membres'))));$('more').hidden=true;return}
+  query=query.in('author_id',[...follows]);
+ }else if(tab!=='tout')query=query.eq('kind',tab);
  const posts=check(await query);
- if(reset)$('feed').replaceChildren();
+ if(reset){
+  $('feed').replaceChildren();
+  if(tab==='abonnements'){
+   const people=check(await client.from('dm_v_profiles').select(P).in('user_id',[...follows]).order('nickname').limit(100));
+   const summary=node('section','v-post');summary.append(node('h3','','Membres suivis ('+people.length+')'));
+   for(const p of people){const row=node('div','v-follow-row');row.append(authorBlock(p,p.platform||''),followButton(p.user_id));summary.append(row)}
+   if(!people.length)summary.append(node('p','v-muted','Aucun profil disponible.'));
+   $('feed').append(summary,node('h3','v-admin-title','Publications des membres suivis'));
+  }
+ }
  if(!posts.length&&reset)$('feed').append(empty('Aucune publication ici pour le moment. Sois le premier à participer !'));
  const liked=posts.length?check(await client.from('dm_v_likes').select('post_id').eq('user_id',ensure()).in('post_id',posts.map(p=>p.id))):[];
  const set=new Set(liked.map(x=>x.post_id));
@@ -167,6 +184,7 @@ function renderMember(p,bans=null){
  const card=node('article','v-post v-member');card.append(authorBlock(p,p.platform||'Plateforme non renseignée'));
  if(p.dlc)card.append(node('p','','Extensions : '+p.dlc));if(p.favorite)card.append(node('p','','Personnage préféré : '+p.favorite));if(p.bio)card.append(node('p','',p.bio));
  if(p.user_id===user.id)card.append(badge('C’est toi'));
+ if(featureReady){const b=memberBadges(p.user_id);if(b.children.length)card.append(b);if(!bans&&p.user_id!==user.id){const actions=node('div','v-actions');actions.append(followButton(p.user_id));card.append(actions)}}
  if(bans&&p.user_id!==user.id){const banned=bans.get(p.user_id);if(banned)card.append(node('p','v-muted','Suspendu : '+banned.reason));card.append(button(banned?'Réactiver le membre':'Suspendre le membre',()=>run(async()=>{
   if(banned){if(!confirm('Réactiver ce membre ?'))return;check(await client.from('dm_v_bans').delete().eq('user_id',p.user_id))}
   else{const reason=prompt('Motif de la suspension (200 caractères maximum)');if(!reason?.trim())return;check(await client.from('dm_v_bans').insert({user_id:p.user_id,reason:reason.trim().slice(0,200)}))}
@@ -176,6 +194,7 @@ function renderMember(p,bans=null){
 }
 async function members(){
  const data=check(await client.from('dm_v_profiles').select(P).order('nickname').limit(100));
+ if(featureReady)await loadBadges(data.map(p=>p.user_id));
  $('feed').replaceChildren(...data.map(p=>renderMember(p)));if(data.length===100)$('feed').append(node('p','v-muted','100 premiers membres affichés.'));if(!data.length)$('feed').append(empty('Aucun membre pour le moment.'));
 }
 async function administration(){
@@ -184,6 +203,8 @@ async function administration(){
  const bans=check(await client.from('dm_v_bans').select('user_id,reason').limit(1000));
  const people=check(await client.from('dm_v_profiles').select(P).order('nickname').limit(100));
  const root=$('feed');root.replaceChildren(node('h3','v-admin-title','Signalements'));
+ if(featureReady){const actions=node('div','v-actions');actions.append(button('🏆 Gérer les concours',()=>run(()=>switchTab('concours')),'primary'));root.append(actions);await loadBadges(people.map(p=>p.user_id))}
+
  if(!reports.length)root.append(empty('Aucun signalement en attente.'));
  for(const r of reports){
   const card=node('article','v-post');card.append(node('strong','','Signalé par '+(r.reporter?.nickname||'Membre')),node('small','',date(r.created_at)),node('p','','Motif : '+r.reason),node('p','',r.comment?.body||r.post?.body||'Contenu non disponible'));
@@ -200,8 +221,197 @@ async function administration(){
 async function refresh(){
  ensure();$('more').hidden=true;
  if(check(await client.rpc('dm_v_is_banned'))){$('community').hidden=true;$('profileEditor').hidden=true;status('Ton accès au village est suspendu. Ton espace personnel reste disponible.',true);return}
- if(tab==='membres')await members();else if(tab==='admin')await administration();else await loadFeed();
+ if(featureReady){await loadFollows();await updateNoticeCount()}
+ if(focusedPost){await showFocusedPost(focusedPost);return}
+ if(tab==='membres')await members();else if(tab==='admin')await administration();else if(tab==='concours')await contests();else if(tab==='badges')await myBadges();else if(tab==='notifications')await loadNotifications();else await loadFeed();
 }
+// Les nouvelles fonctions restent isolées de la progression personnelle.
+async function initV2(){
+ try{const t=check(await client.rpc('dm_v2_clock'));if(!t||!Number.isFinite(Date.parse(t)))return;
+  serverDelta=Date.parse(t)-Date.now();featureReady=true;
+  $('vQuick').hidden=false;
+  for(const b of $('vTabs').querySelectorAll('[data-v2]'))b.hidden=false;
+ }catch{featureReady=false;/* La version précédente du village reste utilisable. */}
+}
+async function switchTab(next){
+ if(!Object.hasOwn(TITLE,next))return;
+ tab=next;focusedPost=null;openComments.clear();tabUI();await refresh();
+}
+$('noticeQuick').onclick=()=>run(()=>switchTab('notifications'));
+$('badgeQuick').onclick=()=>run(()=>switchTab('badges'));
+async function loadFollows(){
+ const data=check(await client.from('dm_v_follows').select('followed_id').eq('follower_id',ensure()).limit(100));
+ follows=new Set(data.map(f=>f.followed_id));
+}
+function followButton(id){
+ const on=follows.has(id),b=button(on?'✓ Abonné':'＋ Suivre',()=>run(async()=>{
+  check(await client.rpc('dm_v2_follow',{target:id,enabled:!on}));await refresh();status(on?'Abonnement retiré.':'Tu suis maintenant ce membre.');
+ }));
+ b.setAttribute('aria-pressed',String(on));return b
+}
+async function loadBadges(ids){
+ if(!ids.length)return;
+ const data=check(await client.rpc('dm_v2_badges',{ids:[...new Set(ids)].slice(0,100)}));
+ for(const b of data)badgesByUser.set(b.user_id,b.badges||[]);
+}
+function memberBadges(id){
+ const list=node('div','v-badges-small');
+ for(const k of badgesByUser.get(id)||[]){if(BADGES[k])list.append(badge(BADGES[k][0]+' '+BADGES[k][1]))}
+ return list
+}
+async function myBadges(){
+ await loadBadges([ensure()]);const mine=new Set(badgesByUser.get(user.id)||[]),root=$('feed');
+ root.replaceChildren(node('p','v-muted','Tes badges récompensent uniquement tes activités dans le village.'));
+ const grid=node('div','v-awards');
+ for(const [k,[icon,title,desc]] of Object.entries(BADGES)){
+  if(k==='admin'&&!admin)continue;
+  const item=node('article','v-award '+(mine.has(k)?'earned':'locked'));
+  item.append(node('span','v-award-icon',icon),node('h3','',title),node('p','',desc),badge(mine.has(k)?'Obtenu':'À débloquer'));grid.append(item)
+ }
+ root.append(grid);
+}
+async function updateNoticeCount(){
+ if(!featureReady||notifBusy)return;
+ notifBusy=true;
+ try{const r=await client.from('dm_v_notifications').select('id',{count:'exact',head:true}).eq('recipient_id',ensure()).is('read_at',null);check(r);
+  const n=r.count||0;$('noticeCount').hidden=!n;$('noticeCount').textContent=n>99?'99+':String(n);
+  $('noticeQuick').setAttribute('aria-label','Notifications, '+n+' non lues');
+ }catch{/* Le compteur ne bloque jamais les autres rubriques. */}finally{notifBusy=false}
+}
+const NOTICE={like:'a aimé ou voté pour ta publication.',comment:'a commenté ta publication.',follow:'suit maintenant ton profil.',follow_post:'a publié dans le village.',announcement:'a publié une annonce officielle.',idea:'a mis à jour le statut de ton idée.',contest:'a ouvert un nouveau concours !',winner:'Félicitations ! Tu as gagné un concours.',contest_result:'Les résultats de ton concours sont disponibles.'};
+function isContestNotice(n){return ['contest','winner','contest_result'].includes(n.kind)}
+async function openNotice(n){
+ check(await client.rpc('dm_v2_mark_read',{target:n.id}));
+ if(isContestNotice(n)){selectedContest=n.target_id;await switchTab('concours')}
+ else if(n.kind==='follow')await switchTab('membres');
+ else if(n.target_id){tab='tout';focusedPost=n.target_id;openComments.clear();if(n.kind==='comment')openComments.add(n.target_id);tabUI();$('composer').hidden=true;await refresh()}
+ else await refresh();
+}
+async function showFocusedPost(id){
+ $('composer').hidden=true;$('feedTitle').textContent='Publication';
+ $('feed').replaceChildren(button('‹ Retour aux notifications',()=>run(()=>switchTab('notifications'))),node('p','v-muted','Chargement…'));
+ const p=check(await client.from('dm_v_posts').select(POST).eq('id',id).maybeSingle());
+ const back=button('‹ Retour aux notifications',()=>run(()=>switchTab('notifications')));
+ $('feed').replaceChildren(back);
+ if(!p){$('feed').append(empty('Cette publication n’est plus disponible.'));return}
+ const liked=check(await client.from('dm_v_likes').select('post_id').eq('post_id',p.id).eq('user_id',ensure()).maybeSingle());
+ $('feed').append(renderPost(p,!!liked));$('more').hidden=true;
+}
+async function loadNotifications(reset=true){
+ if(reset){notifOffset=0;$('feed').replaceChildren(node('p','v-muted','Chargement…'))}
+ const data=check(await client.from('dm_v_notifications').select('id,kind,target_id,read_at,created_at,actor:dm_v_profiles!dm_v_notifications_actor_id_fkey(nickname,avatar)').eq('recipient_id',ensure()).order('created_at',{ascending:false}).order('id',{ascending:false}).range(notifOffset,notifOffset+29));
+ const root=$('feed');
+ if(reset){root.replaceChildren();const bar=node('div','v-actions v-notice-bar');bar.append(button('Tout marquer comme lu',()=>run(async()=>{check(await client.rpc('dm_v2_mark_read',{target:null}));await refresh()})));root.append(bar)}
+ if(!data.length&&reset)root.append(empty('Aucune notification pour le moment.'));
+ for(const n of data){
+  const card=node('article','v-post v-notice '+(n.read_at?'read':'unread'));
+  const name=n.actor?.nickname||'Le village';
+  card.append(authorBlock(n.actor||{nickname:'Le village',avatar:'🔔'},date(n.created_at)),node('p','',(['winner','contest_result'].includes(n.kind)?'':name+' ')+(NOTICE[n.kind]||'Nouvelle activité.')));
+  if(!n.read_at)card.append(badge('Non lue'));
+  const actions=node('div','v-actions');actions.append(button('Voir',()=>run(()=>openNotice(n))));if(!n.read_at)actions.append(button('Marquer comme lue',()=>run(async()=>{check(await client.rpc('dm_v2_mark_read',{target:n.id}));await refresh()})));
+  card.append(actions);root.append(card)
+ }
+ notifOffset+=data.length;$('more').hidden=data.length<30;
+}
+function phase(c){
+ if(c.state==='cancelled')return 'cancelled';
+ if(c.state==='finished')return 'finished';
+ const now=Date.now()+serverDelta;
+ if(now<Date.parse(c.submit_until))return 'submit';
+ if(now<Date.parse(c.vote_until))return 'vote';
+ return 'waiting';
+}
+const PHASE={submit:'Inscriptions ouvertes',vote:'Votes ouverts',waiting:'Votes terminés · résultats à publier',finished:'Résultats',cancelled:'Concours annulé'};
+function formField(label,input){const l=node('label','',label);l.append(input);return l}
+function textInput(max,placeholder){const input=node('input');input.maxLength=max;input.required=true;input.placeholder=placeholder;return input}
+function numberInput(value,max){const input=node('input');input.type='number';input.min='1';input.max=String(max);input.step='1';input.value=String(value);input.required=true;return input}
+function contestAdminCreate(){
+ const card=node('section','account-card'),form=node('form','v-form'),title=textInput(80,'Ex. : Un jardin enchanté'),desc=node('textarea'),sub=numberInput(168,720),vote=numberInput(72,336);
+ desc.required=true;desc.maxLength=1000;desc.rows=3;desc.placeholder='Thème, consignes et critères du concours';
+ card.append(node('h2','','Créer un concours'),node('p','','Un concours à la fois. Les membres proposent une photo de leur galerie, puis votent. Les résultats sont publiés à la clôture.'));
+ form.append(formField('Titre',title),formField('Thème et règles',desc),formField('Durée des inscriptions (heures)',sub),formField('Durée des votes (heures)',vote));
+ const send=node('button','primary','Créer et annoncer le concours');send.type='submit';form.append(send);
+ form.addEventListener('submit',e=>{e.preventDefault();run(async()=>{
+  if(title.value.trim().length<3||desc.value.trim().length<3)throw Error('Indique un titre et des règles.');
+  if(!confirm('Ouvrir les inscriptions et annoncer ce concours aux membres ?'))return;
+  selectedContest=check(await client.rpc('dm_v2_create_contest',{name:title.value.trim(),details:desc.value.trim(),submission_hours:Number(sub.value),voting_hours:Number(vote.value)}));await refresh();status('Le concours est ouvert !')
+ })});card.append(form);return card
+}
+async function contests(){
+ const server=check(await client.rpc('dm_v2_clock'));if(server)serverDelta=Date.parse(server)-Date.now();
+ const list=check(await client.from('dm_v_contests').select('id,title,description,created_at,submit_until,vote_until,state,finished_at').order('created_at',{ascending:false}).limit(30));
+ const root=$('feed');root.replaceChildren();
+ const active=list.find(c=>c.state==='active');
+ if(admin&&!active)root.append(contestAdminCreate());
+ if(!list.length){root.append(empty('Aucun concours pour le moment.'));return}
+ if(!list.some(c=>c.id===selectedContest))selectedContest=active?.id||list[0].id;
+ const selector=node('select');selector.setAttribute('aria-label','Choisir un concours');
+ for(const c of list){const opt=node('option','',c.title+' · '+PHASE[phase(c)]);opt.value=c.id;selector.append(opt)}
+ selector.value=selectedContest;selector.onchange=()=>run(async()=>{selectedContest=selector.value;await refresh()});root.append(formField('Concours',selector));
+ const c=list.find(x=>x.id===selectedContest);const ph=phase(c);
+ const header=node('section','v-contest-hero');header.append(badge(PHASE[ph]),node('h3','',c.title),node('p','',c.description));
+ if(ph!=='cancelled'&&ph!=='finished'){
+  header.append(node('p','v-muted','Inscriptions jusqu’au '+date(c.submit_until)+' · Votes jusqu’au '+date(c.vote_until)));
+  header.append(node('p','v-muted','Une participation et un vote par compte. Pas de vote pour sa propre photo.'));
+ }
+ if(admin&&c.state==='active'){
+  const actions=node('div','v-actions');
+  const manage=(label,action,msg,cls='')=>button(label,()=>run(async()=>{if(!confirm(msg))return;check(await client.rpc('dm_v2_manage_contest',{contest:c.id,action}));await refresh();status('Concours mis à jour.')}),cls);
+  if(ph==='submit')actions.append(manage('Ouvrir les votes maintenant','open_vote','Fermer les inscriptions maintenant ? Les membres ne pourront plus modifier leurs photos.'));
+  if(ph==='vote'||ph==='waiting')actions.append(manage('Clôturer et publier les résultats','finish','Clôturer définitivement les votes ? Les scores et badges seront publiés.','primary'));
+  actions.append(manage('Annuler le concours','cancel','Annuler le concours sans désigner de gagnant ? Les photos restent dans la galerie.','v-danger'));
+  header.append(actions)
+ }
+ root.append(header);
+ if(ph==='cancelled')return;
+ const entries=check(await client.from('dm_v_contest_entries').select('id,author_id,post_id,withdrawn,final_votes,winner,created_at,author:dm_v_profiles!dm_v_contest_entries_author_id_fkey(nickname,avatar),post:dm_v_posts!dm_v_contest_entries_post_id_fkey(id,body,photo_path)').eq('contest_id',c.id).order('created_at',{ascending:true}).limit(1000));
+ const own=entries.find(e=>e.author_id===user.id&&!e.withdrawn);
+ if(ph==='submit'){
+  const form=node('form','v-form v-post'),select=node('select');select.required=true;
+  const photos=check(await client.from('dm_v_posts').select('id,body').eq('author_id',ensure()).eq('kind','photo').order('created_at',{ascending:false}).limit(100));
+  form.append(node('h3','',own?'Modifier ma participation':'Participer au concours'),node('p','v-muted','Choisis une photo déjà publiée dans ta galerie.'));
+  if(photos.length&&!entries.some(e=>e.author_id===user.id&&e.withdrawn)){
+   const blank=node('option','','Choisir une photo…');blank.value='';select.append(blank);
+   for(const p of photos){const o=node('option','',p.body.slice(0,100));o.value=p.id;select.append(o)}
+   select.value=own?.post_id||'';
+   const send=node('button','primary',own?'Mettre à jour ma participation':'Inscrire ma photo');send.type='submit';
+   form.append(formField('Ma photo',select),send);
+   form.addEventListener('submit',ev=>{ev.preventDefault();run(async()=>{if(!select.value)throw Error('Choisis une photo.');check(await client.rpc('dm_v2_submit_entry',{contest:c.id,photo:select.value}));await refresh();status('Participation enregistrée !')})});
+   if(own)form.append(button('Retirer ma participation',()=>run(async()=>{if(confirm('Retirer ta participation ?')){check(await client.rpc('dm_v2_withdraw_entry',{entry:own.id}));await refresh()}}),'v-danger'))
+  }else if(entries.some(e=>e.author_id===user.id&&e.withdrawn))form.append(node('p','v-muted','Ta participation a été retirée par la modération.'));
+  form.append(button('📸 Aller à la galerie',()=>run(()=>switchTab('photo'))));root.append(form)
+ }
+ let ballot=null;
+ if(ph==='vote')ballot=check(await client.from('dm_v_contest_votes').select('entry_id').eq('contest_id',c.id).eq('voter_id',ensure()).maybeSingle());
+ let visible=entries.filter(e=>ph==='finished'?e.final_votes!==null:!e.withdrawn&&e.post_id&&e.post);
+ if(ph==='finished'){
+  visible.sort((a,b)=>b.final_votes-a.final_votes||Date.parse(a.created_at)-Date.parse(b.created_at));
+  const winners=visible.filter(e=>e.winner);
+  if(winners.length)root.append(node('div','v-winner-box','🏆 '+(winners.length>1?'Gagnants ex æquo : ':'Gagnant : ')+winners.map(e=>e.author?.nickname||'Membre').join(', ')));
+  else root.append(empty('Aucun gagnant : aucune participation valide n’a reçu de voix.'));
+ }
+ root.append(node('h3','v-admin-title',ph==='finished'?'Classement':'Participations'));
+ if(!visible.length)root.append(empty('Aucune participation pour le moment.'));
+ for(const e of visible){
+  const card=node('article','v-post v-entry');card.append(authorBlock(e.author,date(e.created_at)));
+  if(e.winner)card.append(badge('🏆 Gagnant'));
+  if(ph==='finished')card.append(badge(e.final_votes+' voix'));
+  if(e.post){card.append(node('p','',e.post.body));const img=node('img','v-image');img.alt='Photo du concours';img.hidden=true;img.loading='lazy';card.append(img);signedImage(e.post.photo_path,img)}else card.append(node('p','v-muted','Photo retirée de la galerie.'));
+  const actions=node('div','v-actions');
+  if(ph==='vote'&&e.author_id!==user.id){
+   const voted=ballot?.entry_id===e.id;const b=button(voted?'✓ Mon vote (retirer)':'Voter pour cette photo',()=>run(async()=>{check(await client.rpc('dm_v2_vote',{contest:c.id,entry:voted?null:e.id}));await refresh();status(voted?'Vote retiré.':'Ton vote est enregistré.')}),'primary');
+   b.setAttribute('aria-pressed',String(voted));actions.append(b)
+  }
+  if(e.author_id===user.id)actions.append(badge('Ta participation'));
+  if(e.post_id&&e.author_id!==user.id)actions.append(button('Signaler la photo',()=>run(()=>report(e.post_id))));
+  if(admin&&c.state==='active')actions.append(button('Retirer du concours',()=>run(async()=>{if(confirm('Retirer cette participation et ses votes ? La photo restera dans la galerie.')){check(await client.rpc('dm_v2_withdraw_entry',{entry:e.id}));await refresh()}}),'v-danger'));
+  card.append(actions);root.append(card)
+ }
+ if(entries.length===1000)root.append(node('p','v-muted','1000 premières participations affichées.'));
+}
+setInterval(()=>{if(member&&featureReady&&!busy&&!document.hidden)updateNoticeCount()},35000);
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&member&&featureReady&&!busy)updateNoticeCount()});
+
 function verifySession(){if(user&&(A.mode()!==user.id||A.sessionId()!==user.id||localStorage.getItem('dm-logout-pending-v1')))location.replace('profil.html')}
 window.addEventListener('storage',verifySession);window.addEventListener('pageshow',verifySession);
 function expireVisits(){verifySession();for(const e of document.querySelectorAll('[data-expiry]'))if(Date.parse(e.dataset.expiry)<=Date.now())e.replaceChildren(node('span','','Visite terminée'))}
@@ -219,6 +429,6 @@ try{
  admin=check(await client.rpc('dm_v_is_admin'));
  member=check(await client.from('dm_v_profiles').select(P).eq('user_id',user.id).maybeSingle());
  if(!member){profileForm();status('Choisis ton profil public pour rejoindre le village.');return}
- showMember();tabUI();await refresh();status('Bienvenue au village, '+member.nickname+' !');
+ showMember();await initV2();tabUI();await refresh();status('Bienvenue au village, '+member.nickname+' !');
 }catch(e){status(errorText(e),true);if(!user)$('login').hidden=false}
 })();
