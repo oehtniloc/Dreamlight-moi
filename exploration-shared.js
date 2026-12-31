@@ -133,7 +133,22 @@ function extrasValid(v){
  for(const x of v.favorites){const a=document.createElement('a'),icon=document.createElement('span');icon.textContent='★';icon.setAttribute('aria-hidden','true');a.href=x.href;a.append(icon,document.createTextNode(x.label));a.addEventListener('click',()=>{document.getElementById('magic-menu').open=false});box.append(a)}
  refreshMenuFavorites();
  }
- function landing(){const q=new URLSearchParams(location.search).get('q');if(!q)return;const page=location.pathname.split('/').pop();let field=null;
+ // Liens du suivi par extension : préfiltre uniquement la vue, jamais les sauvegardes.
+ function progressLanding(page,params){
+  const ext=params.get('extension');if(!/^[0-5]$/.test(ext??''))return;
+  const worlds=['Jeu de base','A Rift in Time','The Storybook Vale','Wishblossom Ranch','Honeyglow Woods','The Keepsake Sea'],missing=params.get('manquants')==='1';
+  const fields=[];
+  if(page==='personnages.html'){
+   if(location.hash==='#quetes')fields.push(['qArea',worlds[Number(ext)]]);
+   else{fields.push(['area',worlds[Number(ext)]]);if(missing)fields.push(['status','locked'])}
+  }else if(page==='recettes.html'){fields.push(['expansion',ext]);if(missing)fields.push(['state','no'])}
+  else if(page==='collections.html'){fields.push(['extension',ext]);if(missing)fields.push(['state','no'])}
+  else if(page==='animaux.html'){fields.push(['ext',ext],['when','all']);if(missing)fields.push(['status','missing'])}
+  const changed=[];
+  for(const [id,value] of fields){const field=document.getElementById(id);if(field&&Array.from(field.options||[]).some(o=>o.value===value)&&field.value!==value){field.value=value;changed.push(field)}}
+  if(changed.length)changed[0].dispatchEvent(new Event('change',{bubbles:true}));
+ }
+ function landing(){const params=new URLSearchParams(location.search),page=location.pathname.split('/').pop();progressLanding(page,params);const q=params.get('q');if(!q)return;let field=null;
  if(page==='cadeaux.html')field=document.getElementById('search');
  if(page==='personnages.html')field=document.getElementById(location.hash==='#quetes'?'qSearch':'search');
  if(page==='recettes.html'||page==='collections.html')field=document.getElementById('query');
