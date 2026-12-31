@@ -42,3 +42,6 @@
 @media(min-width:650px){.v-space-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:375px){#magic-topbar:has(.v-bell:not([hidden])) .magic-brand{font-size:17px}#magic-topbar:has(.v-bell:not([hidden])){gap:4px;padding-left:4px;padding-right:4px}.v-space-card{padding:11px;gap:9px}.v-space-icon{width:43px;height:43px;flex-basis:43px;font-size:23px}}
 #magic-menu nav.royal-nav a .v-menu-label{font-size:14px;min-width:0;text-align:left}
+
+/* Sous-menus à l’intérieur de La Place du Village. */
+.v-space-subtitle{font-size:clamp(17px,4.6vw,22px);margin:10px 0 4px;color:#513482}.v-space-subtitle[hidden]{display:none!important}.village-hero:has(.v-back-home:not([hidden])){padding:14px 17px}.village-hero:has(.v-back-home:not([hidden])) .village-icon{display:none}.village-hero:has(.v-back-home:not([hidden])) h1{font-size:clamp(22px,6vw,28px)}.village-hero:has(.v-back-home:not([hidden])) .v-back-home{margin-bottom:8px}.village-hero:has(.v-back-home:not([hidden])) p{font-size:13px;margin:4px 0 0}

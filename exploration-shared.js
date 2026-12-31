@@ -26,20 +26,6 @@ function extrasValid(v){
    'La Place du Village':['🏘️','#FFD36D'],
    'Mon suivi':['📊','#E1F3FF']
   };
-  // V6 — les raccourcis communautaires sont accessibles depuis le menu de toutes les pages.
-  // Aucun accès à la progression, aux sauvegardes ni aux comptes n'est modifié ici.
-  const villageLink=Array.from(nav.children).find(a=>a.matches('a')&&a.getAttribute('href')==='village.html');
-  if(villageLink&&!Array.from(nav.children).some(a=>a.matches('a')&&a.getAttribute('href')==='village.html#tout')){
-   const paths=[['tout','🏘️','La Place du Village'],['photo','📸','La Galerie enchantée'],['agenda','🎉','Les Festivités royales'],['aide','🤝','Le Conseil du Village'],['membres','👥','Les Habitants de la vallée'],['profil','👤','Mon profil communautaire']];
-   let after=villageLink;
-   for(const [route,icon,name] of paths){
-    const link=document.createElement('a'),symbol=document.createElement('span');
-    link.href='village.html#'+route;symbol.textContent=icon;symbol.setAttribute('aria-hidden','true');
-    link.append(symbol,document.createTextNode(name));link.addEventListener('click',()=>{menu.open=false});
-    after.after(link);after=link;
-   }
-   villageLink.replaceChildren(Object.assign(document.createElement('span'),{textContent:'🏠'}),document.createTextNode('Accueil communautaire'));
-  }
   const sections=[];
   let current=null;
   for(const node of Array.from(nav.children)){
@@ -134,7 +120,7 @@ function extrasValid(v){
   // before that handler and keep focus only on the currently visible controls.
   document.addEventListener('keydown',e=>{
    if(e.key!=='Tab'||!menu.open)return;
-   const visible=selected?[selected.back,...Array.from(selected.panel.querySelectorAll('a')).filter(a=>!a.hidden)]:groups.filter(g=>!g.button.hidden).map(g=>g.button);
+   const visible=selected?[selected.back,...selected.panel.querySelectorAll('a')]:groups.filter(g=>!g.button.hidden).map(g=>g.button);
    const focusable=[close,...visible];
    const i=focusable.indexOf(document.activeElement);
    const next=i<0?(e.shiftKey?focusable.length-1:0):(i+(e.shiftKey?-1:1)+focusable.length)%focusable.length;

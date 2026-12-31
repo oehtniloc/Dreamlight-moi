@@ -7,7 +7,7 @@ const PROJECT='https://zpmvgqaaypednbwnjkom.supabase.co';
 const KEY='sb_publishable_dqS0BBnB_74gCq9gVvFZWg_MDsv5kO3';
 const BUCKET='dm-village-photos';
 const LABEL={message:'Publication',photo:'Photo',visite:'Visite multijoueur',aide:'Entraide',idee:'Boîte à idées',annonce:'Annonce officielle',sondage:'Sondage'};
-const TITLE={home:'Accueil communautaire',profil:'Mon profil communautaire',statsPublic:'Statistiques du village',tout:'Fil du village',photo:'Galerie de photos',visite:'Visites multijoueurs',aide:'Entraide',idee:'Boîte à idées',annonce:'Annonces',membres:'Les membres du village',admin:'Administration',concours:'Concours de décoration',abonnements:'Mes abonnements',badges:'Mes badges',notifications:'Notifications',reglement:'Règlement du village',agenda:'Calendrier du village',sondage:'Sondages du village',statistiques:'Statistiques du village',noticeSettings:'Réglages des notifications'};
+const TITLE={home:'La Place du Village',profil:'Mon profil communautaire',statsPublic:'Statistiques du village',tout:'Fil du village',photo:'Galerie de photos',visite:'Visites multijoueurs',aide:'Entraide',idee:'Boîte à idées',annonce:'Annonces',membres:'Les membres du village',admin:'Administration',concours:'Concours de décoration',abonnements:'Mes abonnements',badges:'Mes badges',notifications:'Notifications',reglement:'Règlement du village',agenda:'Calendrier du village',sondage:'Sondages du village',statistiques:'Statistiques du village',noticeSettings:'Réglages des notifications'};
 const IDEA={proposee:'Proposée',etudiee:'En étude',acceptee:'Acceptée',realisee:'Réalisée',refusee:'Refusée'};
 const P='user_id,nickname,avatar,platform,dlc,favorite,bio';
 const POST='id,author_id,kind,body,photo_path,visit_code,expires_at,created_at,edited_at,idea_status,author:dm_v_profiles!dm_v_posts_author_id_fkey(nickname,avatar),likes:dm_v_likes(count),comments:dm_v_comments(count)';
@@ -20,7 +20,7 @@ let rulesData=null,adminIds=new Set(),contestView='active',historyPage=0;
 let moderatorIds=new Set(),moderator=false,pinnedId=null,focusedMember=null,memberTerm='',memberPage=0;
 let calendarDate=new Date(),calendarDay=null,eventEditing=null;
 const SPACES=[
- {key:'village',icon:'🏘️',title:'La Place du Village',desc:'Publications, réactions et annonces officielles.',tabs:['tout','annonce']},
+ {key:'village',icon:'🏘️',title:'Fil du village et annonces',desc:'Publications, réactions et annonces officielles.',tabs:['tout','annonce']},
  {key:'galerie',icon:'📸',title:'La Galerie enchantée',desc:'Les photos et créations des habitants de la vallée.',tabs:['photo']},
  {key:'festivites',icon:'🎉',title:'Les Festivités royales',desc:'Calendrier, événements, concours et visites multijoueurs.',tabs:['agenda','concours','visite']},
  {key:'conseil',icon:'🤝',title:'Le Conseil du Village',desc:'Entraide, idées et sondages pour faire grandir le village.',tabs:['aide','idee','sondage']},
@@ -37,11 +37,12 @@ function routeTo(t){
  if(typeof history!=='undefined'&&location.hash!==hash)history.pushState(null,'','village.html'+hash);
 }
 function displaySpace(t){
- const g=spaceFor(t),name=g?.key==='administration'&&!admin?'La Modération':g?.title||'La communauté Dreamlight-moi';
- $('spaceTitle').textContent=name;$('spaceIcon').textContent=g?.key==='administration'&&!admin?'🛡️':g?.icon||'🏘️';
- $('spaceDescription').textContent=g?.key==='administration'&&!admin?'Examine les signalements du village.':g?.desc||'Choisis ton espace pour partager, jouer et faire vivre le village.';
+ const g=spaceFor(t),name=g?.key==='administration'&&!admin?'La Modération':g?.title||'La Place du Village';
+ $('spaceTitle').textContent='La Place du Village';$('spaceIcon').textContent='🏘️';
+ $('spaceSubtitle').textContent=g?(g.key==='administration'&&!admin?'🛡️':g.icon)+' '+name:'';$('spaceSubtitle').hidden=!g;
+ $('spaceDescription').textContent=g?.key==='administration'&&!admin?'Examine les signalements du village.':g?.desc||'Retrouve les autres joueurs, partage tes découvertes et fais vivre le village.';
  $('communityBack').hidden=t==='home';
- document.title=name+' · Dreamlight-moi';
+ document.title=(g?name+' · La Place du Village':'La Place du Village')+' · Dreamlight-moi';
 }
 function adminAllowed(){return admin||moderator}
 function tabAllowed(t){
@@ -62,12 +63,10 @@ function homeCards(){
  }
 }
 function refreshMenu(){
- $('adminMenu').hidden=!adminAllowed();
- $('adminMenu').replaceChildren(node('span','',admin?'👑':'🛡️'),node('span','v-menu-label',admin?'Administration royale':'Modération'));
  for(const a of document.querySelectorAll('#magic-menu nav a')){
   const href=a.getAttribute('href')||'';
   if(!href.startsWith('village.html'))continue;
-  const active=tab==='home'?href==='village.html':href==='village.html#'+spaceFor(tab)?.tabs[0];
+  const active=href==='village.html';
   if(active)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current');
  }
 }
@@ -127,7 +126,7 @@ function renderRules(root,gate){
  const back=node('a','v-back','Retour à mon espace personnel');back.href='index.html';root.append(form,back);
 }
 function showRulesGate(){
- $('noticeQuick').hidden=true;$('adminMenu').hidden=true;$('community').hidden=true;$('profileEditor').hidden=true;$('rulesGate').hidden=false;
+ $('noticeQuick').hidden=true;$('community').hidden=true;$('profileEditor').hidden=true;$('rulesGate').hidden=false;
  renderRules($('rulesGate'),true);status('Lis et accepte le règlement pour accéder au village.');
 }
 async function resumeMember(){
@@ -144,7 +143,7 @@ function profileForm(edit=false){
 }
 function showMember(){
  $('profileEditor').hidden=true;$('community').hidden=false;$('myAvatar').textContent=member.avatar;nameWithRole($('myName'),member.nickname,member.user_id);$('rulesGate').hidden=true;
- $('adminMenu').hidden=!(admin||moderator);$('announceOption').hidden=!admin;$('announceOption').disabled=!admin;
+ $('announceOption').hidden=!admin;$('announceOption').disabled=!admin;
 }
 $('profileForm').addEventListener('submit',e=>{e.preventDefault();run(async()=>{
  const changes={user_id:ensure(),nickname:field('nickname'),avatar:field('avatar'),platform:field('platform'),dlc:field('dlc'),favorite:field('favorite'),bio:field('bio')};
@@ -401,7 +400,7 @@ async function administration(){
 }
 async function refresh(){
  ensure();$('more').hidden=true;
- if(check(await client.rpc('dm_v_is_banned'))){$('noticeQuick').hidden=true;$('adminMenu').hidden=true;$('community').hidden=true;$('profileEditor').hidden=true;$('rulesGate').hidden=true;status('Ton accès au village est suspendu. Ton espace personnel reste disponible.',true);return}
+ if(check(await client.rpc('dm_v_is_banned'))){$('noticeQuick').hidden=true;$('community').hidden=true;$('profileEditor').hidden=true;$('rulesGate').hidden=true;status('Ton accès au village est suspendu. Ton espace personnel reste disponible.',true);return}
  if(!(await readRules()).accepted){showRulesGate();return}
  const roles=check(await client.rpc('dm_v4_roles'));if(!roles||!Array.isArray(roles.admins)||!Array.isArray(roles.moderators))throw Error('Les rôles du village sont indisponibles.');
  adminIds=new Set(roles.admins);moderatorIds=new Set(roles.moderators);admin=adminIds.has(user.id);moderator=moderatorIds.has(user.id);
@@ -784,7 +783,7 @@ try{
  const res=await client.auth.getUser();if(res.error||!res.data?.user)throw Error('La connexion doit être vérifiée. Retourne dans Mon profil.');
  user=res.data.user;ensure();
  const banned=check(await client.rpc('dm_v_is_banned'));
- if(banned){$('noticeQuick').hidden=true;$('adminMenu').hidden=true;status('Ton accès au village est suspendu. Ton espace personnel reste disponible.',true);return}
+ if(banned){$('noticeQuick').hidden=true;status('Ton accès au village est suspendu. Ton espace personnel reste disponible.',true);return}
  admin=check(await client.rpc('dm_v_is_admin'));
  member=check(await client.from('dm_v_profiles').select(P).eq('user_id',user.id).maybeSingle());
  if(!(await readRules()).accepted){showRulesGate();return}
