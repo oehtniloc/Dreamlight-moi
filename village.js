@@ -7,16 +7,18 @@ const PROJECT='https://zpmvgqaaypednbwnjkom.supabase.co';
 const KEY='sb_publishable_dqS0BBnB_74gCq9gVvFZWg_MDsv5kO3';
 const BUCKET='dm-village-photos';
 const LABEL={message:'Publication',photo:'Photo',visite:'Visite multijoueur',aide:'Entraide',idee:'Boîte à idées',annonce:'Annonce officielle'};
-const TITLE={tout:'Fil du village',photo:'Galerie de photos',visite:'Visites multijoueurs',aide:'Entraide',idee:'Boîte à idées',annonce:'Annonces',membres:'Les membres du village',admin:'Administration',concours:'Concours de décoration',abonnements:'Mes abonnements',badges:'Mes badges',notifications:'Notifications',reglement:'Règlement du village'};
+const TITLE={tout:'Fil du village',photo:'Galerie de photos',visite:'Visites multijoueurs',aide:'Entraide',idee:'Boîte à idées',annonce:'Annonces',membres:'Les membres du village',admin:'Administration',concours:'Concours de décoration',abonnements:'Mes abonnements',badges:'Mes badges',notifications:'Notifications',reglement:'Règlement du village',agenda:'Calendrier du village'};
 const IDEA={proposee:'Proposée',etudiee:'En étude',acceptee:'Acceptée',realisee:'Réalisée',refusee:'Refusée'};
 const P='user_id,nickname,avatar,platform,dlc,favorite,bio';
 const POST='id,author_id,kind,body,photo_path,visit_code,expires_at,created_at,edited_at,idea_status,author:dm_v_profiles!dm_v_posts_author_id_fkey(nickname,avatar),likes:dm_v_likes(count),comments:dm_v_comments(count)';
 const LIMIT=15;
-const SPECIAL=['membres','admin','concours','abonnements','badges','notifications','reglement'];
-const BADGES={admin:['👑','Administration','Équipe du village'],first:['✨','Premier partage','Publier dans le village'],photo:['📸','Photographe','Partager une photo'],help:['🤝','Entraide','Répondre à une demande d’aide'],participant:['🎖️','Participation','Terminer un concours avec une participation valide'],winner:['🏆','Champion du village','Gagner un concours avec au moins une voix']};
+const SPECIAL=['membres','admin','concours','abonnements','badges','notifications','reglement','agenda'];
+const BADGES={admin:['👑','Administration','Équipe du village'],first:['✨','Premier partage','Publier dans le village'],photo:['📸','Photographe','Partager une photo'],help:['🤝','Entraide','Répondre à une demande d’aide'],participant:['🎖️','Participation','Terminer un concours avec une participation valide'],winner:['🏆','Champion du village','Gagner un concours avec au moins une voix'],moderator:['🛡️','Modération','Faire partie de l’équipe de modération'],regular:['🌳','Habitant actif','Avoir 5 publications communautaires'],creative:['🎨','Artiste du village','Avoir 3 photos dans la galerie'],helper:['💝','Grand cœur','Répondre à 3 demandes d’aide différentes'],friendly:['💬','Voisin chaleureux','Commenter 5 publications différentes d’autres membres, hors visites'],competitor:['🎗️','Habitué des concours','Terminer 3 concours avec une participation valide']};
 let featureReady=false, follows=new Set(), badgesByUser=new Map(), notifOffset=0, notifBusy=false, focusedPost=null, selectedContest=null, serverDelta=0;
 
 let rulesData=null,adminIds=new Set(),contestView='active',historyPage=0;
+let moderatorIds=new Set(),moderator=false,pinnedId=null,focusedMember=null,memberTerm='',memberPage=0;
+let calendarDate=new Date(),calendarDay=null,eventEditing=null;
 let client,user,member,admin=false,busy=false,tab='tout',offset=0;
 const openComments=new Set();
 function node(tag,cls,value){const e=document.createElement(tag);if(cls)e.className=cls;if(value!==undefined)e.textContent=String(value);return e}
@@ -29,8 +31,14 @@ function check(res){ensure();if(res.error)throw res.error;return res.data}
 async function run(fn){if(busy)return;busy=true;$('community').setAttribute('aria-busy','true');try{ensure();await fn()}catch(e){status(errorText(e),true)}finally{busy=false;$('community').removeAttribute('aria-busy')}}
 function empty(message){return node('p','v-empty',message)}
 function badge(s){return node('span','v-tag',s)}
-function nameWithRole(element,name,id){element.textContent=name;if(adminIds.has(id)||(id===user?.id&&admin))element.append(node('span','v-admin-badge','👑 Admin'))}
-function authorBlock(p,meta='',id=p?.user_id){const h=node('header');h.append(node('span','v-avatar',p?.avatar||'🌟'));const info=node('div'),name=node('strong','');nameWithRole(name,p?.nickname||'Membre du village',id);info.append(name,node('small','',meta));h.append(info);return h}
+function nameWithRole(element,name,id,clickable=false){
+ element.replaceChildren();
+ if(clickable&&id){const link=button(name,()=>run(()=>openMember(id)),'v-name-link');link.setAttribute('aria-label','Voir le profil de '+name);element.append(link)}else element.textContent=name;
+ if(adminIds.has(id)||(id===user?.id&&admin))element.append(node('span','v-admin-badge','👑 Admin'));
+ else if(moderatorIds.has(id))element.append(node('span','v-mod-badge','🛡️ Modérateur'));
+}
+async function openMember(id){focusedPost=null;focusedMember=id;tab='membres';openComments.clear();tabUI();await refresh()}
+function authorBlock(p,meta='',id=p?.user_id){const h=node('header');h.append(node('span','v-avatar',p?.avatar||'🌟'));const info=node('div'),name=node('strong','');nameWithRole(name,p?.nickname||'Membre du village',id,true);info.append(name,node('small','',meta));h.append(info);return h}
 function editedDate(p){return date(p.created_at)+(p.edited_at?' · modifié':'')}
 async function readRules(){
  const d=check(await client.rpc('dm_v3_rules'));
@@ -65,7 +73,7 @@ function profileForm(edit=false){
 }
 function showMember(){
  $('profileEditor').hidden=true;$('community').hidden=false;$('myAvatar').textContent=member.avatar;nameWithRole($('myName'),member.nickname,member.user_id);$('rulesGate').hidden=true;
- $('adminTab').hidden=!admin;$('announceOption').hidden=!admin;$('announceOption').disabled=!admin;
+ $('adminTab').hidden=!(admin||moderator);$('announceOption').hidden=!admin;$('announceOption').disabled=!admin;
 }
 $('profileForm').addEventListener('submit',e=>{e.preventDefault();run(async()=>{
  const changes={user_id:ensure(),nickname:field('nickname'),avatar:field('avatar'),platform:field('platform'),dlc:field('dlc'),favorite:field('favorite'),bio:field('bio')};
@@ -169,7 +177,9 @@ async function comments(p,section){
  section.append(form);
 }
 function renderPost(p,liked){
- const card=node('article','v-post');card.append(authorBlock(p.author,editedDate(p),p.author_id),badge(LABEL[p.kind]),node('p','',p.body));
+ const pinned=p.id===pinnedId,card=node('article','v-post'+(pinned?' v-pinned':''));
+ if(pinned)card.append(node('div','v-pin-label','📌 Annonce épinglée'));
+ card.append(authorBlock(p.author,editedDate(p),p.author_id),badge(LABEL[p.kind]),node('p','',p.body));
  if(p.kind==='photo'&&p.photo_path){const img=node('img','v-image');img.alt='Photo partagée par un membre';img.loading='lazy';img.hidden=true;card.append(img);signedImage(p.photo_path,img)}
  if(p.kind==='visite'){
   const visit=node('div','v-code');visit.dataset.expiry=p.expires_at;
@@ -192,6 +202,10 @@ function renderPost(p,liked){
  if(p.kind!=='visite'||Date.parse(p.expires_at)>Date.now()){actions.append(like,toggle);if(!section.hidden)comments(p,section).catch(e=>status(errorText(e),true))}
  if(p.author_id!==user.id)actions.append(button('Signaler',()=>run(()=>report(p.id))));
  if(p.author_id===user.id||admin)actions.append(button(p.kind==='visite'?'Fermer la visite':'Supprimer',()=>run(()=>removePost(p)),'v-danger'));
+ if(admin&&p.kind==='annonce')actions.append(button(pinned?'Désépingler':'📌 Épingler',()=>run(async()=>{
+  if(!pinned&&pinnedId&& !confirm('Remplacer l’annonce épinglée ? L’ancienne restera publiée.'))return;
+  check(await client.rpc('dm_v4_pin_announcement',{target:p.id,enabled:!pinned}));await refresh();status(pinned?'Annonce désépinglée.':'Annonce épinglée en haut du fil.');
+ })));
  if(featureReady&&p.author_id!==user.id)actions.append(followButton(p.author_id));
  const editor=p.author_id===user.id&&(p.kind!=='visite'||Date.parse(p.expires_at)>Date.now())?editPanel(p,'post'):null;
  if(editor)actions.append(button('Modifier',()=>{editor.hidden=!editor.hidden}));
@@ -205,6 +219,9 @@ async function loadFeed(reset=true){
   query=query.in('author_id',[...follows]);
  }else if(tab!=='tout')query=query.eq('kind',tab);
  const posts=check(await query);
+ const showPin=!!pinnedId&&(tab==='tout'||tab==='annonce');
+ let pin=null;
+ if(reset&&showPin)pin=check(await client.from('dm_v_posts').select(POST).eq('id',pinnedId).maybeSingle());
  if(reset){
   $('feed').replaceChildren();
   if(tab==='abonnements'){
@@ -215,18 +232,29 @@ async function loadFeed(reset=true){
    $('feed').append(summary,node('h3','v-admin-title','Publications des membres suivis'));
   }
  }
- if(!posts.length&&reset)$('feed').append(empty('Aucune publication ici pour le moment. Sois le premier à participer !'));
- const liked=posts.length?check(await client.from('dm_v_likes').select('post_id').eq('user_id',ensure()).in('post_id',posts.map(p=>p.id))):[];
+ if(!posts.length&&!pin&&reset)$('feed').append(empty('Aucune publication ici pour le moment. Sois le premier à participer !'));
+ const visible=[...(pin?[pin]:[]),...posts.filter(p=>!showPin||p.id!==pinnedId)];
+ const liked=visible.length?check(await client.from('dm_v_likes').select('post_id').eq('user_id',ensure()).in('post_id',visible.map(p=>p.id))):[];
  const set=new Set(liked.map(x=>x.post_id));
- for(const p of posts)$('feed').append(renderPost(p,set.has(p.id)));
+ for(const p of visible)$('feed').append(renderPost(p,set.has(p.id)));
  offset+=posts.length;$('more').hidden=posts.length<LIMIT;
 }
-function renderMember(p,bans=null){
+function roleControl(p){
+ if(!admin||p.user_id===user.id||adminIds.has(p.user_id))return null;
+ const mod=moderatorIds.has(p.user_id);
+ return button(mod?'Retirer le rôle de modérateur':'Nommer modérateur',()=>run(async()=>{
+  if(!confirm((mod?'Retirer les droits de modération à ':'Nommer modérateur : ')+p.nickname+' ?'))return;
+  check(await client.rpc('dm_v4_set_moderator',{target:p.user_id,enabled:!mod}));await refresh();status(mod?'Rôle de modérateur retiré.':'Modérateur nommé.');
+ }),mod?'v-danger':'')
+}
+function renderMember(p,bans=null,detail=false){
  const card=node('article','v-post v-member');card.append(authorBlock(p,p.platform||'Plateforme non renseignée'));
  if(p.dlc)card.append(node('p','','Extensions : '+p.dlc));if(p.favorite)card.append(node('p','','Personnage préféré : '+p.favorite));if(p.bio)card.append(node('p','',p.bio));
  if(p.user_id===user.id)card.append(badge('C’est toi'));
  if(featureReady){const b=memberBadges(p.user_id);if(b.children.length)card.append(b);if(!bans&&p.user_id!==user.id){const actions=node('div','v-actions');actions.append(followButton(p.user_id));card.append(actions)}}
- if(bans&&p.user_id!==user.id){const banned=bans.get(p.user_id);if(banned)card.append(node('p','v-muted','Suspendu : '+banned.reason));card.append(button(banned?'Réactiver le membre':'Suspendre le membre',()=>run(async()=>{
+ if(!detail&&!bans)card.append(button('Voir le profil',()=>run(()=>openMember(p.user_id)),'v-profile-button'));
+ if(bans||detail){const role=roleControl(p);if(role)card.append(role)}
+ if(bans&&p.user_id!==user.id&&!adminIds.has(p.user_id)){const banned=bans.get(p.user_id);if(banned)card.append(node('p','v-muted','Suspendu : '+banned.reason));card.append(button(banned?'Réactiver le membre':'Suspendre le membre',()=>run(async()=>{
   if(banned){if(!confirm('Réactiver ce membre ?'))return;check(await client.from('dm_v_bans').delete().eq('user_id',p.user_id))}
   else{const reason=prompt('Motif de la suspension (200 caractères maximum)');if(!reason?.trim())return;check(await client.from('dm_v_bans').insert({user_id:p.user_id,reason:reason.trim().slice(0,200)}))}
   await refresh();status('Modération enregistrée.');
@@ -234,17 +262,38 @@ function renderMember(p,bans=null){
  return card;
 }
 async function members(){
- const data=check(await client.from('dm_v_profiles').select(P).order('nickname').limit(100));
- if(featureReady)await loadBadges(data.map(p=>p.user_id));
- $('feed').replaceChildren(...data.map(p=>renderMember(p)));if(data.length===100)$('feed').append(node('p','v-muted','100 premiers membres affichés.'));if(!data.length)$('feed').append(empty('Aucun membre pour le moment.'));
+ const root=$('feed');root.replaceChildren();
+ const form=node('form','v-member-search'),input=node('input');input.type='search';input.maxLength=30;input.value=memberTerm;input.placeholder='Rechercher un pseudo';input.setAttribute('aria-label','Rechercher un pseudo');
+ const send=node('button','primary','Rechercher');send.type='submit';form.append(input,send);
+ form.addEventListener('submit',e=>{e.preventDefault();run(async()=>{memberTerm=input.value.trim();memberPage=0;await refresh()})});
+ if(memberTerm)form.append(button('Effacer',()=>run(async()=>{memberTerm='';memberPage=0;await refresh()})));
+ root.append(form);
+ const result=check(await client.rpc('dm_v4_find_members',{term:memberTerm,page_offset:memberPage*20}));
+ const data=result.slice(0,20);
+ if(featureReady&&data.length)await loadBadges(data.map(p=>p.user_id));
+ if(!data.length)root.append(empty('Aucun membre trouvé.'));
+ for(const p of data)root.append(renderMember(p));
+ const paging=node('div','v-actions');if(memberPage>0)paging.append(button('‹ Précédent',()=>run(async()=>{memberPage--;await refresh()})));if(result.length>20)paging.append(button('Suivant ›',()=>run(async()=>{memberPage++;await refresh()})));if(paging.children.length)root.append(paging);
+}
+async function memberProfile(id){
+ const root=$('feed');$('feedTitle').textContent='Profil du membre';root.replaceChildren(button('‹ Retour aux membres',()=>run(async()=>{focusedMember=null;tabUI();await refresh()})));
+ const p=check(await client.from('dm_v_profiles').select(P).eq('user_id',id).maybeSingle());
+ if(!p){root.append(empty('Ce profil n’est plus disponible.'));return}
+ if(featureReady)await loadBadges([id]);
+ const profile=renderMember(p,null,true);profile.className+=' v-profile-detail';root.append(profile,node('h3','v-admin-title','Publications récentes'));
+ const posts=check(await client.from('dm_v_posts').select(POST).eq('author_id',id).in('kind',['message','photo','aide','idee','annonce']).order('created_at',{ascending:false}).limit(10));
+ if(!posts.length){root.append(empty('Aucune publication récente.'));return}
+ const liked=check(await client.from('dm_v_likes').select('post_id').eq('user_id',ensure()).in('post_id',posts.map(p=>p.id)));
+ const set=new Set(liked.map(x=>x.post_id));for(const post of posts)root.append(renderPost(post,set.has(post.id)));
 }
 async function administration(){
- if(!admin)throw Error('Accès réservé à la modération.');
+ if(!admin&&!moderator)throw Error('Accès réservé à la modération.');
  const reports=check(await client.from('dm_v_reports').select('id,post_id,comment_id,reason,created_at,reported_body,reporter:dm_v_profiles!dm_v_reports_reporter_id_fkey(nickname),post:dm_v_posts!dm_v_reports_post_id_fkey('+POST+'),comment:dm_v_comments!dm_v_reports_comment_id_fkey(id,body,author_id)').order('created_at',{ascending:false}).limit(100));
- const bans=check(await client.from('dm_v_bans').select('user_id,reason').limit(1000));
- const people=check(await client.from('dm_v_profiles').select(P).order('nickname').limit(100));
+ const bans=admin?check(await client.from('dm_v_bans').select('user_id,reason').limit(1000)):[];
+ const people=admin?check(await client.from('dm_v_profiles').select(P).order('nickname').limit(100)):[];
  const root=$('feed');root.replaceChildren(node('h3','v-admin-title','Signalements'));
- if(featureReady){const actions=node('div','v-actions');actions.append(button('🏆 Gérer les concours',()=>run(()=>switchTab('concours')),'primary'));root.append(actions);await loadBadges(people.map(p=>p.user_id))}
+ if(admin&&featureReady){const actions=node('div','v-actions');actions.append(button('🏆 Gérer les concours',()=>run(()=>switchTab('concours')),'primary'),button('📅 Gérer les événements',()=>run(()=>switchTab('agenda'))),button('👥 Rechercher un membre',()=>run(()=>switchTab('membres'))));root.append(actions);await loadBadges(people.map(p=>p.user_id))}
+ if(!admin)root.append(node('p','v-muted','Tu peux classer les signalements et retirer les contenus signalés des membres ordinaires. Les décisions concernant l’équipe restent réservées à l’administrateur.'));
 
  if(!reports.length)root.append(empty('Aucun signalement en attente.'));
  for(const r of reports){
@@ -256,7 +305,8 @@ async function administration(){
   else if(r.post)actions.append(button('Supprimer la publication',()=>run(()=>removePost(r.post)),'v-danger'));
   card.append(actions);root.append(card);
  }
- root.append(node('h3','v-admin-title','Membres et suspensions'));
+ if(!admin)return;
+ root.append(node('h3','v-admin-title','Membres, rôles et suspensions'));
  const map=new Map(bans.map(b=>[b.user_id,b]));for(const p of people)root.append(renderMember(p,map));
  if(people.length===100)root.append(node('p','v-muted','100 premiers membres affichés.'));
 }
@@ -264,10 +314,17 @@ async function refresh(){
  ensure();$('more').hidden=true;
  if(check(await client.rpc('dm_v_is_banned'))){$('community').hidden=true;$('profileEditor').hidden=true;$('rulesGate').hidden=true;status('Ton accès au village est suspendu. Ton espace personnel reste disponible.',true);return}
  if(!(await readRules()).accepted){showRulesGate();return}
- adminIds=new Set(check(await client.rpc('dm_v3_admin_ids'))||[]);nameWithRole($('myName'),member.nickname,member.user_id);
+ const roles=check(await client.rpc('dm_v4_roles'));if(!roles||!Array.isArray(roles.admins)||!Array.isArray(roles.moderators))throw Error('Les rôles du village sont indisponibles.');
+ adminIds=new Set(roles.admins);moderatorIds=new Set(roles.moderators);admin=adminIds.has(user.id);moderator=moderatorIds.has(user.id);
+ $('adminTab').hidden=!(admin||moderator);$('adminTab').textContent=admin?'🛡️ Administration':'🛡️ Modération';$('announceOption').hidden=!admin;$('announceOption').disabled=!admin;
+ nameWithRole($('myName'),member.nickname,member.user_id);
+ const pin=check(await client.from('dm_v_pinned_announcement').select('post_id').eq('slot',true).maybeSingle());pinnedId=pin?.post_id||null;
  if(featureReady){await loadFollows();await updateNoticeCount()}
  if(focusedPost){await showFocusedPost(focusedPost);return}
- if(tab==='membres')await members();else if(tab==='admin')await administration();else if(tab==='concours')await contests();else if(tab==='badges')await myBadges();else if(tab==='notifications')await loadNotifications();else if(tab==='reglement')renderRules($('feed'),false);else await loadFeed();
+ if(focusedMember){await memberProfile(focusedMember);return}
+ if(tab==='admin'&&!admin&&!moderator){tab='tout';tabUI()}
+ if(tab==='admin')$('feedTitle').textContent=admin?'Administration':'Modération';
+ if(tab==='membres')await members();else if(tab==='admin')await administration();else if(tab==='concours')await contests();else if(tab==='badges')await myBadges();else if(tab==='notifications')await loadNotifications();else if(tab==='reglement')renderRules($('feed'),false);else if(tab==='agenda')await calendar();else await loadFeed();
 }
 // Les nouvelles fonctions restent isolées de la progression personnelle.
 async function initV2(){
@@ -279,11 +336,12 @@ async function initV2(){
 }
 async function switchTab(next){
  if(!Object.hasOwn(TITLE,next))return;
- tab=next;focusedPost=null;openComments.clear();tabUI();await refresh();
+ tab=next;focusedPost=null;focusedMember=null;eventEditing=null;openComments.clear();tabUI();await refresh();
 }
 $('noticeQuick').onclick=()=>run(()=>switchTab('notifications'));
 $('badgeQuick').onclick=()=>run(()=>switchTab('badges'));
 $('rulesQuick').onclick=()=>run(()=>switchTab('reglement'));
+$('calendarQuick').onclick=()=>run(()=>switchTab('agenda'));
 async function loadFollows(){
  const data=check(await client.from('dm_v_follows').select('followed_id').eq('follower_id',ensure()).limit(100));
  follows=new Set(data.map(f=>f.followed_id));
@@ -301,7 +359,7 @@ async function loadBadges(ids){
 }
 function memberBadges(id){
  const list=node('div','v-badges-small');
- for(const k of badgesByUser.get(id)||[]){if(BADGES[k]&&k!=='admin')list.append(badge(BADGES[k][0]+' '+BADGES[k][1]))}
+ for(const k of badgesByUser.get(id)||[]){if(BADGES[k]&&k!=='admin'&&k!=='moderator')list.append(badge(BADGES[k][0]+' '+BADGES[k][1]))}
  return list
 }
 async function myBadges(){
@@ -309,7 +367,7 @@ async function myBadges(){
  root.replaceChildren(node('p','v-muted','Tes badges récompensent uniquement tes activités dans le village.'));
  const grid=node('div','v-awards');
  for(const [k,[icon,title,desc]] of Object.entries(BADGES)){
-  if(k==='admin'&&!admin)continue;
+  if(k==='admin'&&!admin||k==='moderator'&&!moderator)continue;
   const item=node('article','v-award '+(mine.has(k)?'earned':'locked'));
   item.append(node('span','v-award-icon',icon),node('h3','',title),node('p','',desc),badge(mine.has(k)?'Obtenu':'À débloquer'));grid.append(item)
  }
@@ -329,7 +387,7 @@ async function openNotice(n){
  check(await client.rpc('dm_v2_mark_read',{target:n.id}));
  if(isContestNotice(n)){selectedContest=n.target_id;contestView='auto';await switchTab('concours')}
  else if(n.kind==='follow')await switchTab('membres');
- else if(n.target_id){tab='tout';focusedPost=n.target_id;openComments.clear();if(n.kind==='comment')openComments.add(n.target_id);tabUI();$('composer').hidden=true;await refresh()}
+ else if(n.target_id){tab='tout';focusedMember=null;focusedPost=n.target_id;openComments.clear();if(n.kind==='comment')openComments.add(n.target_id);tabUI();$('composer').hidden=true;await refresh()}
  else await refresh();
 }
 async function showFocusedPost(id){
@@ -382,6 +440,52 @@ function contestAdminCreate(){
   contestView='active';selectedContest=check(await client.rpc('dm_v2_create_contest',{name:title.value.trim(),details:desc.value.trim(),submission_hours:Number(sub.value),voting_hours:Number(vote.value)}));await refresh();status('Le concours est ouvert !')
  })});card.append(form);return card
 }
+function localDay(d){return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')}
+function localInput(d){return localDay(d)+'T'+String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0')}
+function eventForm(event=null){
+ const form=node('form','v-post v-form'),title=textInput(80,'Ex. : Soirée des jardins'),desc=node('textarea'),start=node('input');
+ desc.rows=3;desc.required=true;desc.maxLength=1200;start.type='datetime-local';start.required=true;
+ title.value=event?.title||'';desc.value=event?.description||'';start.value=event?localInput(new Date(event.starts_at)):localInput(new Date(Date.now()+3600000));
+ form.append(node('h3','',event?'Modifier l’événement':'Créer un événement'),formField('Titre',title),formField('Description',desc),formField('Date et heure (heure de ton appareil)',start));
+ const save=node('button','primary',event?'Enregistrer les modifications':'Publier l’événement');save.type='submit';form.append(save,button('Annuler',()=>run(async()=>{eventEditing=null;await refresh()})));
+ form.addEventListener('submit',e=>{e.preventDefault();run(async()=>{
+  const d=new Date(start.value);if(!Number.isFinite(d.getTime())||title.value.trim().length<3||desc.value.trim().length<3)throw Error('Renseigne le titre, la description et une date valide.');
+  if(!event&&d.getTime()<=Date.now())throw Error('Choisis une date future.');
+  check(await client.rpc('dm_v4_save_event',{target:event?.id||null,event_title:title.value.trim(),event_description:desc.value.trim(),event_start:d.toISOString()}));
+  calendarDate=new Date(d.getFullYear(),d.getMonth(),1);calendarDay=localDay(d);eventEditing=null;await refresh();status(event?'Événement modifié.':'Événement publié.');
+ })});return form
+}
+async function calendar(){
+ const root=$('feed'),year=calendarDate.getFullYear(),month=calendarDate.getMonth(),first=new Date(year,month,1),last=new Date(year,month+1,1);
+ const events=check(await client.from('dm_v_events').select('id,title,description,starts_at').gte('starts_at',first.toISOString()).lt('starts_at',last.toISOString()).order('starts_at',{ascending:true}).order('id',{ascending:true}).limit(1000));
+ root.replaceChildren();
+ const nav=node('div','v-calendar-nav'),monthTitle=first.toLocaleDateString('fr-FR',{month:'long',year:'numeric'});
+ nav.append(button('‹',()=>run(async()=>{calendarDate=new Date(year,month-1,1);calendarDay=null;eventEditing=null;await refresh()})),node('h3','',monthTitle),button('›',()=>run(async()=>{calendarDate=new Date(year,month+1,1);calendarDay=null;eventEditing=null;await refresh()})));nav.children[0].setAttribute('aria-label','Mois précédent');nav.children[2].setAttribute('aria-label','Mois suivant');
+ root.append(nav);
+ const controls=node('div','v-actions');controls.append(button('Aujourd’hui',()=>run(async()=>{calendarDate=new Date();calendarDay=localDay(calendarDate);eventEditing=null;await refresh()})));
+ if(admin)controls.append(button('＋ Créer un événement',()=>run(async()=>{eventEditing='new';await refresh()}),'primary'));root.append(controls);
+ if(admin&&eventEditing)root.append(eventForm(eventEditing==='new'?null:events.find(e=>e.id===eventEditing)||null));
+ const grid=node('div','v-calendar'),byDay=new Map();
+ for(const ev of events){const key=localDay(new Date(ev.starts_at));if(!byDay.has(key))byDay.set(key,[]);byDay.get(key).push(ev)}
+ for(const day of ['Lun','Mar','Mer','Jeu','Ven','Sam','Dim'])grid.append(node('span','v-weekday',day));
+ for(let i=0;i<(first.getDay()+6)%7;i++)grid.append(node('span','v-calendar-blank',''));
+ const today=localDay(new Date());
+ for(let n=1;n<=new Date(year,month+1,0).getDate();n++){
+  const key=localDay(new Date(year,month,n)),count=byDay.get(key)?.length||0;
+  const day=button(String(n),()=>run(async()=>{calendarDay=calendarDay===key?null:key;eventEditing=null;await refresh()}),'v-day'+(count?' has-events':'')+(key===today?' today':''));
+  if(count)day.append(node('span','v-event-dot',String(count)));day.setAttribute('aria-pressed',String(calendarDay===key));day.setAttribute('aria-label',n+' '+monthTitle+(count?', '+count+' événement(s)':''));grid.append(day)
+ }root.append(grid);
+ if(calendarDay)root.append(button('Voir tout le mois',()=>run(async()=>{calendarDay=null;await refresh()})));
+ root.append(node('h3','v-admin-title',calendarDay?new Date(calendarDay+'T12:00:00').toLocaleDateString('fr-FR',{weekday:'long',day:'numeric',month:'long'}):'Événements du mois'));
+ const visible=calendarDay?byDay.get(calendarDay)||[]:events;
+ if(!visible.length)root.append(empty('Aucun événement prévu pour cette période.'));
+ for(const ev of visible){
+  const card=node('article','v-post v-event');card.append(badge(Date.parse(ev.starts_at)>Date.now()?'À venir':'Passé'),node('h3','',ev.title),node('p','v-event-date','📅 '+date(ev.starts_at)),node('p','',ev.description));
+  if(admin){const actions=node('div','v-actions');actions.append(button('Modifier',()=>run(async()=>{eventEditing=ev.id;await refresh()})),button('Supprimer',()=>run(async()=>{if(!confirm('Supprimer cet événement du calendrier ?'))return;check(await client.rpc('dm_v4_delete_event',{target:ev.id}));eventEditing=null;await refresh();status('Événement supprimé.')}),'v-danger'));card.append(actions)}
+  root.append(card)
+ }
+ if(events.length===1000)root.append(node('p','v-muted','1000 premiers événements affichés.'));
+}
 async function contests(){
  const server=check(await client.rpc('dm_v2_clock'));if(server)serverDelta=Date.parse(server)-Date.now();
  const cols='id,title,description,created_at,submit_until,vote_until,state,finished_at';
@@ -428,8 +532,8 @@ async function contests(){
    if(!confirm('Supprimer définitivement ce concours, ses résultats, participations, votes et notifications ? Les photos restent dans la galerie. Les badges liés au concours seront recalculés.'))return;
    const title=prompt('Pour confirmer la suppression, recopie exactement le titre : '+c.title);
    if(title===null)return;
-   if(title!==c.title)throw Error('Le titre ne correspond pas. Aucune suppression effectuée.');
-   check(await client.rpc('dm_v3_delete_contest',{target:c.id,confirm_title:title}));selectedContest=null;historyPage=0;await refresh();status('Concours supprimé. Les photos de la galerie sont conservées.');
+   if(title.trim().normalize('NFC')!==c.title.trim().normalize('NFC'))throw Error('Le titre ne correspond pas. Aucune suppression effectuée.');
+   check(await client.rpc('dm_v3_delete_contest',{target:c.id,confirm_title:c.title}));selectedContest=null;historyPage=0;await refresh();status('Concours supprimé. Les photos de la galerie sont conservées.');
   }),'v-danger'));header.append(actions)
  }
  root.append(header);
