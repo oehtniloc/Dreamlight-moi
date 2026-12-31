@@ -1,7 +1,10 @@
 window.DreamlightExtras=(()=>{
+function objectivesValid(v){
+ return Array.isArray(v)&&v.length<=150&&new Set(v.map(o=>o?.id)).size===v.length&&v.every(o=>o!==null&&typeof o==='object'&&!Array.isArray(o)&&typeof o.id==='string'&&/^obj-[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(o.id)&&typeof o.title==='string'&&o.title.trim().length>0&&o.title.length<=120&&['personnages','quetes','recettes','collections','animaux','decoration','autre'].includes(o.category)&&(o.ext===null||Number.isInteger(o.ext)&&o.ext>=0&&o.ext<=5)&&typeof o.note==='string'&&o.note.length<=400&&typeof o.priority==='boolean'&&typeof o.done==='boolean');
+}
 function extrasValid(v){
  const obj=x=>x!==null&&typeof x==='object'&&!Array.isArray(x),str=(x,n)=>typeof x==='string'&&x.length<=n,qty=x=>Number.isSafeInteger(x)&&x>=0&&x<=1000000000,id=x=>str(x,80)&&/^[a-zA-Z0-9_-]+$/.test(x),day=x=>str(x,10)&&/^\d{4}-\d{2}-\d{2}$/.test(x)&&Number.isFinite(Date.parse(x)),date=x=>str(x,5)&&/^\d\d-\d\d$/.test(x)&&new Date('2000-'+x+'T12:00:00').getMonth()+1===Number(x.slice(0,2))&&new Date('2000-'+x+'T12:00:00').getDate()===Number(x.slice(3)),arr=(x,f,n)=>Array.isArray(x)&&x.length<=n&&x.every(f),record=(x,f,n)=>obj(x)&&Object.keys(x).length<=n&&Object.entries(x).every(([k,y])=>id(k)&&!['__proto__','constructor','prototype'].includes(k)&&f(y)),href=x=>str(x,500)&&/^(index|animaux|collections|personnages|recettes|quotidien|royaume|musee|evenements|cadeaux|exploration)\.html(\?q=[A-Za-z0-9%._~!()*'-]+)?(#[a-zA-Z0-9_-]+)?$/.test(x);
- return obj(v)&&v.schema===1&&record(v.money,qty,100)&&record(v.goals,qty,100)&&arr(v.movements,x=>obj(x)&&id(x.id)&&id(x.currency)&&day(x.date)&&str(x.label,150)&&Number.isSafeInteger(x.amount)&&Math.abs(x.amount)<=1000000000,500)&&arr(v.favorites,x=>obj(x)&&href(x.href)&&str(x.label,80),40)&&record(v.trophies,qty,40)&&record(v.secrets,x=>typeof x==='boolean',100)&&arr(v.birthdays,x=>obj(x)&&id(x.id)&&str(x.name,100)&&date(x.date)&&str(x.note,300),250)&&arr(v.pins,x=>obj(x)&&id(x.id)&&str(x.place,160)&&qty(x.ext)&&x.ext<=5&&str(x.name,100)&&str(x.note,500),250)&&arr(v.opened,x=>str(x,200),200);
+ return obj(v)&&v.schema===1&&record(v.money,qty,100)&&record(v.goals,qty,100)&&arr(v.movements,x=>obj(x)&&id(x.id)&&id(x.currency)&&day(x.date)&&str(x.label,150)&&Number.isSafeInteger(x.amount)&&Math.abs(x.amount)<=1000000000,500)&&arr(v.favorites,x=>obj(x)&&href(x.href)&&str(x.label,80),40)&&record(v.trophies,qty,40)&&record(v.secrets,x=>typeof x==='boolean',100)&&arr(v.birthdays,x=>obj(x)&&id(x.id)&&str(x.name,100)&&date(x.date)&&str(x.note,300),250)&&arr(v.pins,x=>obj(x)&&id(x.id)&&str(x.place,160)&&qty(x.ext)&&x.ext<=5&&str(x.name,100)&&str(x.note,500),250)&&arr(v.opened,x=>str(x,200),200)&&(!Object.hasOwn(v,'objectives')||objectivesValid(v.objectives));
 }
 
  const key='dreamlightExtras-v1';
@@ -18,6 +21,14 @@ function extrasValid(v){
   const close=menu?.querySelector('.magic-close');
   const favoriteBox=document.getElementById('magic-favorites');
   if(!nav||!drawer||!close||!favoriteBox||!document.head||nav.dataset.compactMenu)return;
+  // The new personal page is available in every existing menu.
+  const progressLink=Array.from(nav.children).find(a=>a.matches('a')&&a.getAttribute('href')==='index.html#progression');
+  if(progressLink&&!Array.from(nav.children).some(a=>a.matches('a')&&a.getAttribute('href')==='index.html#objectifs')){
+   const link=document.createElement('a'),icon=document.createElement('span');
+   link.href='index.html#objectifs';icon.textContent='📜';icon.setAttribute('aria-hidden','true');
+   link.append(icon,document.createTextNode('Mon carnet d’objectifs'));
+   link.addEventListener('click',()=>menu.open=false);progressLink.after(link);
+  }
   const styles={
    'Aujourd’hui':['☀️','#FFD36D'],
    'Mon aventure':['📖','#B994E9'],
@@ -158,4 +169,98 @@ function extrasValid(v){
  }
  if(typeof document!=='undefined'){setupCompactMenu();favorites();document.getElementById('magic-menu')?.addEventListener('toggle',favorites);window.addEventListener('dreamlight-storage',e=>{if(e.key===key||e.key===null)favorites()});window.addEventListener('pageshow',favorites);landing()}
  return {key,defaults,read,change,favorites,valid:extrasValid};
+})();
+
+// Carnet d’objectifs personnel : aucune écriture à l’ouverture.
+(function(){
+ 'use strict';
+ if(typeof document==='undefined')return;
+ const root=document.getElementById('objectiveHome');if(!root)return;
+ const X=window.DreamlightExtras,by=id=>document.getElementById('goal-'+id);
+ const categories={autre:'Autre',personnages:'Personnages',quetes:'Quêtes',recettes:'Recettes',collections:'Collections',animaux:'Animaux',decoration:'Décoration'};
+ const worlds=['Jeu de base','A Rift in Time','The Storybook Vale','Wishblossom Ranch','Honeyglow Woods','The Keepsake Sea'];
+ const max=150,form=by('form'),list=by('list'),add=by('add');
+ let items=[],filter='todo',editing=null,loaded=false;
+ function make(tag,classname,value){const e=document.createElement(tag);if(classname)e.className=classname;if(value!==undefined)e.textContent=value;return e}
+ function status(message,error=false){const e=by('status');e.textContent=message;e.hidden=!message;e.dataset.error=String(error)}
+ function action(name,cls,callback){const b=make('button','goal-btn '+cls,name);b.type='button';b.addEventListener('click',callback);return b}
+ function render(){
+  const done=items.filter(o=>o.done).length,todo=items.length-done,pct=items.length?Math.round(done/items.length*100):0;
+  by('count').textContent=loaded?todo+' à faire · '+done+' terminé'+(done===1?'':'s'):'Objectifs indisponibles';
+  by('progress').setAttribute('aria-valuenow',String(pct));by('progress').querySelector('span').style.width=pct+'%';
+  by('todo').textContent='À faire ('+todo+')';by('done').textContent='Terminés ('+done+')';
+  for(const key of ['todo','done'])by(key).setAttribute('aria-pressed',String(filter===key));
+  add.disabled=!loaded||items.length>=max&&!editing;by('save').disabled=!loaded;
+  list.replaceChildren();
+  if(!loaded)return;
+  const shown=items.filter(o=>o.done===(filter==='done')).sort((a,b)=>Number(b.priority)-Number(a.priority));
+  if(!shown.length){list.append(make('p','goal-empty',filter==='done'?'Aucun objectif terminé pour le moment.':'Aucun objectif à faire. Crée ton prochain objectif !'));return}
+  for(const o of shown){
+   const card=make('article','goal-card');card.dataset.priority=String(o.priority);card.dataset.done=String(o.done);
+   const label=make('label','goal-check'),check=make('input'),title=make('strong','',o.title);
+   check.type='checkbox';check.checked=o.done;label.append(check,title);card.append(label);
+   check.addEventListener('change',()=>{
+    const done=check.checked;
+    if(!commit(a=>{const target=find(a,o.id);target.done=done},done?'Objectif terminé !':'Objectif remis à faire.'))check.checked=o.done;
+   });
+   const tags=make('div','goal-tags');
+   if(o.priority)tags.append(make('span','goal-tag goal-star','⭐ Prioritaire'));
+   tags.append(make('span','goal-tag',categories[o.category]));
+   if(o.ext!==null)tags.append(make('span','goal-tag',worlds[o.ext]));
+   card.append(tags);
+   if(o.note)card.append(make('p','goal-note',o.note));
+   const actions=make('div','goal-actions');
+   actions.append(action('Modifier','',()=>openEditor(o)),action('Supprimer','goal-delete',()=>{
+    if(!window.confirm('Supprimer définitivement cet objectif ?'))return;
+    if(commit(a=>{find(a,o.id);a.splice(a.findIndex(x=>x.id===o.id),1)},'Objectif supprimé.')&&editing?.id===o.id)closeEditor();
+   }));
+   card.append(actions);list.append(card);
+  }
+ }
+ function find(a,id){const target=a.find(o=>o.id===id);if(!target)throw Error('Cet objectif n’existe plus. Actualise la page.');return target}
+ function load(){
+  try{const data=X.read();items=data.objectives??[];loaded=true;if(by('status').dataset.error==='true')status('')}
+  catch{items=[];loaded=false;status('Impossible de lire tes objectifs. Aucune sauvegarde n’a été modifiée.',true)}
+  render();
+ }
+ function commit(fn,message){
+  if(!loaded)return false;
+  try{
+   const next=X.change(v=>{const a=v.objectives??[];fn(a);v.objectives=a});items=next.objectives;
+  }catch(e){status(e.message||'Enregistrement impossible. Réessaie.',true);return false}
+  render();status(message);return true;
+ }
+ function closeEditor(){editing=null;form.hidden=true;form.reset();add.setAttribute('aria-expanded','false');render()}
+ function openEditor(o=null){
+  if(!loaded)return;
+  if(!o&&items.length>=max){status('Tu as atteint la limite de 150 objectifs. Supprime un objectif pour en ajouter un.',true);return}
+  editing=o?{...o}:null;form.reset();by('editor-title').textContent=o?'Modifier mon objectif':'Nouvel objectif';
+  by('name').value=o?.title??'';by('category').value=o?.category??'autre';by('world').value=o?.ext==null?'':String(o.ext);by('note').value=o?.note??'';by('priority').checked=o?.priority??false;
+  form.hidden=false;add.setAttribute('aria-expanded','true');status('');by('name').focus();
+ }
+ function uid(){
+  if(window.crypto?.randomUUID)return 'obj-'+window.crypto.randomUUID();
+  const a=new Uint8Array(16);window.crypto.getRandomValues(a);a[6]=(a[6]&15)|64;a[8]=(a[8]&63)|128;
+  const s=Array.from(a,x=>x.toString(16).padStart(2,'0')).join('');return 'obj-'+s.slice(0,8)+'-'+s.slice(8,12)+'-'+s.slice(12,16)+'-'+s.slice(16,20)+'-'+s.slice(20);
+ }
+ form.addEventListener('submit',e=>{
+  e.preventDefault();if(!loaded)return;
+  const title=by('name').value.trim();if(!title){status('Écris un objectif avant de l’enregistrer.',true);return}
+  const fields={title,category:by('category').value,ext:by('world').value===''?null:Number(by('world').value),note:by('note').value.trim(),priority:by('priority').checked};
+  let savedDone=false;
+  if(commit(a=>{
+   if(editing){
+    const target=find(a,editing.id);
+    // Keep a completion change made from another tab, but don't overwrite a newer edit.
+    for(const k of ['title','category','ext','note','priority'])if(target[k]!==editing[k])throw Error('Cet objectif a été modifié ailleurs. Annule puis rouvre-le.');
+    Object.assign(target,fields);savedDone=target.done;
+   }else{if(a.length>=max)throw Error('Limite de 150 objectifs atteinte.');a.unshift({id:uid(),...fields,done:false})}
+  },editing?'Objectif modifié.':'Objectif ajouté.')){filter=savedDone?'done':'todo';closeEditor()}
+ });
+ add.addEventListener('click',()=>openEditor());by('cancel').addEventListener('click',closeEditor);
+ for(const key of ['todo','done'])by(key).addEventListener('click',()=>{filter=key;render()});
+ function visibleLoad(){if(location.hash==='#objectifs')load()}
+ window.addEventListener('hashchange',visibleLoad);window.addEventListener('pageshow',visibleLoad);
+ window.addEventListener('dreamlight-storage',e=>{if(e.key===X.key||e.key===null)visibleLoad()});
+ visibleLoad();
 })();
