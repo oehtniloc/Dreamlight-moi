@@ -6,13 +6,13 @@ const $=id=>document.getElementById(id);
 const PROJECT='https://zpmvgqaaypednbwnjkom.supabase.co';
 const KEY='sb_publishable_dqS0BBnB_74gCq9gVvFZWg_MDsv5kO3';
 const BUCKET='dm-village-photos';
-const LABEL={message:'Publication',photo:'Photo',visite:'Visite multijoueur',aide:'Entraide',idee:'Boîte à idées',annonce:'Annonce officielle'};
-const TITLE={tout:'Fil du village',photo:'Galerie de photos',visite:'Visites multijoueurs',aide:'Entraide',idee:'Boîte à idées',annonce:'Annonces',membres:'Les membres du village',admin:'Administration',concours:'Concours de décoration',abonnements:'Mes abonnements',badges:'Mes badges',notifications:'Notifications',reglement:'Règlement du village',agenda:'Calendrier du village'};
+const LABEL={message:'Publication',photo:'Photo',visite:'Visite multijoueur',aide:'Entraide',idee:'Boîte à idées',annonce:'Annonce officielle',sondage:'Sondage'};
+const TITLE={tout:'Fil du village',photo:'Galerie de photos',visite:'Visites multijoueurs',aide:'Entraide',idee:'Boîte à idées',annonce:'Annonces',membres:'Les membres du village',admin:'Administration',concours:'Concours de décoration',abonnements:'Mes abonnements',badges:'Mes badges',notifications:'Notifications',reglement:'Règlement du village',agenda:'Calendrier du village',sondage:'Sondages du village',statistiques:'Statistiques du village',noticeSettings:'Réglages des notifications'};
 const IDEA={proposee:'Proposée',etudiee:'En étude',acceptee:'Acceptée',realisee:'Réalisée',refusee:'Refusée'};
 const P='user_id,nickname,avatar,platform,dlc,favorite,bio';
 const POST='id,author_id,kind,body,photo_path,visit_code,expires_at,created_at,edited_at,idea_status,author:dm_v_profiles!dm_v_posts_author_id_fkey(nickname,avatar),likes:dm_v_likes(count),comments:dm_v_comments(count)';
 const LIMIT=15;
-const SPECIAL=['membres','admin','concours','abonnements','badges','notifications','reglement','agenda'];
+const SPECIAL=['membres','admin','concours','abonnements','badges','notifications','reglement','agenda','sondage','statistiques','noticeSettings'];
 const BADGES={admin:['👑','Administration','Équipe du village'],first:['✨','Premier partage','Publier dans le village'],photo:['📸','Photographe','Partager une photo'],help:['🤝','Entraide','Répondre à une demande d’aide'],participant:['🎖️','Participation','Terminer un concours avec une participation valide'],winner:['🏆','Champion du village','Gagner un concours avec au moins une voix'],moderator:['🛡️','Modération','Faire partie de l’équipe de modération'],regular:['🌳','Habitant actif','Avoir 5 publications communautaires'],creative:['🎨','Artiste du village','Avoir 3 photos dans la galerie'],helper:['💝','Grand cœur','Répondre à 3 demandes d’aide différentes'],friendly:['💬','Voisin chaleureux','Commenter 5 publications différentes d’autres membres, hors visites'],competitor:['🎗️','Habitué des concours','Terminer 3 concours avec une participation valide']};
 let featureReady=false, follows=new Set(), badgesByUser=new Map(), notifOffset=0, notifBusy=false, focusedPost=null, selectedContest=null, serverDelta=0;
 
@@ -116,7 +116,7 @@ async function compress(file){
 }
 $('postForm').addEventListener('submit',e=>{e.preventDefault();run(async()=>{
  const id=ensure(),kind=field('kind'),body=field('postBody');if(!body)throw Error('Écris un message avant de publier.');
- if(!Object.hasOwn(LABEL,kind)||kind==='annonce'&&!admin)throw Error('Type de publication non autorisé.');
+ if(!Object.hasOwn(LABEL,kind)||kind==='sondage'||kind==='annonce'&&!admin)throw Error('Type de publication non autorisé.');
  if(kind==='visite'){
   const code=field('visitCode').toUpperCase();
   if(!/^[A-Z0-9]{4,12}$/.test(code))throw Error('Vérifie ton code de visite.');
@@ -181,6 +181,7 @@ function renderPost(p,liked){
  if(pinned)card.append(node('div','v-pin-label','📌 Annonce épinglée'));
  card.append(authorBlock(p.author,editedDate(p),p.author_id),badge(LABEL[p.kind]),node('p','',p.body));
  if(p.kind==='photo'&&p.photo_path){const img=node('img','v-image');img.alt='Photo partagée par un membre';img.loading='lazy';img.hidden=true;card.append(img);signedImage(p.photo_path,img)}
+ if(p.kind==='sondage')card.append(pollPanel(p));
  if(p.kind==='visite'){
   const visit=node('div','v-code');visit.dataset.expiry=p.expires_at;
   if(Date.parse(p.expires_at)>Date.now()){visit.append(node('div','', 'Code de visite'),node('strong','',p.visit_code),node('small','','Ferme à '+date(p.expires_at)))}else visit.append(node('span','','Visite terminée'));
@@ -207,7 +208,7 @@ function renderPost(p,liked){
   check(await client.rpc('dm_v4_pin_announcement',{target:p.id,enabled:!pinned}));await refresh();status(pinned?'Annonce désépinglée.':'Annonce épinglée en haut du fil.');
  })));
  if(featureReady&&p.author_id!==user.id)actions.append(followButton(p.author_id));
- const editor=p.author_id===user.id&&(p.kind!=='visite'||Date.parse(p.expires_at)>Date.now())?editPanel(p,'post'):null;
+ const editor=p.author_id===user.id&&p.kind!=='sondage'&&(p.kind!=='visite'||Date.parse(p.expires_at)>Date.now())?editPanel(p,'post'):null;
  if(editor)actions.append(button('Modifier',()=>{editor.hidden=!editor.hidden}));
  card.append(actions);if(editor)card.append(editor);card.append(section);return card;
 }
@@ -224,6 +225,7 @@ async function loadFeed(reset=true){
  if(reset&&showPin)pin=check(await client.from('dm_v_posts').select(POST).eq('id',pinnedId).maybeSingle());
  if(reset){
   $('feed').replaceChildren();
+  if(tab==='sondage')$('feed').append(pollForm());
   if(tab==='abonnements'){
    const people=check(await client.from('dm_v_profiles').select(P).in('user_id',[...follows]).order('nickname').limit(100));
    const summary=node('section','v-post');summary.append(node('h3','','Membres suivis ('+people.length+')'));
@@ -281,7 +283,7 @@ async function memberProfile(id){
  if(!p){root.append(empty('Ce profil n’est plus disponible.'));return}
  if(featureReady)await loadBadges([id]);
  const profile=renderMember(p,null,true);profile.className+=' v-profile-detail';root.append(profile,node('h3','v-admin-title','Publications récentes'));
- const posts=check(await client.from('dm_v_posts').select(POST).eq('author_id',id).in('kind',['message','photo','aide','idee','annonce']).order('created_at',{ascending:false}).limit(10));
+ const posts=check(await client.from('dm_v_posts').select(POST).eq('author_id',id).in('kind',['message','photo','aide','idee','annonce','sondage']).order('created_at',{ascending:false}).limit(10));
  if(!posts.length){root.append(empty('Aucune publication récente.'));return}
  const liked=check(await client.from('dm_v_likes').select('post_id').eq('user_id',ensure()).in('post_id',posts.map(p=>p.id)));
  const set=new Set(liked.map(x=>x.post_id));for(const post of posts)root.append(renderPost(post,set.has(post.id)));
@@ -299,6 +301,7 @@ async function administration(){
  for(const r of reports){
   const card=node('article','v-post');card.append(node('strong','','Signalé par '+(r.reporter?.nickname||'Membre')),node('small','',date(r.created_at)),node('p','','Motif : '+r.reason),node('p','',r.reported_body||r.comment?.body||r.post?.body||'Contenu non disponible'));
   const current=r.comment?.body||r.post?.body;if(r.reported_body&&current&&current!==r.reported_body)card.append(node('p','v-muted','Texte actuel (modifié après le signalement) : '+current));
+  if(!r.comment_id&&r.post?.kind==='sondage')card.append(pollPanel(r.post,true));
   if(!r.comment_id&&r.post?.photo_path){const img=node('img','v-image');img.alt='Photo signalée';img.hidden=true;card.append(img);signedImage(r.post.photo_path,img)}
   const actions=node('div','v-actions');actions.append(button('Classer',()=>run(async()=>{check(await client.from('dm_v_reports').delete().eq('id',r.id));await refresh()})));
   if(r.comment_id&&r.comment)actions.append(button('Supprimer le commentaire',()=>run(async()=>{if(confirm('Supprimer le commentaire signalé ?')){check(await client.from('dm_v_comments').delete().eq('id',r.comment_id));await refresh()}}),'v-danger'));
@@ -324,7 +327,7 @@ async function refresh(){
  if(focusedMember){await memberProfile(focusedMember);return}
  if(tab==='admin'&&!admin&&!moderator){tab='tout';tabUI()}
  if(tab==='admin')$('feedTitle').textContent=admin?'Administration':'Modération';
- if(tab==='membres')await members();else if(tab==='admin')await administration();else if(tab==='concours')await contests();else if(tab==='badges')await myBadges();else if(tab==='notifications')await loadNotifications();else if(tab==='reglement')renderRules($('feed'),false);else if(tab==='agenda')await calendar();else await loadFeed();
+ if(tab==='membres')await members();else if(tab==='admin')await administration();else if(tab==='concours')await contests();else if(tab==='badges')await myBadges();else if(tab==='notifications')await loadNotifications();else if(tab==='reglement')renderRules($('feed'),false);else if(tab==='agenda')await calendar();else if(tab==='statistiques')await communityStats();else if(tab==='noticeSettings')await noticeSettings();else await loadFeed();
 }
 // Les nouvelles fonctions restent isolées de la progression personnelle.
 async function initV2(){
@@ -342,6 +345,8 @@ $('noticeQuick').onclick=()=>run(()=>switchTab('notifications'));
 $('badgeQuick').onclick=()=>run(()=>switchTab('badges'));
 $('rulesQuick').onclick=()=>run(()=>switchTab('reglement'));
 $('calendarQuick').onclick=()=>run(()=>switchTab('agenda'));
+$('pollQuick').onclick=()=>run(()=>switchTab('sondage'));
+$('statsQuick').onclick=()=>run(()=>switchTab('statistiques'));
 async function loadFollows(){
  const data=check(await client.from('dm_v_follows').select('followed_id').eq('follower_id',ensure()).limit(100));
  follows=new Set(data.map(f=>f.followed_id));
@@ -376,16 +381,18 @@ async function myBadges(){
 async function updateNoticeCount(){
  if(!featureReady||notifBusy)return;
  notifBusy=true;
- try{const r=await client.from('dm_v_notifications').select('id',{count:'exact',head:true}).eq('recipient_id',ensure()).is('read_at',null);check(r);
+ try{try{check(await client.rpc('dm_v5_event_reminders'))}catch{/* Les rappels ne bloquent pas le compteur. */}
+  const r=await client.from('dm_v_notifications').select('id',{count:'exact',head:true}).eq('recipient_id',ensure()).is('read_at',null);check(r);
   const n=r.count||0;$('noticeCount').hidden=!n;$('noticeCount').textContent=n>99?'99+':String(n);
   $('noticeQuick').setAttribute('aria-label','Notifications, '+n+' non lues');
  }catch{/* Le compteur ne bloque jamais les autres rubriques. */}finally{notifBusy=false}
 }
-const NOTICE={like:'a aimé ou voté pour ta publication.',comment:'a commenté ta publication.',follow:'suit maintenant ton profil.',follow_post:'a publié dans le village.',announcement:'a publié une annonce officielle.',idea:'a mis à jour le statut de ton idée.',contest:'a ouvert un nouveau concours !',winner:'Félicitations ! Tu as gagné un concours.',contest_result:'Les résultats de ton concours sont disponibles.'};
+const NOTICE={like:'a aimé ou voté pour ta publication.',comment:'a commenté ta publication.',follow:'suit maintenant ton profil.',follow_post:'a publié dans le village.',announcement:'a publié une annonce officielle.',idea:'a mis à jour le statut de ton idée.',contest:'a ouvert un nouveau concours !',winner:'Félicitations ! Tu as gagné un concours.',contest_result:'Les résultats de ton concours sont disponibles.',event:'a publié un nouvel événement !',event_reminder:'Un événement auquel tu participes commence dans moins de 24 heures.'};
 function isContestNotice(n){return ['contest','winner','contest_result'].includes(n.kind)}
 async function openNotice(n){
  check(await client.rpc('dm_v2_mark_read',{target:n.id}));
  if(isContestNotice(n)){selectedContest=n.target_id;contestView='auto';await switchTab('concours')}
+ else if(['event','event_reminder'].includes(n.kind)){const ev=check(await client.from('dm_v_events').select('id,starts_at').eq('id',n.target_id).maybeSingle());if(ev){calendarDate=new Date(ev.starts_at);calendarDay=localDay(calendarDate);await switchTab('agenda')}else{await switchTab('agenda');status('Cet événement n’est plus disponible.')}}
  else if(n.kind==='follow')await switchTab('membres');
  else if(n.target_id){tab='tout';focusedMember=null;focusedPost=n.target_id;openComments.clear();if(n.kind==='comment')openComments.add(n.target_id);tabUI();$('composer').hidden=true;await refresh()}
  else await refresh();
@@ -404,17 +411,104 @@ async function loadNotifications(reset=true){
  if(reset){notifOffset=0;$('feed').replaceChildren(node('p','v-muted','Chargement…'))}
  const data=check(await client.from('dm_v_notifications').select('id,kind,target_id,read_at,created_at,actor_id,actor:dm_v_profiles!dm_v_notifications_actor_id_fkey(nickname,avatar)').eq('recipient_id',ensure()).order('created_at',{ascending:false}).order('id',{ascending:false}).range(notifOffset,notifOffset+29));
  const root=$('feed');
- if(reset){root.replaceChildren();const bar=node('div','v-actions v-notice-bar');bar.append(button('Tout marquer comme lu',()=>run(async()=>{check(await client.rpc('dm_v2_mark_read',{target:null}));await refresh()})));root.append(bar)}
+ if(reset){root.replaceChildren();const bar=node('div','v-actions v-notice-bar');bar.append(button('⚙️ Réglages',()=>run(()=>switchTab('noticeSettings'))),button('Tout marquer comme lu',()=>run(async()=>{check(await client.rpc('dm_v2_mark_read',{target:null}));await refresh()})));root.append(bar)}
  if(!data.length&&reset)root.append(empty('Aucune notification pour le moment.'));
  for(const n of data){
   const card=node('article','v-post v-notice '+(n.read_at?'read':'unread'));
   const name=n.actor?.nickname||'Le village';
-  card.append(authorBlock(n.actor||{nickname:'Le village',avatar:'🔔'},date(n.created_at),n.actor_id),node('p','',(['winner','contest_result'].includes(n.kind)?'':name+' ')+(NOTICE[n.kind]||'Nouvelle activité.')));
+  card.append(authorBlock(n.actor||{nickname:'Le village',avatar:'🔔'},date(n.created_at),n.actor_id),node('p','',(['winner','contest_result','event_reminder'].includes(n.kind)?'':name+' ')+(NOTICE[n.kind]||'Nouvelle activité.')));
   if(!n.read_at)card.append(badge('Non lue'));
   const actions=node('div','v-actions');actions.append(button('Voir',()=>run(()=>openNotice(n))));if(!n.read_at)actions.append(button('Marquer comme lue',()=>run(async()=>{check(await client.rpc('dm_v2_mark_read',{target:n.id}));await refresh()})));
   card.append(actions);root.append(card)
  }
  notifOffset+=data.length;$('more').hidden=data.length<30;
+}
+const NOTICE_SETTINGS={
+ like:'♥ Réactions à mes publications',comment:'💬 Commentaires sur mes publications',follow:'👥 Nouveaux abonnés',follow_post:'📰 Publications des membres suivis',announcement:'📢 Annonces officielles',idea:'💡 Statut de mes idées',contest:'🏆 Nouveaux concours',contest_result:'🏅 Résultats de mes concours',event:'📅 Nouveaux événements',event_reminder:'🔔 Rappel des événements (moins de 24 h)'
+};
+async function noticeSettings(){
+ const root=$('feed'),settings=check(await client.rpc('dm_v5_notice_settings'))||{};
+ root.replaceChildren(button('‹ Retour aux notifications',()=>run(()=>switchTab('notifications'))));
+ const form=node('form','v-post v-form'),inputs={};
+ form.append(node('h3','','Choisis tes notifications'),node('p','v-muted','Ces réglages concernent uniquement les futures notifications dans le village. Les anciennes restent visibles. Les rappels sont vérifiés lorsque le village est ouvert.'));
+ for(const [key,label] of Object.entries(NOTICE_SETTINGS)){
+  const input=node('input');input.type='checkbox';input.checked=settings[key]!==false;inputs[key]=input;
+  const row=node('label','v-check v-setting');row.append(input,node('span','',label));form.append(row);
+ }
+ const save=node('button','primary','Enregistrer mes préférences');save.type='submit';form.append(save);
+ form.addEventListener('submit',e=>{e.preventDefault();run(async()=>{check(await client.rpc('dm_v5_save_notice_settings',{settings:Object.fromEntries(Object.entries(inputs).map(([k,i])=>[k,i.checked]))}));await refresh();status('Préférences de notifications enregistrées.')})});
+ root.append(form);
+}
+function pollForm(){
+ const form=node('form','v-post v-form'),question=textInput(200,'Ex. : Quel thème pour le prochain concours ?'),answers=[],dur=node('select');
+ question.minLength=5;form.append(node('h3','','Créer un sondage'),node('p','v-muted','Une réponse par membre. Les résultats sont visibles après avoir voté ou à la clôture.'),formField('Question',question));
+ for(let i=0;i<6;i++){const a=textInput(100,i<2?'Réponse obligatoire':'Réponse facultative');a.required=i<2;answers.push(a);form.append(formField('Choix '+(i+1)+(i<2?'':' (facultatif)'),a))}
+ for(const [v,t] of [['','Sans date de fin'],['1','1 heure'],['24','24 heures'],['72','3 jours'],['168','7 jours'],['336','14 jours']]){const o=node('option','',t);o.value=v;dur.append(o)}dur.value='';
+ form.append(formField('Durée du sondage',dur));const save=node('button','primary','Publier le sondage');save.type='submit';form.append(save);
+ form.addEventListener('submit',e=>{e.preventDefault();run(async()=>{
+  const q=question.value.trim(),a=answers.map(a=>a.value.trim()).filter(Boolean);
+  if(q.length<5||a.length<2)throw Error('Écris une question et au moins deux réponses.');
+  if(new Set(a.map(t=>t.toLocaleLowerCase('fr-FR'))).size!==a.length)throw Error('Les réponses doivent être différentes.');
+  check(await client.rpc('dm_v5_create_poll',{question:q,answers:a,deadline:dur.value?new Date(Date.now()+serverDelta+Number(dur.value)*3600000).toISOString():null}));
+  await refresh();status('Sondage publié !');
+ })});return form;
+}
+function progressBar(percent){
+ const track=node('div','v-result-track'),fill=node('div','v-result-fill');fill.setAttribute('style','width:'+Math.min(100,Math.max(0,Number(percent)||0))+'%');track.append(fill);return track;
+}
+function pollPanel(p,readonly=false){
+ const panel=node('section','v-poll');panel.append(node('p','v-muted','Chargement du sondage…'));
+ (async()=>{
+  const x=check(await client.rpc('dm_v5_poll_state',{target:p.id}));panel.replaceChildren();
+  if(!x||!Array.isArray(x.options)){panel.append(empty('Sondage indisponible.'));return}
+  panel.append(badge(x.closed?'Sondage terminé':'Votes ouverts'));
+  if(x.closes_at)panel.append(node('p','v-muted','Clôture : '+date(x.closes_at)));
+  const total=Number(x.total)||0;
+  for(const a of x.options){
+   const selected=x.mine===a.id,row=node('div','v-poll-choice');
+   const label=(selected?'✓ ':'')+a.label;
+   if(readonly||x.closed)row.append(node('strong','',label));
+   else{const b=button(label,()=>run(async()=>{check(await client.rpc('dm_v5_vote_poll',{target:p.id,selected:a.id}));await refresh();status('Vote enregistré.')}),'v-poll-vote');b.setAttribute('aria-pressed',String(selected));row.append(b)}
+   if(x.show_results){const n=Number(a.votes)||0,pct=total?Math.round(n/total*100):0;row.append(progressBar(pct),node('small','',n+' '+(n===1?'voix':'voix')+' · '+pct+' %'))}
+   panel.append(row);
+  }
+  if(x.show_results)panel.append(node('p','v-muted',total+' '+(total===1?'vote':'votes')));
+  else panel.append(node('p','v-muted','Les résultats restent masqués avant ton vote ou la clôture.'));
+  if(!readonly&&!x.closed){const actions=node('div','v-actions');
+   if(x.mine!=null)actions.append(button('Retirer mon vote',()=>run(async()=>{check(await client.rpc('dm_v5_vote_poll',{target:p.id,selected:null}));await refresh();status('Vote retiré.')})));
+   if(admin||p.author_id===user.id)actions.append(button('Clôturer le sondage',()=>run(async()=>{if(!confirm('Clôturer ce sondage définitivement ?'))return;check(await client.rpc('dm_v5_close_poll',{target:p.id}));await refresh();status('Sondage clôturé.')}),'v-danger'));
+   if(actions.children.length)panel.append(actions);
+  }
+ })().catch(()=>panel.replaceChildren(node('p','v-muted','Sondage indisponible. Actualise la page.')));
+ return panel;
+}
+async function communityStats(){
+ const root=$('feed'),data=check(await client.rpc('dm_v5_community_stats'));
+ if(!data)throw Error('Statistiques indisponibles.');
+ root.replaceChildren(node('p','v-muted','Les chiffres concernent uniquement la communauté. Ils reflètent les contenus encore présents dans le village.'));
+ const render=(values,items)=>{const grid=node('div','v-stat-grid');for(const [key,icon,label] of items){const card=node('article','v-stat');card.append(node('span','v-stat-icon',icon),node('strong','v-stat-value',Number(values[key]||0).toLocaleString('fr-FR')),node('span','v-stat-label',label));grid.append(card)}return grid};
+ root.append(render(data,[['members','👥','Membres'],['posts','📝','Publications (hors visites)'],['photos','📸','Photos'],['comments','💬','Commentaires'],['contests','🏆','Concours'],['events','📅','Événements'],['upcoming_events','✨','Événements à venir'],['signups','🎟️','Inscriptions aux événements'],['polls','📊','Sondages'],['posts_30d','🌟','Publications des 30 derniers jours']]));
+ if(admin&&data.admin){root.append(node('h3','v-admin-title','👑 Statistiques réservées à l’administration'),render(data.admin,[['new_members_30d','👥','Nouveaux membres · 30 jours'],['reports_open','🚩','Signalements en attente'],['suspended','🛡️','Membres suspendus'],['moderators','🛡️','Modérateurs']]))}
+}
+async function eventPeople(eventId,section,page=0){
+ const people=check(await client.rpc('dm_v5_event_people',{target:eventId,page_offset:page*30}));
+ section.replaceChildren(node('h3','','Participants'));
+ for(const person of people.slice(0,30)){const row=node('div','v-follow-row');row.append(authorBlock(person,''));section.append(row)}
+ if(!people.length)section.append(node('p','v-muted','Aucune inscription pour le moment.'));
+ const actions=node('div','v-actions');if(page>0)actions.append(button('‹ Précédent',()=>run(()=>eventPeople(eventId,section,page-1))));if(people.length>30)actions.append(button('Suivant ›',()=>run(()=>eventPeople(eventId,section,page+1))));if(actions.children.length)section.append(actions);
+}
+function eventRegistration(ev,enrollment){
+ const box=node('section','v-registration'),count=Number(enrollment?.participant_count||0),joined=!!enrollment?.joined,cap=ev.capacity,full=cap!=null&&count>=cap,past=Date.parse(ev.starts_at)<=Date.now()+serverDelta;
+ box.append(node('strong','',count+(cap==null?'':' / '+cap)+' '+(count===1?'participant':'participants')));
+ if(cap!=null)box.append(progressBar(count/cap*100));
+ if(joined)box.append(badge('✓ Inscrit'));else if(full&&!past)box.append(badge('Complet'));
+ const actions=node('div','v-actions'),section=node('div','v-people');section.hidden=true;
+ if(joined||!past){const join=button(joined?'Annuler ma participation':full?'Complet':'Je participe',()=>run(async()=>{
+  if(!confirm(joined?'Annuler ta participation ?':'Participer à cet événement ? Ton pseudo et ton avatar seront visibles dans la liste des participants.'))return;
+  check(await client.rpc('dm_v5_event_signup',{target:ev.id,enabled:!joined}));await refresh();status(joined?'Participation annulée.':'Inscription enregistrée !');
+ }),'primary');join.disabled=!joined&&full;actions.append(join)}
+ actions.append(button('Voir les participants',()=>run(async()=>{section.hidden=!section.hidden;if(!section.hidden)await eventPeople(ev.id,section)})));
+ box.append(actions,section);return box;
 }
 function phase(c){
  if(c.state==='cancelled')return 'cancelled';
@@ -443,21 +537,24 @@ function contestAdminCreate(){
 function localDay(d){return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')}
 function localInput(d){return localDay(d)+'T'+String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0')}
 function eventForm(event=null){
- const form=node('form','v-post v-form'),title=textInput(80,'Ex. : Soirée des jardins'),desc=node('textarea'),start=node('input');
- desc.rows=3;desc.required=true;desc.maxLength=1200;start.type='datetime-local';start.required=true;
+ const form=node('form','v-post v-form'),title=textInput(80,'Ex. : Soirée des jardins'),desc=node('textarea'),start=node('input'),capacity=node('input');
+ desc.rows=3;desc.required=true;desc.maxLength=1200;start.type='datetime-local';start.required=true;capacity.type='number';capacity.min='1';capacity.max='500';capacity.step='1';capacity.placeholder='Illimité';capacity.value=event?.capacity==null?'':String(event.capacity);
  title.value=event?.title||'';desc.value=event?.description||'';start.value=event?localInput(new Date(event.starts_at)):localInput(new Date(Date.now()+3600000));
- form.append(node('h3','',event?'Modifier l’événement':'Créer un événement'),formField('Titre',title),formField('Description',desc),formField('Date et heure (heure de ton appareil)',start));
+ form.append(node('h3','',event?'Modifier l’événement':'Créer un événement'),formField('Titre',title),formField('Description',desc),formField('Date et heure (heure de ton appareil)',start),formField('Nombre de places (facultatif)',capacity),node('p','v-muted','Laisse vide pour un nombre de places illimité. Les participants verront les pseudos des autres inscrits.'));
  const save=node('button','primary',event?'Enregistrer les modifications':'Publier l’événement');save.type='submit';form.append(save,button('Annuler',()=>run(async()=>{eventEditing=null;await refresh()})));
  form.addEventListener('submit',e=>{e.preventDefault();run(async()=>{
   const d=new Date(start.value);if(!Number.isFinite(d.getTime())||title.value.trim().length<3||desc.value.trim().length<3)throw Error('Renseigne le titre, la description et une date valide.');
   if(!event&&d.getTime()<=Date.now())throw Error('Choisis une date future.');
-  check(await client.rpc('dm_v4_save_event',{target:event?.id||null,event_title:title.value.trim(),event_description:desc.value.trim(),event_start:d.toISOString()}));
+  const cap=capacity.value.trim()===''?null:Number(capacity.value);if(cap!==null&&(!Number.isInteger(cap)||cap<1||cap>500))throw Error('Indique entre 1 et 500 places, ou laisse vide.');
+  check(await client.rpc('dm_v5_save_event',{target:event?.id||null,event_title:title.value.trim(),event_description:desc.value.trim(),event_start:d.toISOString(),max_participants:cap}));
   calendarDate=new Date(d.getFullYear(),d.getMonth(),1);calendarDay=localDay(d);eventEditing=null;await refresh();status(event?'Événement modifié.':'Événement publié.');
  })});return form
 }
 async function calendar(){
  const root=$('feed'),year=calendarDate.getFullYear(),month=calendarDate.getMonth(),first=new Date(year,month,1),last=new Date(year,month+1,1);
- const events=check(await client.from('dm_v_events').select('id,title,description,starts_at').gte('starts_at',first.toISOString()).lt('starts_at',last.toISOString()).order('starts_at',{ascending:true}).order('id',{ascending:true}).limit(1000));
+ const events=check(await client.from('dm_v_events').select('id,title,description,starts_at,capacity').gte('starts_at',first.toISOString()).lt('starts_at',last.toISOString()).order('starts_at',{ascending:true}).order('id',{ascending:true}).limit(1000));
+ const enrollment=events.length?check(await client.rpc('dm_v5_event_status',{ids:events.map(e=>e.id)})):[];
+ const byEvent=new Map((enrollment||[]).map(e=>[e.event_id,e]));
  root.replaceChildren();
  const nav=node('div','v-calendar-nav'),monthTitle=first.toLocaleDateString('fr-FR',{month:'long',year:'numeric'});
  nav.append(button('‹',()=>run(async()=>{calendarDate=new Date(year,month-1,1);calendarDay=null;eventEditing=null;await refresh()})),node('h3','',monthTitle),button('›',()=>run(async()=>{calendarDate=new Date(year,month+1,1);calendarDay=null;eventEditing=null;await refresh()})));nav.children[0].setAttribute('aria-label','Mois précédent');nav.children[2].setAttribute('aria-label','Mois suivant');
@@ -481,6 +578,7 @@ async function calendar(){
  if(!visible.length)root.append(empty('Aucun événement prévu pour cette période.'));
  for(const ev of visible){
   const card=node('article','v-post v-event');card.append(badge(Date.parse(ev.starts_at)>Date.now()?'À venir':'Passé'),node('h3','',ev.title),node('p','v-event-date','📅 '+date(ev.starts_at)),node('p','',ev.description));
+  card.append(eventRegistration(ev,byEvent.get(ev.id)));
   if(admin){const actions=node('div','v-actions');actions.append(button('Modifier',()=>run(async()=>{eventEditing=ev.id;await refresh()})),button('Supprimer',()=>run(async()=>{if(!confirm('Supprimer cet événement du calendrier ?'))return;check(await client.rpc('dm_v4_delete_event',{target:ev.id}));eventEditing=null;await refresh();status('Événement supprimé.')}),'v-danger'));card.append(actions)}
   root.append(card)
  }
