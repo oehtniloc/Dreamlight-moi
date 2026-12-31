@@ -16,3 +16,29 @@
 .v-quick #rulesQuick{grid-column:auto}
 @media(min-width:560px){.v-quick{grid-template-columns:repeat(3,minmax(0,1fr))}}
 .v-poll,.v-registration{background:#F8F3FF;border:1px solid #D9CBEA;padding:12px;border-radius:13px;margin:12px 0;display:grid;gap:8px}.v-poll .v-tag,.v-registration .v-tag{justify-self:start}.v-poll p,.v-registration p{margin:2px 0}.v-poll-choice{display:grid;gap:5px}.v-poll-vote{width:100%;text-align:left;background:#FFFDFE;color:#302747;overflow-wrap:anywhere;white-space:normal}.v-poll-vote[aria-pressed=true]{background:#E1F3FF;border:2px solid #7898EA;color:#513482}.v-result-track{height:9px;overflow:hidden;border-radius:20px;background:#E4DDF2}.v-result-fill{height:100%;border-radius:20px;background:linear-gradient(90deg,#7898EA,#B994E9,#F39EBF)}.v-setting{padding:10px 0;border-bottom:1px solid #E5D9F0;align-items:center!important}.v-stat-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:12px 0}.v-stat{background:#FFFDFE;border:1px solid #D9CBEA;border-radius:17px;padding:14px 8px;display:grid;justify-items:center;align-content:center;gap:6px;min-width:0;text-align:center;overflow-wrap:anywhere}.v-stat-icon{display:grid;place-items:center;width:44px;height:44px;border-radius:14px;background:#E1F3FF;font-size:23px}.v-stat-value{font-size:clamp(23px,6vw,32px);font-variant-numeric:tabular-nums;color:#513482}.v-stat-label{color:#5A4D70;font-size:13px}.v-people{background:#FFFDFE;padding:10px;border-radius:10px}.v-people[hidden]{display:none!important}.v-registration>.v-actions,.v-poll>.v-actions{margin-top:0}@media(min-width:650px){.v-stat-grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
+
+/* V6 — espaces indépendants et navigation communautaire. */
+#magic-topbar:has(.v-bell:not([hidden])){grid-template-columns:44px minmax(0,1fr) 44px 42px;gap:7px}
+#magic-topbar .v-bell{position:relative;display:grid;place-items:center;min-height:44px;min-width:44px;padding:0;border-radius:13px;border:1px solid #FFFFFFAA;background:#FFFDFED9;font-size:21px;line-height:1}
+.v-bell .v-count{position:absolute;top:-5px;right:-5px;min-width:20px;height:20px;border-radius:20px;padding:0 4px;display:grid;place-items:center;color:#fff;background:#513482;border:1px solid #FFFDFE;font:700 11px/1 system-ui,sans-serif}
+.v-bell[hidden],.v-bell .v-count[hidden],.v-space-grid[hidden],.v-space-tabs[hidden],.v-space-tabs button[hidden],.v-back-home[hidden]{display:none!important}
+.v-back-home{display:block;width:fit-content;margin:0 0 15px;color:#513482;font-size:13px;font-weight:650;text-decoration:none}
+.village-hero{padding:18px 20px;margin-bottom:12px}
+.village-hero .village-icon{width:44px;height:44px;font-size:25px;border-radius:13px;margin:0 0 6px}
+.village-hero h1{font-size:clamp(25px,6.2vw,34px);line-height:1.13}
+.v-space-grid{display:grid;gap:10px;margin:14px 0}
+.v-space-card{display:flex;align-items:center;text-align:left;gap:12px;min-height:92px;width:100%;padding:13px;background:#FFFDFE;border:1px solid #D7C8EB;border-radius:17px;color:#302747}
+.v-space-card:nth-child(3n+1) .v-space-icon{background:#E1F3FF}.v-space-card:nth-child(3n+2) .v-space-icon{background:#E9DBFC}.v-space-card:nth-child(3n) .v-space-icon{background:#FFF0CB}
+.v-space-icon{display:grid;place-items:center;width:51px;height:51px;flex:0 0 51px;border-radius:15px;font-size:27px}
+.v-space-copy{min-width:0;display:grid;gap:4px;flex:1}
+.v-space-copy strong{font-size:16px;line-height:1.25;color:#513482;overflow-wrap:anywhere}
+.v-space-copy small{color:#5A4D70;font-size:12px;font-weight:400;line-height:1.4;overflow-wrap:anywhere}
+.v-space-arrow{font-size:23px;color:#7052A0;flex:none}
+.v-space-tabs{display:flex;flex-wrap:wrap;gap:7px;margin:10px 0 16px}
+.v-space-tabs button{flex:1 1 auto;min-width:0;white-space:normal;padding:8px 11px;background:#FFFDFE;font-size:13px;border-radius:12px}
+.v-space-tabs button[aria-pressed=true]{background:#FFD36D;border-color:#C99B42}
+.v-profile-overview h3{margin:12px 0 2px}.v-profile-overview p{margin:0 0 12px;color:#5A4D70}
+#magic-menu nav a[hidden]{display:none!important}
+@media(min-width:650px){.v-space-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:375px){#magic-topbar:has(.v-bell:not([hidden])) .magic-brand{font-size:17px}#magic-topbar:has(.v-bell:not([hidden])){gap:4px;padding-left:4px;padding-right:4px}.v-space-card{padding:11px;gap:9px}.v-space-icon{width:43px;height:43px;flex-basis:43px;font-size:23px}}
+#magic-menu nav.royal-nav a .v-menu-label{font-size:14px;min-width:0;text-align:left}

@@ -7,28 +7,99 @@ const PROJECT='https://zpmvgqaaypednbwnjkom.supabase.co';
 const KEY='sb_publishable_dqS0BBnB_74gCq9gVvFZWg_MDsv5kO3';
 const BUCKET='dm-village-photos';
 const LABEL={message:'Publication',photo:'Photo',visite:'Visite multijoueur',aide:'Entraide',idee:'Boîte à idées',annonce:'Annonce officielle',sondage:'Sondage'};
-const TITLE={tout:'Fil du village',photo:'Galerie de photos',visite:'Visites multijoueurs',aide:'Entraide',idee:'Boîte à idées',annonce:'Annonces',membres:'Les membres du village',admin:'Administration',concours:'Concours de décoration',abonnements:'Mes abonnements',badges:'Mes badges',notifications:'Notifications',reglement:'Règlement du village',agenda:'Calendrier du village',sondage:'Sondages du village',statistiques:'Statistiques du village',noticeSettings:'Réglages des notifications'};
+const TITLE={home:'Accueil communautaire',profil:'Mon profil communautaire',statsPublic:'Statistiques du village',tout:'Fil du village',photo:'Galerie de photos',visite:'Visites multijoueurs',aide:'Entraide',idee:'Boîte à idées',annonce:'Annonces',membres:'Les membres du village',admin:'Administration',concours:'Concours de décoration',abonnements:'Mes abonnements',badges:'Mes badges',notifications:'Notifications',reglement:'Règlement du village',agenda:'Calendrier du village',sondage:'Sondages du village',statistiques:'Statistiques du village',noticeSettings:'Réglages des notifications'};
 const IDEA={proposee:'Proposée',etudiee:'En étude',acceptee:'Acceptée',realisee:'Réalisée',refusee:'Refusée'};
 const P='user_id,nickname,avatar,platform,dlc,favorite,bio';
 const POST='id,author_id,kind,body,photo_path,visit_code,expires_at,created_at,edited_at,idea_status,author:dm_v_profiles!dm_v_posts_author_id_fkey(nickname,avatar),likes:dm_v_likes(count),comments:dm_v_comments(count)';
 const LIMIT=15;
-const SPECIAL=['membres','admin','concours','abonnements','badges','notifications','reglement','agenda','sondage','statistiques','noticeSettings'];
+const SPECIAL=['membres','admin','concours','abonnements','badges','notifications','reglement','agenda','sondage','statistiques','noticeSettings','home','profil','statsPublic'];
 const BADGES={admin:['👑','Administration','Équipe du village'],first:['✨','Premier partage','Publier dans le village'],photo:['📸','Photographe','Partager une photo'],help:['🤝','Entraide','Répondre à une demande d’aide'],participant:['🎖️','Participation','Terminer un concours avec une participation valide'],winner:['🏆','Champion du village','Gagner un concours avec au moins une voix'],moderator:['🛡️','Modération','Faire partie de l’équipe de modération'],regular:['🌳','Habitant actif','Avoir 5 publications communautaires'],creative:['🎨','Artiste du village','Avoir 3 photos dans la galerie'],helper:['💝','Grand cœur','Répondre à 3 demandes d’aide différentes'],friendly:['💬','Voisin chaleureux','Commenter 5 publications différentes d’autres membres, hors visites'],competitor:['🎗️','Habitué des concours','Terminer 3 concours avec une participation valide']};
 let featureReady=false, follows=new Set(), badgesByUser=new Map(), notifOffset=0, notifBusy=false, focusedPost=null, selectedContest=null, serverDelta=0;
 
 let rulesData=null,adminIds=new Set(),contestView='active',historyPage=0;
 let moderatorIds=new Set(),moderator=false,pinnedId=null,focusedMember=null,memberTerm='',memberPage=0;
 let calendarDate=new Date(),calendarDay=null,eventEditing=null;
-let client,user,member,admin=false,busy=false,tab='tout',offset=0;
+const SPACES=[
+ {key:'village',icon:'🏘️',title:'La Place du Village',desc:'Publications, réactions et annonces officielles.',tabs:['tout','annonce']},
+ {key:'galerie',icon:'📸',title:'La Galerie enchantée',desc:'Les photos et créations des habitants de la vallée.',tabs:['photo']},
+ {key:'festivites',icon:'🎉',title:'Les Festivités royales',desc:'Calendrier, événements, concours et visites multijoueurs.',tabs:['agenda','concours','visite']},
+ {key:'conseil',icon:'🤝',title:'Le Conseil du Village',desc:'Entraide, idées et sondages pour faire grandir le village.',tabs:['aide','idee','sondage']},
+ {key:'habitants',icon:'👥',title:'Les Habitants de la vallée',desc:'Membres, abonnements et activité communautaire.',tabs:['membres','abonnements','statsPublic']},
+ {key:'profil',icon:'👤',title:'Mon profil communautaire',desc:'Ton profil, tes badges et tes préférences.',tabs:['profil','badges','notifications','noticeSettings','reglement']},
+ {key:'administration',icon:'👑',title:'L’Administration royale',desc:'Gestion des membres, signalements et statistiques.',tabs:['admin','statistiques']}
+];
+const spaceFor=t=>SPACES.find(g=>g.tabs.includes(t));
+const validTab=t=>Object.hasOwn(TITLE,t)?t:'home';
+const readRoute=()=>validTab((location.hash||'').slice(1)||'home');
+let client,user,member,admin=false,busy=false,tab=readRoute(),offset=0;
+function routeTo(t){
+ const hash=t==='home'?'':'#'+t;
+ if(typeof history!=='undefined'&&location.hash!==hash)history.pushState(null,'','village.html'+hash);
+}
+function displaySpace(t){
+ const g=spaceFor(t),name=g?.key==='administration'&&!admin?'La Modération':g?.title||'La communauté Dreamlight-moi';
+ $('spaceTitle').textContent=name;$('spaceIcon').textContent=g?.key==='administration'&&!admin?'🛡️':g?.icon||'🏘️';
+ $('spaceDescription').textContent=g?.key==='administration'&&!admin?'Examine les signalements du village.':g?.desc||'Choisis ton espace pour partager, jouer et faire vivre le village.';
+ $('communityBack').hidden=t==='home';
+ document.title=name+' · Dreamlight-moi';
+}
+function adminAllowed(){return admin||moderator}
+function tabAllowed(t){
+ if(t==='admin')return adminAllowed();
+ if(t==='statistiques')return admin;
+ return true;
+}
+function homeCards(){
+ const root=$('vQuick');root.replaceChildren();
+ for(const g of SPACES){
+  if(g.key==='administration'&&!adminAllowed())continue;
+  const title=g.key==='administration'&&!admin?'La Modération':g.title;
+  const desc=g.key==='administration'&&!admin?'Examiner les signalements.':g.desc;
+  const b=button('',()=>run(()=>switchTab(g.tabs[0])),'v-space-card');
+  b.append(node('span','v-space-icon',g.key==='administration'&&!admin?'🛡️':g.icon));
+  const words=node('span','v-space-copy');words.append(node('strong','',title),node('small','',desc));
+  b.append(words,node('span','v-space-arrow','›'));root.append(b);
+ }
+}
+function refreshMenu(){
+ $('adminMenu').hidden=!adminAllowed();
+ $('adminMenu').replaceChildren(node('span','',admin?'👑':'🛡️'),node('span','v-menu-label',admin?'Administration royale':'Modération'));
+ for(const a of document.querySelectorAll('#magic-menu nav a')){
+  const href=a.getAttribute('href')||'';
+  if(!href.startsWith('village.html'))continue;
+  const active=tab==='home'?href==='village.html':href==='village.html#'+spaceFor(tab)?.tabs[0];
+  if(active)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current');
+ }
+}
+function syncLayout(){
+ const g=spaceFor(tab),home=tab==='home';
+ $('composer').hidden=SPECIAL.includes(tab)||(tab==='annonce'&&!admin);
+ displaySpace(tab);refreshMenu();
+ $('noticeQuick').hidden=!featureReady;
+ $('vQuick').hidden=!home;$('vTabs').hidden=home||!g||g.tabs.filter(tabAllowed).length<2;
+ $('mePanel').hidden=tab!=='profil';$('feedSection').hidden=home;
+ for(const b of $('vTabs').querySelectorAll('button[data-tab]')){
+  b.hidden=!g?.tabs.includes(b.dataset.tab)||!tabAllowed(b.dataset.tab)||('v2'in b.dataset&&!featureReady);
+  b.setAttribute('aria-pressed',String(b.dataset.tab===tab));
+ }
+ if(home)homeCards();
+}
+function moveTo(next){
+ tab=tabAllowed(next)?next:'home';routeTo(tab);focusedPost=null;focusedMember=null;eventEditing=null;openComments.clear();tabUI();
+}
+function resetScroll(){
+ if(typeof window.scrollTo==='function')window.scrollTo(0,0);
+}
+
 const openComments=new Set();
 function node(tag,cls,value){const e=document.createElement(tag);if(cls)e.className=cls;if(value!==undefined)e.textContent=String(value);return e}
 function button(label,fn,cls=''){const b=node('button',cls,label);b.type='button';b.addEventListener('click',fn);return b}
-function status(s,bad=false){$('status').textContent=s;$('status').classList.toggle('account-error',bad)}
+function status(s,bad=false){$('status').hidden=!s;$('status').textContent=s;$('status').classList.toggle('account-error',bad)}
 function errorText(e){if(e?.code==='23505')return 'Ce pseudo existe déjà ou cette action a déjà été enregistrée.';if(['42P01','42883','PGRST202','PGRST205'].includes(e?.code))return 'La base du village n’est pas encore installée. Préviens l’administrateur.';if(e?.code==='42501')return 'Cette action n’est pas autorisée pour ce compte.';if(e?.code==='P0001'&&e.message)return e.message;return e instanceof Error ? e.message : 'L’opération a échoué. Vérifie ta connexion puis actualise.'}
 function ensure(){if(!user||A.mode()!==user.id||A.sessionId()!==user.id||localStorage.getItem('dm-logout-pending-v1')){location.replace('profil.html');throw Error('Le compte a changé.')}return user.id}
 function date(x){return new Date(x).toLocaleString('fr-FR',{dateStyle:'short',timeStyle:'short'})}
 function check(res){ensure();if(res.error)throw res.error;return res.data}
-async function run(fn){if(busy)return;busy=true;$('community').setAttribute('aria-busy','true');try{ensure();await fn()}catch(e){status(errorText(e),true)}finally{busy=false;$('community').removeAttribute('aria-busy')}}
+async function run(fn){if(busy)return;busy=true;$('community').setAttribute('aria-busy','true');try{ensure();await fn()}catch(e){status(errorText(e),true)}finally{busy=false;$('community').removeAttribute('aria-busy');if(pendingRoute!==null){const next=pendingRoute;pendingRoute=null;run(()=>switchTab(next))}}}
 function empty(message){return node('p','v-empty',message)}
 function badge(s){return node('span','v-tag',s)}
 function nameWithRole(element,name,id,clickable=false){
@@ -37,7 +108,7 @@ function nameWithRole(element,name,id,clickable=false){
  if(adminIds.has(id)||(id===user?.id&&admin))element.append(node('span','v-admin-badge','👑 Admin'));
  else if(moderatorIds.has(id))element.append(node('span','v-mod-badge','🛡️ Modérateur'));
 }
-async function openMember(id){focusedPost=null;focusedMember=id;tab='membres';openComments.clear();tabUI();await refresh()}
+async function openMember(id){focusedPost=null;focusedMember=id;tab='membres';routeTo(tab);openComments.clear();tabUI();resetScroll();await refresh()}
 function authorBlock(p,meta='',id=p?.user_id){const h=node('header');h.append(node('span','v-avatar',p?.avatar||'🌟'));const info=node('div'),name=node('strong','');nameWithRole(name,p?.nickname||'Membre du village',id,true);info.append(name,node('small','',meta));h.append(info);return h}
 function editedDate(p){return date(p.created_at)+(p.edited_at?' · modifié':'')}
 async function readRules(){
@@ -56,24 +127,24 @@ function renderRules(root,gate){
  const back=node('a','v-back','Retour à mon espace personnel');back.href='index.html';root.append(form,back);
 }
 function showRulesGate(){
- $('community').hidden=true;$('profileEditor').hidden=true;$('rulesGate').hidden=false;
+ $('noticeQuick').hidden=true;$('adminMenu').hidden=true;$('community').hidden=true;$('profileEditor').hidden=true;$('rulesGate').hidden=false;
  renderRules($('rulesGate'),true);status('Lis et accepte le règlement pour accéder au village.');
 }
 async function resumeMember(){
  $('rulesGate').hidden=true;
  if(!member){profileForm();status('Choisis ton profil public pour rejoindre le village.');return}
  showMember();await initV2();tabUI();await refresh();
- if(rulesData.accepted)status('Bienvenue au village, '+member.nickname+' !');
+ if(rulesData.accepted&&tab==='home')status('Bienvenue au village, '+member.nickname+' !');else if(rulesData.accepted)status('');
 }
 function field(name){return $(name).value.trim()}
 function profileForm(edit=false){
- $('profileEditor').hidden=false;$('community').hidden=true;$('profileTitle').textContent=edit?'Modifier mon profil communautaire':'Créer mon profil communautaire';
+ $('profileEditor').hidden=false;$('community').hidden=true;$('noticeQuick').hidden=true;$('profileTitle').textContent=edit?'Modifier mon profil communautaire':'Créer mon profil communautaire';
  for(const key of ['nickname','avatar','platform','dlc','favorite','bio'])$(key).value=member?.[key]??(key==='avatar'?'🌟':'');
  $('joinLabel').hidden=edit;$('joinConsent').required=!edit;$('joinConsent').checked=edit;$('cancelProfile').hidden=!edit;
 }
 function showMember(){
  $('profileEditor').hidden=true;$('community').hidden=false;$('myAvatar').textContent=member.avatar;nameWithRole($('myName'),member.nickname,member.user_id);$('rulesGate').hidden=true;
- $('adminTab').hidden=!(admin||moderator);$('announceOption').hidden=!admin;$('announceOption').disabled=!admin;
+ $('adminMenu').hidden=!(admin||moderator);$('announceOption').hidden=!admin;$('announceOption').disabled=!admin;
 }
 $('profileForm').addEventListener('submit',e=>{e.preventDefault();run(async()=>{
  const changes={user_id:ensure(),nickname:field('nickname'),avatar:field('avatar'),platform:field('platform'),dlc:field('dlc'),favorite:field('favorite'),bio:field('bio')};
@@ -86,7 +157,7 @@ $('profileForm').addEventListener('submit',e=>{e.preventDefault();run(async()=>{
  showMember();await initV2();tabUI();await refresh();status('Ton profil communautaire est enregistré.');
 })});
 $('editProfile').onclick=()=>profileForm(true);
-$('cancelProfile').onclick=()=>showMember();
+$('cancelProfile').onclick=()=>{showMember();syncLayout()};
 function kindFields(){
  const k=$('kind').value;$('photoFields').hidden=k!=='photo';$('photo').required=k==='photo';
  $('visitFields').hidden=k!=='visite';$('visitCode').required=k==='visite';
@@ -95,12 +166,27 @@ $('kind').onchange=kindFields;
 function tabUI(){
  $('composer').hidden=SPECIAL.includes(tab)||tab==='abonnements'||(tab==='annonce'&&!admin);
  $('feedTitle').textContent=TITLE[tab];
- for(const b of $('vTabs').querySelectorAll('button[data-tab]'))b.setAttribute('aria-pressed',String(b.dataset.tab===tab));
+ syncLayout();
  $('kind').value=tab==='tout'||SPECIAL.includes(tab)?'message':tab;
  kindFields();
 }
 $('vTabs').addEventListener('click',e=>{const b=e.target.closest('button[data-tab]');if(!b||busy)return;run(async()=>{await switchTab(b.dataset.tab)})});
 $('refresh').onclick=()=>run(refresh);
+$('communityBack').addEventListener('click',e=>{e.preventDefault();run(()=>switchTab('home'))});
+let pendingRoute=null;
+function handleRoute(){
+ const next=readRoute();
+ if(next===tab&&!focusedPost&&!focusedMember)return;
+ if(!member||$('community').hidden){tab=next;return}
+ if(busy){pendingRoute=next;return}run(()=>switchTab(next));
+}
+window.addEventListener('hashchange',handleRoute);window.addEventListener('popstate',handleRoute);
+document.addEventListener('click',e=>{
+ const a=e.target.closest?.('#magic-menu nav a');if(!a||!member||$('community').hidden||e.ctrlKey||e.metaKey||e.shiftKey||e.altKey||e.button>0)return;
+ const href=a.getAttribute('href')||'';if(!/^village\.html(?:#[a-zA-Z]+)?$/.test(href))return;
+ e.preventDefault();run(()=>switchTab(validTab(href.split('#')[1]||'home')));
+});
+
 $('more').onclick=()=>run(()=>tab==='notifications'?loadNotifications(false):loadFeed(false));
 async function compress(file){
  if(!file||!['image/jpeg','image/png','image/webp'].includes(file.type)||file.size>20*1024*1024)throw Error('Choisis une image JPG, PNG ou WebP de moins de 20 Mo.');
@@ -131,7 +217,7 @@ $('postForm').addEventListener('submit',e=>{e.preventDefault();run(async()=>{
   try{check(await client.from('dm_v_posts').insert({author_id:id,kind,body,photo_path:path}))}
   catch(e){if(path&&A.sessionId()===id){try{await client.storage.from(BUCKET).remove([path])}catch{}}throw e}
  }
- $('postBody').value='';$('visitCode').value='';$('photo').value='';if(tab!=='tout'&&tab!==kind){tab=kind;tabUI()}await refresh();status('Publication envoyée au village.');
+ $('postBody').value='';$('visitCode').value='';$('photo').value='';if(tab!=='tout'&&tab!==kind){tab=kind;routeTo(tab);tabUI()}await refresh();status('Publication envoyée au village.');
 })});
 async function signedImage(path,img){
  try{const data=check(await client.storage.from(BUCKET).createSignedUrl(path,300));const url=new URL(data.signedUrl);if(url.origin!==PROJECT)throw Error('Lien non valide');img.src=url.href;img.hidden=false}
@@ -218,7 +304,7 @@ async function loadFeed(reset=true){
  if(tab==='abonnements'){
   if(!follows.size){$('feed').replaceChildren(empty('Tu ne suis encore personne. Découvre les membres du village.'),button('Voir les membres',()=>run(()=>switchTab('membres'))));$('more').hidden=true;return}
   query=query.in('author_id',[...follows]);
- }else if(tab!=='tout')query=query.eq('kind',tab);
+ }else if(tab==='tout')query=query.in('kind',['message','annonce']);else query=query.eq('kind',tab);
  const posts=check(await query);
  const showPin=!!pinnedId&&(tab==='tout'||tab==='annonce');
  let pin=null;
@@ -315,38 +401,39 @@ async function administration(){
 }
 async function refresh(){
  ensure();$('more').hidden=true;
- if(check(await client.rpc('dm_v_is_banned'))){$('community').hidden=true;$('profileEditor').hidden=true;$('rulesGate').hidden=true;status('Ton accès au village est suspendu. Ton espace personnel reste disponible.',true);return}
+ if(check(await client.rpc('dm_v_is_banned'))){$('noticeQuick').hidden=true;$('adminMenu').hidden=true;$('community').hidden=true;$('profileEditor').hidden=true;$('rulesGate').hidden=true;status('Ton accès au village est suspendu. Ton espace personnel reste disponible.',true);return}
  if(!(await readRules()).accepted){showRulesGate();return}
  const roles=check(await client.rpc('dm_v4_roles'));if(!roles||!Array.isArray(roles.admins)||!Array.isArray(roles.moderators))throw Error('Les rôles du village sont indisponibles.');
  adminIds=new Set(roles.admins);moderatorIds=new Set(roles.moderators);admin=adminIds.has(user.id);moderator=moderatorIds.has(user.id);
- $('adminTab').hidden=!(admin||moderator);$('adminTab').textContent=admin?'🛡️ Administration':'🛡️ Modération';$('announceOption').hidden=!admin;$('announceOption').disabled=!admin;
+ $('adminTab').textContent=admin?'🛡️ Administration':'🛡️ Modération';$('announceOption').hidden=!admin;$('announceOption').disabled=!admin;
  nameWithRole($('myName'),member.nickname,member.user_id);
  const pin=check(await client.from('dm_v_pinned_announcement').select('post_id').eq('slot',true).maybeSingle());pinnedId=pin?.post_id||null;
  if(featureReady){await loadFollows();await updateNoticeCount()}
+ if(!tabAllowed(tab)){moveTo('home');status('Cet espace est réservé à l’équipe autorisée.',true)}else syncLayout();
  if(focusedPost){await showFocusedPost(focusedPost);return}
  if(focusedMember){await memberProfile(focusedMember);return}
- if(tab==='admin'&&!admin&&!moderator){tab='tout';tabUI()}
+ if(tab==='home'){$('feed').replaceChildren();return}
+ if(tab==='profil'){$('feedSection').hidden=false;$('refresh').hidden=true;$('feedTitle').textContent='Mon profil public';const root=$('feed'),card=node('section','v-post v-profile-overview');root.replaceChildren();
+ for(const [label,value] of [['Plateforme',member.platform],['Extensions',member.dlc],['Personnage préféré',member.favorite],['Présentation',member.bio]]){
+  card.append(node('h3','',label),node('p','',value||'Non renseigné'));
+ }
+ root.append(card);return}
+ $('refresh').hidden=false;
  if(tab==='admin')$('feedTitle').textContent=admin?'Administration':'Modération';
- if(tab==='membres')await members();else if(tab==='admin')await administration();else if(tab==='concours')await contests();else if(tab==='badges')await myBadges();else if(tab==='notifications')await loadNotifications();else if(tab==='reglement')renderRules($('feed'),false);else if(tab==='agenda')await calendar();else if(tab==='statistiques')await communityStats();else if(tab==='noticeSettings')await noticeSettings();else await loadFeed();
+ if(tab==='membres')await members();else if(tab==='admin')await administration();else if(tab==='concours')await contests();else if(tab==='badges')await myBadges();else if(tab==='notifications')await loadNotifications();else if(tab==='reglement')renderRules($('feed'),false);else if(tab==='agenda')await calendar();else if(tab==='statistiques'||tab==='statsPublic')await communityStats();else if(tab==='noticeSettings')await noticeSettings();else await loadFeed();
 }
 // Les nouvelles fonctions restent isolées de la progression personnelle.
 async function initV2(){
  try{const t=check(await client.rpc('dm_v2_clock'));if(!t||!Number.isFinite(Date.parse(t)))return;
   serverDelta=Date.parse(t)-Date.now();featureReady=true;
-  $('vQuick').hidden=false;
-  for(const b of $('vTabs').querySelectorAll('[data-v2]'))b.hidden=false;
+  $('noticeQuick').hidden=false;
  }catch{featureReady=false;/* La version précédente du village reste utilisable. */}
 }
 async function switchTab(next){
  if(!Object.hasOwn(TITLE,next))return;
- tab=next;focusedPost=null;focusedMember=null;eventEditing=null;openComments.clear();tabUI();await refresh();
+ status('');moveTo(next);resetScroll();await refresh();
 }
 $('noticeQuick').onclick=()=>run(()=>switchTab('notifications'));
-$('badgeQuick').onclick=()=>run(()=>switchTab('badges'));
-$('rulesQuick').onclick=()=>run(()=>switchTab('reglement'));
-$('calendarQuick').onclick=()=>run(()=>switchTab('agenda'));
-$('pollQuick').onclick=()=>run(()=>switchTab('sondage'));
-$('statsQuick').onclick=()=>run(()=>switchTab('statistiques'));
 async function loadFollows(){
  const data=check(await client.from('dm_v_follows').select('followed_id').eq('follower_id',ensure()).limit(100));
  follows=new Set(data.map(f=>f.followed_id));
@@ -394,7 +481,7 @@ async function openNotice(n){
  if(isContestNotice(n)){selectedContest=n.target_id;contestView='auto';await switchTab('concours')}
  else if(['event','event_reminder'].includes(n.kind)){const ev=check(await client.from('dm_v_events').select('id,starts_at').eq('id',n.target_id).maybeSingle());if(ev){calendarDate=new Date(ev.starts_at);calendarDay=localDay(calendarDate);await switchTab('agenda')}else{await switchTab('agenda');status('Cet événement n’est plus disponible.')}}
  else if(n.kind==='follow')await switchTab('membres');
- else if(n.target_id){tab='tout';focusedMember=null;focusedPost=n.target_id;openComments.clear();if(n.kind==='comment')openComments.add(n.target_id);tabUI();$('composer').hidden=true;await refresh()}
+ else if(n.target_id){tab='notifications';routeTo(tab);focusedMember=null;focusedPost=n.target_id;openComments.clear();if(n.kind==='comment')openComments.add(n.target_id);tabUI();$('composer').hidden=true;await refresh()}
  else await refresh();
 }
 async function showFocusedPost(id){
@@ -488,7 +575,7 @@ async function communityStats(){
  root.replaceChildren(node('p','v-muted','Les chiffres concernent uniquement la communauté. Ils reflètent les contenus encore présents dans le village.'));
  const render=(values,items)=>{const grid=node('div','v-stat-grid');for(const [key,icon,label] of items){const card=node('article','v-stat');card.append(node('span','v-stat-icon',icon),node('strong','v-stat-value',Number(values[key]||0).toLocaleString('fr-FR')),node('span','v-stat-label',label));grid.append(card)}return grid};
  root.append(render(data,[['members','👥','Membres'],['posts','📝','Publications (hors visites)'],['photos','📸','Photos'],['comments','💬','Commentaires'],['contests','🏆','Concours'],['events','📅','Événements'],['upcoming_events','✨','Événements à venir'],['signups','🎟️','Inscriptions aux événements'],['polls','📊','Sondages'],['posts_30d','🌟','Publications des 30 derniers jours']]));
- if(admin&&data.admin){root.append(node('h3','v-admin-title','👑 Statistiques réservées à l’administration'),render(data.admin,[['new_members_30d','👥','Nouveaux membres · 30 jours'],['reports_open','🚩','Signalements en attente'],['suspended','🛡️','Membres suspendus'],['moderators','🛡️','Modérateurs']]))}
+ if(tab==='statistiques'&&admin&&data.admin){root.append(node('h3','v-admin-title','👑 Statistiques réservées à l’administration'),render(data.admin,[['new_members_30d','👥','Nouveaux membres · 30 jours'],['reports_open','🚩','Signalements en attente'],['suspended','🛡️','Membres suspendus'],['moderators','🛡️','Modérateurs']]))}
 }
 async function eventPeople(eventId,section,page=0){
  const people=check(await client.rpc('dm_v5_event_people',{target:eventId,page_offset:page*30}));
@@ -697,7 +784,7 @@ try{
  const res=await client.auth.getUser();if(res.error||!res.data?.user)throw Error('La connexion doit être vérifiée. Retourne dans Mon profil.');
  user=res.data.user;ensure();
  const banned=check(await client.rpc('dm_v_is_banned'));
- if(banned){status('Ton accès au village est suspendu. Ton espace personnel reste disponible.',true);return}
+ if(banned){$('noticeQuick').hidden=true;$('adminMenu').hidden=true;status('Ton accès au village est suspendu. Ton espace personnel reste disponible.',true);return}
  admin=check(await client.rpc('dm_v_is_admin'));
  member=check(await client.from('dm_v_profiles').select(P).eq('user_id',user.id).maybeSingle());
  if(!(await readRules()).accepted){showRulesGate();return}
