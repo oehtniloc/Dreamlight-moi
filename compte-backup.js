@@ -36,8 +36,16 @@ function validCustomEvent(v){
  const safeId=x=>typeof x==='string'&&/^u-[a-zA-Z0-9-]{1,100}$/.test(x);
  return isObject(v)&&safeId(v.id)&&short(v.name,100)&&['event','star'].includes(v.type)&&day(v.start)&&day(v.end)&&v.start<=v.end&&Array.isArray(v.tasks)&&v.tasks.length>=1&&v.tasks.length<=150&&v.tasks.every(t=>isObject(t)&&safeId(t.id)&&short(t.name,160)&&Number.isSafeInteger(t.qty)&&t.qty>=1&&t.qty<=1000000)&&Array.isArray(v.rewards)&&v.rewards.length<=100&&v.rewards.every(r=>isObject(r)&&safeId(r.id)&&short(r.name,160));
 }
+function objectivePartsValid(o){
+ const obj=x=>x!==null&&typeof x==='object'&&!Array.isArray(x);
+ const id=x=>typeof x==='string'&&/^obj-[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(x);
+ const name=x=>typeof x==='string'&&x.trim().length>0&&x.length<=120;
+ const qty=x=>Number.isSafeInteger(x)&&x>=0&&x<=1000000000;
+ const parts=(a,valid)=>Array.isArray(a)&&a.length<=30&&a.every(x=>obj(x)&&id(x.id)&&valid(x))&&new Set(a.map(x=>x.id)).size===a.length;
+ return (!Object.hasOwn(o,'steps')||parts(o.steps,s=>name(s.title)&&typeof s.done==='boolean'))&&(!Object.hasOwn(o,'resources')||parts(o.resources,r=>name(r.name)&&qty(r.needed)&&r.needed>=1&&qty(r.have)));
+}
 function objectivesValid(v){
- return Array.isArray(v)&&v.length<=150&&new Set(v.map(o=>o?.id)).size===v.length&&v.every(o=>o!==null&&typeof o==='object'&&!Array.isArray(o)&&typeof o.id==='string'&&/^obj-[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(o.id)&&typeof o.title==='string'&&o.title.trim().length>0&&o.title.length<=120&&['personnages','quetes','recettes','collections','animaux','decoration','autre'].includes(o.category)&&(o.ext===null||Number.isInteger(o.ext)&&o.ext>=0&&o.ext<=5)&&typeof o.note==='string'&&o.note.length<=400&&typeof o.priority==='boolean'&&typeof o.done==='boolean');
+ return Array.isArray(v)&&v.length<=150&&new Set(v.map(o=>o?.id)).size===v.length&&v.every(o=>o!==null&&typeof o==='object'&&!Array.isArray(o)&&typeof o.id==='string'&&/^obj-[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(o.id)&&typeof o.title==='string'&&o.title.trim().length>0&&o.title.length<=120&&['personnages','quetes','recettes','collections','animaux','decoration','autre'].includes(o.category)&&(o.ext===null||Number.isInteger(o.ext)&&o.ext>=0&&o.ext<=5)&&typeof o.note==='string'&&o.note.length<=400&&typeof o.priority==='boolean'&&typeof o.done==='boolean'&&objectivePartsValid(o));
 }
 function extrasValid(v){
  const obj=x=>x!==null&&typeof x==='object'&&!Array.isArray(x),str=(x,n)=>typeof x==='string'&&x.length<=n,qty=x=>Number.isSafeInteger(x)&&x>=0&&x<=1000000000,id=x=>str(x,80)&&/^[a-zA-Z0-9_-]+$/.test(x),day=x=>str(x,10)&&/^\d{4}-\d{2}-\d{2}$/.test(x)&&Number.isFinite(Date.parse(x)),date=x=>str(x,5)&&/^\d\d-\d\d$/.test(x)&&new Date('2000-'+x+'T12:00:00').getMonth()+1===Number(x.slice(0,2))&&new Date('2000-'+x+'T12:00:00').getDate()===Number(x.slice(3)),arr=(x,f,n)=>Array.isArray(x)&&x.length<=n&&x.every(f),record=(x,f,n)=>obj(x)&&Object.keys(x).length<=n&&Object.entries(x).every(([k,y])=>id(k)&&!['__proto__','constructor','prototype'].includes(k)&&f(y)),href=x=>str(x,500)&&/^(index|animaux|collections|personnages|recettes|quotidien|royaume|musee|evenements|cadeaux|exploration)\.html(\?q=[A-Za-z0-9%._~!()*'-]+)?(#[a-zA-Z0-9_-]+)?$/.test(x);

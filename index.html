@@ -181,6 +181,37 @@ html{scrollbar-color:#B994E9 #E1F3FF}body{color:var(--magic-ink);background:radi
 .goal-status[data-error="true"]{color:#902B50}
 .goal-foot{font-size:11px;text-align:center}
 @media(max-width:350px){.goal-form-grid{grid-template-columns:1fr}}
+/* V9 — détails facultatifs de chaque objectif, repliables sur mobile. */
+.goal-editor-group{border:1px solid #D9CBEA;border-radius:12px;background:#FFFDFE;min-width:0;margin:5px 0}
+#objectiveHome .goal-editor-group summary,#objectiveHome .goal-detail summary{font-family:inherit;font-size:13px;font-weight:700;color:#513482;padding:10px;gap:8px;min-height:44px;box-sizing:border-box}
+.goal-editor-inner,.goal-detail-inner{padding:0 10px 10px;display:grid;gap:8px;min-width:0}
+.goal-draft-list:empty{display:none}
+.goal-draft-list{display:grid;gap:8px}
+.goal-edit-row{border:1px solid #E5D9F0;background:#F7F1FF;border-radius:10px;padding:8px;display:grid;gap:8px;min-width:0}
+.goal-edit-top{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.goal-edit-index{font-size:12px;font-weight:700;color:#513482}
+.goal-edit-actions{display:flex;gap:5px;flex-wrap:wrap}
+#objectiveHome .goal-small-btn{font-size:12px;min-height:36px;padding:5px 8px}
+#objectiveHome .goal-editor-check{display:flex;align-items:center;gap:7px;min-height:36px;font-size:12px}
+.goal-detail{border:1px solid #D9CBEA;border-radius:11px;background:#F7F1FF;min-width:0}
+.goal-detail-heading{display:grid;gap:3px;flex:1;min-width:0}
+.goal-detail-heading small{font-weight:500;color:#5A4D70;font-size:12px;overflow-wrap:anywhere}
+.goal-detail-section{display:grid;gap:6px;min-width:0}
+.goal-detail-section h3{margin:4px 0 1px;color:#513482;font-size:14px}
+.goal-step-label{display:flex;align-items:center;gap:8px;min-height:44px;padding:6px 8px;background:#FFFDFE;border:1px solid #E5D9F0;border-radius:9px;font-size:13px;overflow-wrap:anywhere}
+.goal-step-label input{accent-color:#7954B4;flex:none;width:22px;height:22px;margin:0}
+.goal-step-label[data-done="true"] span{text-decoration:line-through;color:#5A4D70}
+.goal-resource{display:grid;gap:6px;padding:9px;background:#FFFDFE;border:1px solid #E5D9F0;border-radius:9px}
+.goal-resource-head{display:flex;justify-content:space-between;align-items:baseline;gap:8px;color:#513482;font-size:13px;overflow-wrap:anywhere}
+.goal-resource-head span{white-space:nowrap;flex:none;font-weight:650}
+.goal-resource small{font-size:12px;color:#5A4D70}
+.goal-resource[data-ready="true"] small{color:#356B48;font-weight:650}
+.goal-resource-input{display:flex;align-items:center;gap:7px;flex-wrap:wrap}
+.goal-resource-input label{font-size:12px;color:#5A4D70}
+#objectiveHome .goal-resource-input input{width:80px;flex:1;min-width:65px;max-width:145px;box-sizing:border-box;min-height:44px;padding:7px 8px;border:1px solid #B9A5D6;background:#FFFDFE;border-radius:9px;font:inherit;font-size:16px;color:#302747}
+.goal-resource-input input:focus{outline:2px solid #B994E9}
+#goal-form{scroll-margin-top:100px}
+.goal-draft-list .goal-form-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
 </style><script src="compte-storage.js"></script></head>
 <body><div id="magic-topbar"><details id="magic-menu"><summary aria-label="Ouvrir le menu de navigation"><span class="magic-bars" aria-hidden="true"><i></i><i></i><i></i></span><span class="magic-sr">Menu</span></summary><div class="magic-shade" aria-hidden="true"></div><div class="magic-drawer"><div class="magic-drawer-head"><span>Mon menu</span><button type="button" class="magic-close" aria-label="Fermer le menu">×</button></div><nav class="royal-nav" aria-label="Toutes les rubriques"><div id="magic-favorites" style="display:contents"></div><p class="magic-section">Aujourd’hui</p><a href="index.html" aria-current="page"><span aria-hidden="true">⌂</span>Accueil</a><a href="quotidien.html"><span aria-hidden="true">☑</span>Missions quotidiennes</a><a href="animaux.html"><span aria-hidden="true">🐾</span>Animaux</a><p class="magic-section">Mon aventure</p><a href="personnages.html"><span aria-hidden="true">♡</span>Personnages</a><a href="personnages.html#quetes"><span aria-hidden="true">✧</span>Quêtes et amitiés</a><a href="royaume.html#quetes"><span aria-hidden="true">📜</span>Journal des quêtes</a><a href="collections.html"><span aria-hidden="true">◇</span>Collections</a><a href="recettes.html"><span aria-hidden="true">♨</span>Recettes</a><a href="musee.html"><span aria-hidden="true">❄</span>Musée d’Olaf</a><a href="evenements.html#etoiles" id="navStars"><span aria-hidden="true">☆</span>Voies des étoiles</a><a href="evenements.html" id="navEvents"><span aria-hidden="true">🎁</span>Événements</a><a href="cadeaux.html"><span aria-hidden="true">🎀</span>Codes cadeaux</a><p class="magic-section">Mon royaume</p><a href="royaume.html"><span aria-hidden="true">♛</span>Mon royaume</a><a href="royaume.html#lunes"><span aria-hidden="true">💎</span>Pierres de lune</a><a href="royaume.html#decoration"><span aria-hidden="true">🏡</span>Décoration</a><a href="royaume.html#picsou"><span aria-hidden="true">🛍️</span>Boutique Picsou</a><a href="royaume.html#potager"><span aria-hidden="true">🌱</span>Potager</a><a href="royaume.html#dreamsnaps"><span aria-hidden="true">📸</span>DreamSnaps</a><p class="magic-section">Exploration et outils</p><a href="exploration.html#monnaies"><span aria-hidden="true">💰</span>Monnaies</a><a href="exploration.html#favoris"><span aria-hidden="true">★</span>Favoris et raccourcis</a><a href="exploration.html#recherche"><span aria-hidden="true">⌕</span>Recherche globale</a><a href="exploration.html#secrets"><span aria-hidden="true">🔐</span>Secrets de la vallée</a><a href="exploration.html#anniversaires"><span aria-hidden="true">🎂</span>Anniversaires</a><a href="exploration.html#trophees"><span aria-hidden="true">🏆</span>Succès et trophées</a><a href="exploration.html#carte"><span aria-hidden="true">🗺️</span>Carte interactive</a><p class="magic-section">La Place du Village</p><a href="village.html"><span aria-hidden="true">🏘️</span>La Place du Village</a><p class="magic-section">Mon suivi</p><a href="index.html#progression"><span aria-hidden="true">📊</span>Ma progression</a><a href="index.html#objectifs"><span aria-hidden="true">📜</span>Mon carnet d’objectifs</a><a href="index.html#sauvegarde"><span aria-hidden="true">💾</span>Sauvegarde générale</a><a href="profil.html"><span aria-hidden="true">👤</span>Mon profil et sauvegarde en ligne</a></nav></div></details><a class="magic-brand" href="index.html">Dreamlight-moi</a><a class="magic-home" href="index.html" aria-label="Accueil">⌂</a></div><script>(function(){const m=document.getElementById('magic-menu'),summary=m.querySelector('summary'),close=m.querySelector('.magic-close');function hide(focus=true){m.open=false;if(focus)summary.focus()}m.addEventListener('toggle',()=>{document.body.classList.toggle('magic-menu-open',m.open);summary.setAttribute('aria-label',m.open?'Fermer le menu de navigation':'Ouvrir le menu de navigation');if(m.open)close.focus()});close.addEventListener('click',()=>hide());m.querySelector('.magic-shade').addEventListener('click',()=>hide());m.querySelectorAll('nav a').forEach(a=>a.addEventListener('click',()=>hide(false)));document.addEventListener('keydown',e=>{if(e.key==='Escape'&&m.open)hide();if(e.key==='Tab'&&m.open){const elements=[close,...m.querySelectorAll('nav a')],first=elements[0],last=elements[elements.length-1];if(e.shiftKey&&document.activeElement===first){e.preventDefault();last.focus()}else if(!e.shiftKey&&document.activeElement===last){e.preventDefault();first.focus()}}});function active(){const path=location.pathname.split('/').pop()||'index.html',target=path+location.hash,links=[...m.querySelectorAll('nav a')];const matched=links.find(a=>a.getAttribute('href')===target)||links.find(a=>a.getAttribute('href')===path);links.forEach(a=>{if(a===matched)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current')})}active();window.addEventListener('hashchange',()=>{hide(false);active()});window.addEventListener('pageshow',()=>{hide(false);active()})})();</script>
 <main>
@@ -277,12 +308,26 @@ html{scrollbar-color:#B994E9 #E1F3FF}body{color:var(--magic-ink);background:radi
 </div>
 <label for="goal-note">Note (facultatif)</label><textarea id="goal-note" maxlength="400" rows="3" placeholder="Ce qu’il me reste à faire…"></textarea>
 <label class="goal-priority"><input id="goal-priority" type="checkbox"> ⭐ Objectif prioritaire</label>
+<details class="goal-editor-group" id="goal-edit-steps">
+<summary>📋 Étapes de l’objectif</summary>
+<div class="goal-editor-inner">
+<div class="goal-draft-list" id="goal-step-drafts"></div>
+<button type="button" class="goal-btn" id="goal-add-step">＋ Ajouter une étape</button>
+</div>
+</details>
+<details class="goal-editor-group" id="goal-edit-resources">
+<summary>🎒 Ressources à préparer</summary>
+<div class="goal-editor-inner">
+<div class="goal-draft-list" id="goal-resource-drafts"></div>
+<button type="button" class="goal-btn" id="goal-add-resource">＋ Ajouter une ressource</button>
+</div>
+</details>
 <div class="goal-actions"><button type="submit" class="goal-btn goal-primary" id="goal-save">Enregistrer</button><button type="button" class="goal-btn" id="goal-cancel">Annuler</button></div>
 </form>
 <p id="goal-status" class="goal-status" role="status" aria-live="polite" hidden></p>
 <div class="goal-filters" aria-label="Filtrer les objectifs"><button class="goal-btn" id="goal-todo" type="button" aria-pressed="true">À faire (0)</button><button class="goal-btn" id="goal-done" type="button" aria-pressed="false">Terminés (0)</button></div>
 <div id="goal-list" class="goal-list"></div>
-<p class="goal-foot">Les objectifs sont inclus dans ta sauvegarde générale et ta sauvegarde en ligne lorsque tu les enregistres.</p>
+<p class="goal-foot">Tes objectifs, étapes et ressources sont inclus lorsque tu exportes ta sauvegarde générale ou sauvegardes en ligne.</p>
 </section>
 </section>
 </main>
@@ -501,8 +546,16 @@ function validCustomEvent(v){
  const safeId=x=>typeof x==='string'&&/^u-[a-zA-Z0-9-]{1,100}$/.test(x);
  return isObject(v)&&safeId(v.id)&&short(v.name,100)&&['event','star'].includes(v.type)&&day(v.start)&&day(v.end)&&v.start<=v.end&&Array.isArray(v.tasks)&&v.tasks.length>=1&&v.tasks.length<=150&&v.tasks.every(t=>isObject(t)&&safeId(t.id)&&short(t.name,160)&&Number.isSafeInteger(t.qty)&&t.qty>=1&&t.qty<=1000000)&&Array.isArray(v.rewards)&&v.rewards.length<=100&&v.rewards.every(r=>isObject(r)&&safeId(r.id)&&short(r.name,160));
 }
+function objectivePartsValid(o){
+ const obj=x=>x!==null&&typeof x==='object'&&!Array.isArray(x);
+ const id=x=>typeof x==='string'&&/^obj-[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(x);
+ const name=x=>typeof x==='string'&&x.trim().length>0&&x.length<=120;
+ const qty=x=>Number.isSafeInteger(x)&&x>=0&&x<=1000000000;
+ const parts=(a,valid)=>Array.isArray(a)&&a.length<=30&&a.every(x=>obj(x)&&id(x.id)&&valid(x))&&new Set(a.map(x=>x.id)).size===a.length;
+ return (!Object.hasOwn(o,'steps')||parts(o.steps,s=>name(s.title)&&typeof s.done==='boolean'))&&(!Object.hasOwn(o,'resources')||parts(o.resources,r=>name(r.name)&&qty(r.needed)&&r.needed>=1&&qty(r.have)));
+}
 function objectivesValid(v){
- return Array.isArray(v)&&v.length<=150&&new Set(v.map(o=>o?.id)).size===v.length&&v.every(o=>o!==null&&typeof o==='object'&&!Array.isArray(o)&&typeof o.id==='string'&&/^obj-[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(o.id)&&typeof o.title==='string'&&o.title.trim().length>0&&o.title.length<=120&&['personnages','quetes','recettes','collections','animaux','decoration','autre'].includes(o.category)&&(o.ext===null||Number.isInteger(o.ext)&&o.ext>=0&&o.ext<=5)&&typeof o.note==='string'&&o.note.length<=400&&typeof o.priority==='boolean'&&typeof o.done==='boolean');
+ return Array.isArray(v)&&v.length<=150&&new Set(v.map(o=>o?.id)).size===v.length&&v.every(o=>o!==null&&typeof o==='object'&&!Array.isArray(o)&&typeof o.id==='string'&&/^obj-[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(o.id)&&typeof o.title==='string'&&o.title.trim().length>0&&o.title.length<=120&&['personnages','quetes','recettes','collections','animaux','decoration','autre'].includes(o.category)&&(o.ext===null||Number.isInteger(o.ext)&&o.ext>=0&&o.ext<=5)&&typeof o.note==='string'&&o.note.length<=400&&typeof o.priority==='boolean'&&typeof o.done==='boolean'&&objectivePartsValid(o));
 }
 function extrasValid(v){
  const obj=x=>x!==null&&typeof x==='object'&&!Array.isArray(x),str=(x,n)=>typeof x==='string'&&x.length<=n,qty=x=>Number.isSafeInteger(x)&&x>=0&&x<=1000000000,id=x=>str(x,80)&&/^[a-zA-Z0-9_-]+$/.test(x),day=x=>str(x,10)&&/^\d{4}-\d{2}-\d{2}$/.test(x)&&Number.isFinite(Date.parse(x)),date=x=>str(x,5)&&/^\d\d-\d\d$/.test(x)&&new Date('2000-'+x+'T12:00:00').getMonth()+1===Number(x.slice(0,2))&&new Date('2000-'+x+'T12:00:00').getDate()===Number(x.slice(3)),arr=(x,f,n)=>Array.isArray(x)&&x.length<=n&&x.every(f),record=(x,f,n)=>obj(x)&&Object.keys(x).length<=n&&Object.entries(x).every(([k,y])=>id(k)&&!['__proto__','constructor','prototype'].includes(k)&&f(y)),href=x=>str(x,500)&&/^(index|animaux|collections|personnages|recettes|quotidien|royaume|musee|evenements|cadeaux|exploration)\.html(\?q=[A-Za-z0-9%._~!()*'-]+)?(#[a-zA-Z0-9_-]+)?$/.test(x);
@@ -639,5 +692,5 @@ for(const b of document.querySelectorAll('[data-day-filter]'))b.addEventListener
 
 update();refreshCatalogs();homeHash();
 </script>
-<script src="exploration-shared.js?v=objectifs8"></script></body>
+<script src="exploration-shared.js?v=objectifs9"></script></body>
 </html>

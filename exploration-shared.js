@@ -1,6 +1,14 @@
 window.DreamlightExtras=(()=>{
+function objectivePartsValid(o){
+ const obj=x=>x!==null&&typeof x==='object'&&!Array.isArray(x);
+ const id=x=>typeof x==='string'&&/^obj-[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(x);
+ const name=x=>typeof x==='string'&&x.trim().length>0&&x.length<=120;
+ const qty=x=>Number.isSafeInteger(x)&&x>=0&&x<=1000000000;
+ const parts=(a,valid)=>Array.isArray(a)&&a.length<=30&&a.every(x=>obj(x)&&id(x.id)&&valid(x))&&new Set(a.map(x=>x.id)).size===a.length;
+ return (!Object.hasOwn(o,'steps')||parts(o.steps,s=>name(s.title)&&typeof s.done==='boolean'))&&(!Object.hasOwn(o,'resources')||parts(o.resources,r=>name(r.name)&&qty(r.needed)&&r.needed>=1&&qty(r.have)));
+}
 function objectivesValid(v){
- return Array.isArray(v)&&v.length<=150&&new Set(v.map(o=>o?.id)).size===v.length&&v.every(o=>o!==null&&typeof o==='object'&&!Array.isArray(o)&&typeof o.id==='string'&&/^obj-[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(o.id)&&typeof o.title==='string'&&o.title.trim().length>0&&o.title.length<=120&&['personnages','quetes','recettes','collections','animaux','decoration','autre'].includes(o.category)&&(o.ext===null||Number.isInteger(o.ext)&&o.ext>=0&&o.ext<=5)&&typeof o.note==='string'&&o.note.length<=400&&typeof o.priority==='boolean'&&typeof o.done==='boolean');
+ return Array.isArray(v)&&v.length<=150&&new Set(v.map(o=>o?.id)).size===v.length&&v.every(o=>o!==null&&typeof o==='object'&&!Array.isArray(o)&&typeof o.id==='string'&&/^obj-[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(o.id)&&typeof o.title==='string'&&o.title.trim().length>0&&o.title.length<=120&&['personnages','quetes','recettes','collections','animaux','decoration','autre'].includes(o.category)&&(o.ext===null||Number.isInteger(o.ext)&&o.ext>=0&&o.ext<=5)&&typeof o.note==='string'&&o.note.length<=400&&typeof o.priority==='boolean'&&typeof o.done==='boolean'&&objectivePartsValid(o));
 }
 function extrasValid(v){
  const obj=x=>x!==null&&typeof x==='object'&&!Array.isArray(x),str=(x,n)=>typeof x==='string'&&x.length<=n,qty=x=>Number.isSafeInteger(x)&&x>=0&&x<=1000000000,id=x=>str(x,80)&&/^[a-zA-Z0-9_-]+$/.test(x),day=x=>str(x,10)&&/^\d{4}-\d{2}-\d{2}$/.test(x)&&Number.isFinite(Date.parse(x)),date=x=>str(x,5)&&/^\d\d-\d\d$/.test(x)&&new Date('2000-'+x+'T12:00:00').getMonth()+1===Number(x.slice(0,2))&&new Date('2000-'+x+'T12:00:00').getDate()===Number(x.slice(3)),arr=(x,f,n)=>Array.isArray(x)&&x.length<=n&&x.every(f),record=(x,f,n)=>obj(x)&&Object.keys(x).length<=n&&Object.entries(x).every(([k,y])=>id(k)&&!['__proto__','constructor','prototype'].includes(k)&&f(y)),href=x=>str(x,500)&&/^(index|animaux|collections|personnages|recettes|quotidien|royaume|musee|evenements|cadeaux|exploration)\.html(\?q=[A-Za-z0-9%._~!()*'-]+)?(#[a-zA-Z0-9_-]+)?$/.test(x);
@@ -181,9 +189,64 @@ function extrasValid(v){
  const worlds=['Jeu de base','A Rift in Time','The Storybook Vale','Wishblossom Ranch','Honeyglow Woods','The Keepsake Sea'];
  const max=150,form=by('form'),list=by('list'),add=by('add');
  let items=[],filter='todo',editing=null,loaded=false;
+ let stepDrafts=[],resourceDrafts=[];
+ const expanded=new Set(),partLimit=30,qtyMax=1000000000;
+ const parseQty=(value,min)=>/^\d+$/.test(String(value).trim())&&Number.isSafeInteger(Number(value))&&Number(value)>=min&&Number(value)<=qtyMax?Number(value):null;
  function make(tag,classname,value){const e=document.createElement(tag);if(classname)e.className=classname;if(value!==undefined)e.textContent=value;return e}
  function status(message,error=false){const e=by('status');e.textContent=message;e.hidden=!message;e.dataset.error=String(error)}
  function action(name,cls,callback){const b=make('button','goal-btn '+cls,name);b.type='button';b.addEventListener('click',callback);return b}
+ function parts(o,key){return o[key]??[]}
+ function getPart(o,key,id){const x=parts(o,key).find(v=>v.id===id);if(!x)throw Error('Cet élément n’existe plus. Rouvre ton objectif.');return x}
+ function bar(done,total,label){
+  const outer=make('div','goal-progress'),inner=make('span');
+  const percent=total?Math.round(Math.min(done/total,1)*100):0;
+  outer.setAttribute('role','progressbar');outer.setAttribute('aria-label',label);outer.setAttribute('aria-valuemin','0');outer.setAttribute('aria-valuemax','100');outer.setAttribute('aria-valuenow',String(percent));
+  inner.style.width=percent+'%';outer.append(inner);return outer;
+ }
+ function goalDetails(o){
+  const steps=parts(o,'steps'),resources=parts(o,'resources');
+  if(!steps.length&&!resources.length)return null;
+  const done=steps.filter(s=>s.done).length,ready=resources.filter(r=>r.have>=r.needed).length;
+  const details=make('details','goal-detail'),summary=make('summary'),heading=make('span','goal-detail-heading'),counts=[];
+  if(steps.length)counts.push(done+'/'+steps.length+' étapes');
+  if(resources.length)counts.push(ready+'/'+resources.length+' ressources prêtes');
+  heading.append(make('strong','','Étapes et ressources'),make('small','',counts.join(' · ')));summary.append(heading);details.append(summary);details.open=expanded.has(o.id);
+  details.addEventListener('toggle',()=>{if(!details.isConnected)return;if(details.open)expanded.add(o.id);else expanded.delete(o.id)});
+  const content=make('div','goal-detail-inner');
+  if(steps.length){
+   const section=make('section','goal-detail-section');section.append(make('h3','','📋 Étapes · '+done+'/'+steps.length),bar(done,steps.length,'Étapes terminées'));
+   for(const step of steps){
+    const row=make('label','goal-step-label'),box=make('input');
+    row.dataset.done=String(step.done);box.type='checkbox';box.checked=step.done;row.append(box,make('span','',step.title));section.append(row);
+    box.addEventListener('change',()=>{
+     const checked=box.checked;expanded.add(o.id);
+     if(!commit(a=>{getPart(find(a,o.id),'steps',step.id).done=checked},checked?'Étape terminée.':'Étape rouverte.'))box.checked=step.done;
+    });
+   }
+   content.append(section);
+  }
+  if(resources.length){
+   const section=make('section','goal-detail-section');section.append(make('h3','','🎒 Ressources à préparer'));
+   for(const r of resources){
+    const row=make('div','goal-resource'),head=make('div','goal-resource-head'),missing=Math.max(0,r.needed-r.have);
+    row.dataset.ready=String(!missing);head.append(make('strong','',r.name),make('span','',r.have+' / '+r.needed));row.append(head,bar(r.have,r.needed,'Quantité de '+r.name),make('small','',missing?'Encore '+missing+' à récolter':'✓ Quantité atteinte'));
+    const controls=make('div','goal-resource-input'),label=make('label','','Récolté :'),input=make('input');
+    input.type='number';input.inputMode='numeric';input.min='0';input.max=String(qtyMax);input.step='1';input.value=String(r.have);input.id='goal-have-'+o.id+'-'+r.id;label.htmlFor=input.id;
+    input.setAttribute('aria-label','Quantité récoltée de '+r.name);
+    function saveQty(){
+     const q=parseQty(input.value,0);
+     if(q===null){input.setCustomValidity('Entre un nombre entier positif ou nul.');input.reportValidity();return}
+     input.setCustomValidity('');expanded.add(o.id);
+     if(!commit(a=>{getPart(find(a,o.id),'resources',r.id).have=q},'Quantité mise à jour.'))input.value=String(r.have);
+    }
+    input.addEventListener('input',()=>input.setCustomValidity(''));
+    input.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();saveQty()}});
+    controls.append(label,input,action('Valider','',saveQty));row.append(controls);section.append(row);
+   }
+   content.append(section);
+  }
+  details.append(content);return details;
+ }
  function render(){
   const done=items.filter(o=>o.done).length,todo=items.length-done,pct=items.length?Math.round(done/items.length*100):0;
   by('count').textContent=loaded?todo+' à faire · '+done+' terminé'+(done===1?'':'s'):'Objectifs indisponibles';
@@ -209,10 +272,11 @@ function extrasValid(v){
    if(o.ext!==null)tags.append(make('span','goal-tag',worlds[o.ext]));
    card.append(tags);
    if(o.note)card.append(make('p','goal-note',o.note));
+   const details=goalDetails(o);if(details)card.append(details);
    const actions=make('div','goal-actions');
    actions.append(action('Modifier','',()=>openEditor(o)),action('Supprimer','goal-delete',()=>{
     if(!window.confirm('Supprimer définitivement cet objectif ?'))return;
-    if(commit(a=>{find(a,o.id);a.splice(a.findIndex(x=>x.id===o.id),1)},'Objectif supprimé.')&&editing?.id===o.id)closeEditor();
+    if(commit(a=>{find(a,o.id);a.splice(a.findIndex(x=>x.id===o.id),1)},'Objectif supprimé.')){expanded.delete(o.id);if(editing?.id===o.id)closeEditor()}
    }));
    card.append(actions);list.append(card);
   }
@@ -230,13 +294,54 @@ function extrasValid(v){
   }catch(e){status(e.message||'Enregistrement impossible. Réessaie.',true);return false}
   render();status(message);return true;
  }
- function closeEditor(){editing=null;form.hidden=true;form.reset();add.setAttribute('aria-expanded','false');render()}
+ function closeEditor(){editing=null;stepDrafts=[];resourceDrafts=[];form.hidden=true;form.reset();renderDrafts();add.setAttribute('aria-expanded','false');render()}
+ function draftInput(label,value,onInput,numeric=false,min=0){
+  const wrap=make('label','goal-draft-field'),caption=make('span','',label),input=make('input');
+  input.type=numeric?'number':'text';input.value=String(value);input.required=true;
+  if(numeric){input.inputMode='numeric';input.min=String(min);input.max=String(qtyMax);input.step='1'}else input.maxLength=120;
+  input.addEventListener('input',()=>onInput(input.value));
+  wrap.append(caption,input);return wrap;
+ }
+ function renderDrafts(){
+  const stepBox=by('step-drafts'),resourceBox=by('resource-drafts');
+  stepBox.replaceChildren();resourceBox.replaceChildren();
+  by('add-step').disabled=stepDrafts.length>=partLimit;by('add-resource').disabled=resourceDrafts.length>=partLimit;
+  for(let i=0;i<stepDrafts.length;i++){
+   const x=stepDrafts[i],row=make('div','goal-edit-row'),head=make('div','goal-edit-top'),buttons=make('div','goal-edit-actions');
+   const move=delta=>{const j=i+delta;if(j<0||j>=stepDrafts.length)return;[stepDrafts[i],stepDrafts[j]]=[stepDrafts[j],stepDrafts[i]];renderDrafts()};
+   const up=action('↑','goal-small-btn',()=>move(-1)),down=action('↓','goal-small-btn',()=>move(1));
+   up.setAttribute('aria-label','Monter l’étape '+(i+1));down.setAttribute('aria-label','Descendre l’étape '+(i+1));up.disabled=i===0;down.disabled=i===stepDrafts.length-1;
+   buttons.append(up,down,action('Retirer','goal-delete goal-small-btn',()=>{stepDrafts.splice(i,1);renderDrafts()}));
+   head.append(make('span','goal-edit-index','Étape '+(i+1)),buttons);row.append(head,draftInput('Nom de l’étape',x.title,v=>x.title=v));
+   const label=make('label','goal-editor-check'),box=make('input');box.type='checkbox';box.checked=x.done;box.addEventListener('change',()=>x.done=box.checked);label.append(box,make('span','','Terminée'));row.append(label);
+   stepBox.append(row);
+  }
+  for(let i=0;i<resourceDrafts.length;i++){
+   const r=resourceDrafts[i],row=make('div','goal-edit-row'),head=make('div','goal-edit-top'),qty=make('div','goal-form-grid');
+   head.append(make('span','goal-edit-index','Ressource '+(i+1)),action('Retirer','goal-delete goal-small-btn',()=>{resourceDrafts.splice(i,1);renderDrafts()}));
+   qty.append(draftInput('À préparer',r.needed,v=>r.needed=v,true,1),draftInput('Déjà récolté',r.have,v=>r.have=v,true,0));
+   row.append(head,draftInput('Nom de la ressource',r.name,v=>r.name=v),qty);resourceBox.append(row);
+  }
+ }
+ by('add-step').addEventListener('click',()=>{if(stepDrafts.length>=partLimit)return;stepDrafts.push({id:uid(),title:'',done:false});renderDrafts()});
+ by('add-resource').addEventListener('click',()=>{if(resourceDrafts.length>=partLimit)return;resourceDrafts.push({id:uid(),name:'',needed:'1',have:'0'});renderDrafts()});
+ // Explicit validation also works when a details group is collapsed.
+ form.noValidate=true;
+ function validatedParts(){
+  const steps=stepDrafts.map(s=>({id:s.id,title:s.title.trim(),done:s.done}));
+  if(steps.some(s=>!s.title||s.title.length>120)){by('edit-steps').open=true;throw Error('Donne un nom à chaque étape (120 caractères maximum).')}
+  const resources=resourceDrafts.map(r=>({id:r.id,name:r.name.trim(),needed:parseQty(r.needed,1),have:parseQty(r.have,0)}));
+  if(resources.some(r=>!r.name||r.name.length>120||r.needed===null||r.have===null)){by('edit-resources').open=true;throw Error('Vérifie le nom et les quantités de chaque ressource (quantité à préparer supérieure à zéro).')}
+  return {steps,resources};
+ }
  function openEditor(o=null){
   if(!loaded)return;
   if(!o&&items.length>=max){status('Tu as atteint la limite de 150 objectifs. Supprime un objectif pour en ajouter un.',true);return}
   editing=o?{...o}:null;form.reset();by('editor-title').textContent=o?'Modifier mon objectif':'Nouvel objectif';
+  stepDrafts=(o?.steps??[]).map(s=>({...s}));resourceDrafts=(o?.resources??[]).map(r=>({...r,needed:String(r.needed),have:String(r.have)}));
+  by('edit-steps').open=stepDrafts.length>0;by('edit-resources').open=resourceDrafts.length>0;renderDrafts();
   by('name').value=o?.title??'';by('category').value=o?.category??'autre';by('world').value=o?.ext==null?'':String(o.ext);by('note').value=o?.note??'';by('priority').checked=o?.priority??false;
-  form.hidden=false;add.setAttribute('aria-expanded','true');status('');by('name').focus();
+  form.hidden=false;add.setAttribute('aria-expanded','true');status('');form.scrollIntoView?.({block:'start'});by('name').focus({preventScroll:true});
  }
  function uid(){
   if(window.crypto?.randomUUID)return 'obj-'+window.crypto.randomUUID();
@@ -245,17 +350,20 @@ function extrasValid(v){
  }
  form.addEventListener('submit',e=>{
   e.preventDefault();if(!loaded)return;
-  const title=by('name').value.trim();if(!title){status('Écris un objectif avant de l’enregistrer.',true);return}
+  const title=by('name').value.trim();if(!title||title.length>120){status('Écris un objectif de 120 caractères maximum.',true);return}
+  let sub;try{sub=validatedParts()}catch(e){status(e.message,true);return}
   const fields={title,category:by('category').value,ext:by('world').value===''?null:Number(by('world').value),note:by('note').value.trim(),priority:by('priority').checked};
-  let savedDone=false;
+  Object.assign(fields,sub);
+  let savedDone=false,savedId=null;
   if(commit(a=>{
    if(editing){
     const target=find(a,editing.id);
     // Keep a completion change made from another tab, but don't overwrite a newer edit.
     for(const k of ['title','category','ext','note','priority'])if(target[k]!==editing[k])throw Error('Cet objectif a été modifié ailleurs. Annule puis rouvre-le.');
-    Object.assign(target,fields);savedDone=target.done;
-   }else{if(a.length>=max)throw Error('Limite de 150 objectifs atteinte.');a.unshift({id:uid(),...fields,done:false})}
-  },editing?'Objectif modifié.':'Objectif ajouté.')){filter=savedDone?'done':'todo';closeEditor()}
+    for(const k of ['steps','resources'])if(JSON.stringify(parts(target,k))!==JSON.stringify(parts(editing,k)))throw Error('Tes étapes ou ressources ont changé. Annule puis rouvre cet objectif pour garder la dernière progression.');
+    Object.assign(target,fields);savedDone=target.done;savedId=target.id;
+   }else{if(a.length>=max)throw Error('Limite de 150 objectifs atteinte.');savedId=uid();a.unshift({id:savedId,...fields,done:false})}
+  },editing?'Objectif modifié.':'Objectif ajouté.')){filter=savedDone?'done':'todo';if(savedId&&(fields.steps.length||fields.resources.length))expanded.add(savedId);closeEditor()}
  });
  add.addEventListener('click',()=>openEditor());by('cancel').addEventListener('click',closeEditor);
  for(const key of ['todo','done'])by(key).addEventListener('click',()=>{filter=key;render()});
