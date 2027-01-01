@@ -22,12 +22,32 @@ try{
 }catch{msg('Impossible d’initialiser la connexion.',true);return}
 function ensure(){if(!user||A.mode()!==user.id||A.sessionId()!==user.id)throw Error('Le compte a changé. Recharge Mon profil.');return user.id}
 function error(e){return e?.code==='23505'?'Une sauvegarde vient d’être créée depuis un autre appareil. Actualise avant de continuer.':e?.message||'L’opération a échoué. Vérifie ta connexion.'}
+function renderAuto(){
+ if(!user)return;
+ try{
+  const a=A.autoState(ensure());
+  $('autoToggle').textContent=a.enabled?'Désactiver la sauvegarde automatique':'Activer la sauvegarde automatique';
+  let text=a.enabled?'Activée sur cet appareil.':'Désactivée.';
+  if(a.enabled){
+   if(a.pause==='conflict'||remote&&A.revision(ensure())!==remote.revision)text='En pause : une autre version existe en ligne. Récupère-la ou sauvegarde manuellement après comparaison.';
+   else if(a.pause==='manual')text='En pause : vérifie la progression, puis effectue une sauvegarde manuelle pour reprendre.';
+   else if(a.pause==='invalid')text='En pause : une rubrique est illisible. Vérifie ta sauvegarde avant de reprendre.';
+   else if(a.status==='network')text='En attente de connexion. Tes données restent sur cet appareil.';
+   else if(a.status==='session')text='En attente : reconnecte-toi si nécessaire.';
+   else if(a.dirty)text='Des changements sont en attente de sauvegarde. Garde ton espace personnel ouvert et connecté.';
+   else text='Activée : aucun changement en attente.';
+   if(a.last)text+=' Dernière copie confirmée : '+date(a.last)+'.';
+  }
+  $('autoState').textContent=text;
+ }catch{$('autoState').textContent='Réglage indisponible sur cet appareil.'}
+}
 function enable(){
  for(const b of document.querySelectorAll('button[data-action]'))b.disabled=busy;
  $('restoreCloud').disabled=busy||!remote;
  $('exportCloud').disabled=busy||!remote;
  $('replaceCloud').disabled=busy||!remote||downloadedRevision!==remote.revision;
  $('copyLegacy').disabled=busy||!user||!A.checkLocal()||!!(A.legacyOwner()&&A.legacyOwner()!==user.id);
+ renderAuto();
 }
 async function run(fn){
  if(busy)return;
@@ -63,11 +83,11 @@ function download(v,label){
 }
 async function writeCloud(replace=false){
  const id=ensure();
- const source=B.snapshot(localData());
+ const source=B.snapshot(localData()),autoToken=A.autoState(id).dirty;
  if(!B.hasData(localData()))throw Error('Ton espace personnel est vide. Récupère une sauvegarde ou commence ta progression.');
  const latest=await fetchRemote();
  if(latest&&B.equivalent(latest.payload,source)){
-   A.setRevision(id,latest.revision);msg('La sauvegarde en ligne contient déjà les mêmes données.');setRemote(latest);return;
+   A.setRevision(id,latest.revision);A.autoSaved(id,autoToken,latest.updated_at,true);msg('La sauvegarde en ligne contient déjà les mêmes données.');setRemote(latest);return;
  }
  if(latest&&A.revision(id)!==latest.revision&&!replace){
    throw Error('Une version différente existe en ligne. Récupère-la ou exporte-la avant de choisir de la remplacer.');
@@ -79,7 +99,7 @@ async function writeCloud(replace=false){
  const result=latest?await client.from(TABLE).update({payload:source}).eq('user_id',id).eq('revision',latest.revision).select('revision,updated_at').maybeSingle():
    await client.from(TABLE).insert({user_id:id,payload:source}).select('revision,updated_at').single();
  ensure();if(result.error)throw result.error;if(!result.data)throw Error('La sauvegarde a changé entre-temps. Rien n’a été écrasé.');
- A.setRevision(id,result.data.revision);
+ A.setRevision(id,result.data.revision);A.autoSaved(id,autoToken,result.data.updated_at,true);
  setRemote({...result.data,payload:source});msg('✓ Sauvegarde privée enregistrée en ligne.');localStatus();
 }
 $('googleLogin').onclick=()=>run(async()=>{
@@ -101,11 +121,20 @@ $('copyLegacy').onclick=()=>run(async()=>{
  if(await fetchRemote())throw Error('Ce compte possède déjà une sauvegarde en ligne. Récupère-la plutôt.');
  const v=B.snapshot(old);if(!B.hasData(old))throw Error('Aucune sauvegarde locale à copier.');
  if(!confirm('Copier la progression actuelle de cet appareil vers le compte '+(user.email||'connecté')+' ? L’ancienne sauvegarde sera conservée intacte sur cet appareil.'))return;
- ensure();B.restore(v,dest);A.claimLegacy(id);localStatus();
+ ensure();A.autoPause(id,'manual');B.restore(v,dest);A.claimLegacy(id);localStatus();
  msg('✓ Progression copiée dans ton compte sur cet appareil. Vérifie-la dans l’accueil, puis reviens ici pour la sauvegarder en ligne.');
 });
 $('refreshCloud').onclick=()=>run(async()=>{await fetchRemote();msg('Informations actualisées.')});
 $('saveCloud').onclick=()=>run(()=>writeCloud(false));
+$('autoToggle').onclick=()=>run(async()=>{
+ const id=ensure(),a=A.autoState(id);
+ if(a.enabled){A.autoEnable(id,false);msg('Sauvegarde automatique désactivée sur cet appareil.');return}
+ const latest=await fetchRemote();
+ if(!latest||!B.hasData(localData())||A.revision(id)!==latest.revision)throw Error('Effectue d’abord une sauvegarde manuelle ou récupère ta copie en ligne pour établir la bonne version.');
+ // Validate locally before granting unattended uploads.
+ B.snapshot(localData());A.autoEnable(id,true);
+ msg('✓ Sauvegarde automatique activée. Elle reprendra lorsque tu ouvriras ton espace personnel.');
+});
 $('replaceCloud').onclick=()=>run(()=>writeCloud(true));
 $('exportLocal').onclick=()=>run(async()=>{download(B.snapshot(localData()),'compte');msg('Vérifie que le fichier est enregistré dans Fichiers ou iCloud Drive.')});
 $('exportCloud').onclick=()=>run(async()=>{
@@ -120,7 +149,7 @@ $('restoreCloud').onclick=()=>run(async()=>{
    download(B.snapshot(dest),'avant-restauration');
    if(!confirm('Un fichier de secours vient d’être préparé. Il doit être enregistré. Remplacer la progression locale de ce compte par sa version en ligne du '+date(v.updated_at)+' ?'))return;
  }else if(!confirm('Récupérer la sauvegarde en ligne du '+date(v.updated_at)+' sur cet appareil ?'))return;
- ensure();B.restore(v.payload,dest);A.setRevision(id,v.revision);setRemote(v);localStatus();msg('✓ Progression récupérée. Tu peux maintenant retourner à l’accueil.');
+ ensure();A.autoPause(id,'manual');B.restore(v.payload,dest);A.setRevision(id,v.revision);A.autoSaved(id,A.autoState(id).dirty,v.updated_at,true);setRemote(v);localStatus();msg('✓ Progression récupérée. Tu peux maintenant retourner à l’accueil.');
 });
 $('importFile').onchange=()=>run(async()=>{
  const file=$('importFile').files[0];if(!file)return;
@@ -129,11 +158,12 @@ $('importFile').onchange=()=>run(async()=>{
   const data=B.validate(JSON.parse(await file.text()));const dest=localData();
   if(B.hasData(dest)){download(B.snapshot(dest),'avant-import');if(!confirm('Un fichier de secours vient d’être préparé. Vérifie qu’il est enregistré. Importer cette sauvegarde dans ton compte ?'))return}
   else if(!confirm('Importer cette sauvegarde dans ton compte privé ?'))return;
-  B.restore(data,dest);localStatus();msg('✓ Fichier importé dans ce compte, sans modifier la sauvegarde d’origine. Tu peux le sauvegarder en ligne.');
+  A.autoPause(ensure(),'manual');B.restore(data,dest);localStatus();msg('✓ Fichier importé dans ce compte, sans modifier la sauvegarde d’origine. Tu peux le sauvegarder en ligne.');
  }finally{$('importFile').value=''}
 });
 $('openApp').onclick=()=>{try{ensure();location.href='index.html'}catch(e){msg(e.message,true)}};
 window.addEventListener('storage',e=>{if(e.key===A.AUTH||e.key==='dm-mode-v1')if(user&&A.sessionId()!==user.id||user&&A.mode()!==user.id)location.replace('profil.html')});
+window.addEventListener('storage',e=>{if(user&&(e.key===null||e.key.startsWith('dm-autosave-v1:'+user.id+':')))renderAuto()});
 window.addEventListener('pageshow',e=>{if(e.persisted&&user&&A.mode()!==user.id)location.replace('profil.html')});
 await run(async()=>{
  const {data:sessionData,error:sessionError}=await client.auth.getSession();
@@ -148,6 +178,6 @@ await run(async()=>{
  if(A.initial!==user.id){location.replace('profil.html');return}
  $('signedOut').hidden=true;$('signedIn').hidden=false;
  $('accountName').textContent=user.email||'Compte connecté';localStatus();
- try{await fetchRemote();msg('Compte connecté. Aucune sauvegarde n’est transférée automatiquement.')}catch(e){msg('Compte connecté, mais la sauvegarde en ligne n’est pas encore accessible. '+error(e),true)}
+ try{await fetchRemote();msg('Compte connecté. Consulte les réglages de sauvegarde en ligne.')}catch(e){msg('Compte connecté, mais la sauvegarde en ligne n’est pas encore accessible. '+error(e),true)}
 });
 })();

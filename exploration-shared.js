@@ -37,6 +37,12 @@ function extrasValid(v){
    link.append(icon,document.createTextNode('Mon carnet d’objectifs'));
    link.addEventListener('click',()=>menu.open=false);progressLink.after(link);
   }
+  const guideAnchor=Array.from(nav.children).find(a=>a.matches('a')&&a.getAttribute('href')==='profil.html');
+  if(guideAnchor&&!Array.from(nav.children).some(a=>a.matches('a')&&a.getAttribute('href')==='index.html#guide')){
+   const link=document.createElement('a'),icon=document.createElement('span');link.href='index.html#guide';
+   icon.textContent='📖';icon.setAttribute('aria-hidden','true');link.append(icon,document.createTextNode('Guide de prise en main'));
+   link.addEventListener('click',()=>menu.open=false);guideAnchor.after(link);
+  }
   const styles={
    'Aujourd’hui':['☀️','#FFD36D'],
    'Mon aventure':['📖','#B994E9'],
